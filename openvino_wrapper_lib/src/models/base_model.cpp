@@ -24,12 +24,31 @@
 #include <cmath>
 #include <iostream>
 #include <unistd.h>
+#include <openvino/op/floor.hpp>
 #include "openvino_wrapper_lib/models/base_model.hpp"
 #include "openvino_wrapper_lib/slog.hpp"
 #include "openvino_wrapper_lib/utils/common.hpp"
 #include "openvino_wrapper_lib/engines/engine.hpp"
 #include "openvino_wrapper_lib/models/attributes/base_attribute.hpp"
 #include "openvino_wrapper_lib/models/attributes/base_attribute.hpp"
+
+namespace
+{
+// A Floor of integers is an identity, and the NPU compiler rejects it (YOLO26 end-to-end head).
+void removeIntegerFloor(const std::shared_ptr<ov::Model>& model)
+{
+  bool removed = false;
+  for (const auto& op : model->get_ops()) {
+    if (ov::is_type<ov::op::v0::Floor>(op) && op->get_input_element_type(0).is_integral_number()) {
+      op->output(0).replace(op->input_value(0));
+      removed = true;
+    }
+  }
+  if (removed) {
+    model->validate_nodes_and_infer_types();
+  }
+}
+}  // namespace
 
 // Validated Base Network
 Models::BaseModel::BaseModel(const std::string& label_loc, const std::string& model_loc, int max_batch_size)
@@ -53,6 +72,7 @@ void Models::BaseModel::modelInit()
 
   // Read network model
   model_ = engine.read_model(model_loc_);
+  removeIntegerFloor(model_);
 
   // Extract model name and load it's weights
   // remove extension

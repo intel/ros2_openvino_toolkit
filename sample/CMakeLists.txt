@@ -10,7 +10,7 @@
 # limitations under the License.
 
 set(OpenVINO_LIBRARIES openvino::runtime)
-cmake_minimum_required(VERSION 3.5)
+cmake_minimum_required(VERSION 3.10)
 project(openvino_node)
 
 # Default to C++17
