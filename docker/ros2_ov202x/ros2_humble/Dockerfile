@@ -16,13 +16,13 @@ LABEL maintainer="Jayabalaji Sathiyamoorthi <jayabalaji.sathiyamoorthi@intel.com
 SHELL ["/bin/bash", "-c"]
 
 # install OpenVINO and dependencies
-# https://docs.openvino.ai/2025/get-started/install-openvino/install-openvino-apt.html
+# https://docs.openvino.ai/2026/get-started/install-openvino/install-openvino-apt.html
 RUN apt update && \
     apt install -y --no-install-recommends wget curl gnupg2 lsb-release software-properties-common apt-transport-https nano && \ 
     wget -qO- https://apt.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB | gpg --dearmor -o /etc/apt/trusted.gpg.d/intel.gpg && \
     echo "deb https://apt.repos.intel.com/openvino ubuntu22 main" > /etc/apt/sources.list.d/intel-openvino.list && \
     apt update && \
-    apt-get install -y openvino-2025.4.0 && \
+    apt-get install -y openvino-2026.4.1 && \
     rm -rf /var/lib/apt/lists/*
 
 # RealSense ROS camera node, used with camera:=realsense

@@ -19,7 +19,7 @@ set -euo pipefail
 
 ULTRALYTICS_VERSION="${ULTRALYTICS_VERSION:-8.4.216}"
 # Same release as OPENVINO_VERSION in the Makefile, so that the runtime can read the exported IR.
-OPENVINO_VERSION="${OPENVINO_VERSION:-2025.4.0}"
+OPENVINO_VERSION="${OPENVINO_VERSION:-2026.4.1}"
 TOOLKIT_DIR="${OPENVINO_TOOLKIT_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/openvino_toolkit}"
 DEST="$TOOLKIT_DIR/models/yolo26"
 VENV_DIR="$TOOLKIT_DIR/venv/yolo26"
@@ -77,8 +77,11 @@ if [[ ! -v "QUANTIZE[$precision]" ]]; then
   exit 2
 fi
 
-if [[ ! -x "$VENV_DIR/bin/yolo" ]]; then
-  echo "Creating the Python environment in $VENV_DIR"
+# An environment created for other releases is updated to the pinned ones.
+installed="$("$VENV_DIR/bin/python" -c "from importlib.metadata import version
+print(version('ultralytics'), version('openvino'))" 2> /dev/null || true)"
+if [[ "$installed" != "$ULTRALYTICS_VERSION $OPENVINO_VERSION" ]]; then
+  echo "Setting up the Python environment in $VENV_DIR"
   python3 -m venv "$VENV_DIR"
   "$VENV_DIR/bin/pip" install --quiet --upgrade pip
   # CPU-only PyTorch: the export does not use a GPU.
@@ -99,7 +102,9 @@ failed=0
 for task in "${tasks[@]}"; do
   name="yolo26${size}${SUFFIX[$task]}"
   out="$DEST/$name/$precision"
-  if [[ -s "$out/$name.xml" && -s "$out/$name.bin" && -e "$out/$name.labels" ]]; then
+  # A model converted by another OpenVINO release is exported again.
+  if [[ -s "$out/$name.xml" && -s "$out/$name.bin" && -e "$out/$name.labels" ]] &&
+    grep -q "<Runtime_version value=\"$OPENVINO_VERSION-" "$out/$name.xml"; then
     echo "$name/$precision is already exported"
     continue
   fi
