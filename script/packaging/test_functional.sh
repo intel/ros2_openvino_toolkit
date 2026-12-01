@@ -7,7 +7,8 @@
 # openvino_node on each device of DEVICE (for example "CPU GPU NPU AUTO"). A
 # pipeline passes when it is created and a message arrives on each of its
 # topics. Runs as root inside the clean container started by
-# `make test-functional`; arguments are additional APT packages.
+# `make test-functional`; arguments are driver packages that replace those
+# installed by install_drivers.sh for the GPU and NPU devices of DEVICE.
 # With SKIP_INSTALL=1 it runs natively against the sourced ROS environment.
 # JOBS pipelines run at once, each in its own ROS domain (default 4 on CPU, else 1).
 set -eo pipefail
@@ -44,6 +45,10 @@ if [[ "${SKIP_INSTALL:-0}" == 1 ]]; then
   toolkit_dir="${OPENVINO_TOOLKIT_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/openvino_toolkit}"
 else
   "$SRC_DIR/script/packaging/install_debs.sh" "$@"
+  if [[ $# -eq 0 ]]; then
+    read -r -a devices <<< "$DEVICE"
+    "$SRC_DIR/script/packaging/install_drivers.sh" "${devices[@]}"
+  fi
   # shellcheck source=/dev/null
   . "/opt/ros/$ROS_DISTRO/setup.bash"
   toolkit_dir="${OPENVINO_TOOLKIT_DIR:-/opt/openvino_toolkit}"
@@ -54,6 +59,20 @@ export OPENVINO_TOOLKIT_DIR="$toolkit_dir"
 share_dir=$(ros2 pkg prefix --share openvino_node)
 log_dir=$(mktemp -d)
 ros2 run openvino_node download_models.sh --all
+
+# Print what the device lacks to run here: its device node or its user-space driver.
+missing_requirement() {
+  local device=$1
+  if [[ $device == *GPU* ]] && ! compgen -G '/dev/dri/renderD*' > /dev/null; then
+    echo "the GPU device node /dev/dri/renderD*"
+  elif [[ $device == *GPU* ]] && ! compgen -G '/etc/OpenCL/vendors/intel*.icd' > /dev/null; then
+    echo "the GPU driver (intel-opencl-icd)"
+  elif [[ $device == *NPU* ]] && ! compgen -G '/dev/accel/accel*' > /dev/null; then
+    echo "the NPU device node /dev/accel/accel*"
+  elif [[ $device == *NPU* ]] && ! ldconfig -p | grep 'libze_intel_npu\.so' > /dev/null; then
+    echo "the NPU driver (intel-level-zero-npu, https://github.com/intel/linux-npu-driver)"
+  fi
+}
 
 # Stop the process group of a launch, forcibly when it does not react to SIGINT.
 stop_launch() {
@@ -134,7 +153,15 @@ run_pipeline() {
 failed=0
 total=0
 summary=()
+unavailable=()
 for device in $DEVICE; do
+  missing=$(missing_requirement "$device")
+  if [[ -n $missing ]]; then
+    echo "== $device: skipped, $missing is missing" >&2
+    summary+=("$device: not run, $missing is missing")
+    unavailable+=("$device")
+    continue
+  fi
   jobs_max="${JOBS:-$([[ $device == CPU ]] && echo 4 || echo 1)}"
   mkdir -p "$log_dir/$device"
   # One "<launch file> <topic>..." entry per pipeline that runs on this device.
@@ -182,6 +209,10 @@ for device in $DEVICE; do
 done
 
 printf '%s\n' "${summary[@]}"
+if [[ ${#unavailable[@]} -ne 0 ]]; then
+  echo "Functional test failed: ${unavailable[*]} not available." >&2
+  exit 1
+fi
 if [[ $failed -ne 0 ]]; then
   echo "Functional test failed: $failed of $total pipelines." >&2
   exit 1

@@ -40,7 +40,7 @@ DOCKER_RUN := docker run --rm -t --platform linux/amd64 \
 
 # Inference device of `make test-functional`, for example CPU, GPU or AUTO.
 DEVICE ?= CPU
-# Directory with the .deb files of GPU / NPU drivers for `make test-functional`, instead of those of the distribution.
+# Directory with the .deb files of GPU / NPU drivers for `make test-functional`, instead of those of script/packaging/install_drivers.sh.
 DRIVER_DEBS ?=
 DRIVER_DEBS_DIR := $(if $(DRIVER_DEBS),$(abspath $(DRIVER_DEBS)))
 # APT packages added by `make shell`: the GPU driver of the distribution and an image viewer.
@@ -133,7 +133,7 @@ test-functional:
 		$(if $(DRIVER_DEBS_DIR),-v $(DRIVER_DEBS_DIR):/drivers:ro) \
 		-e DEVICE='$(DEVICE)' -e HOST_UID=$(HOST_UID) -e HOST_GID=$(HOST_GID) \
 		$(DOCKER_IMAGE) /src/script/packaging/test_functional.sh \
-		$(if $(DRIVER_DEBS_DIR),$(patsubst $(DRIVER_DEBS_DIR)/%,/drivers/%,$(wildcard $(DRIVER_DEBS_DIR)/*.deb)),$(if $(findstring GPU,$(DEVICE)),intel-opencl-icd))
+		$(if $(DRIVER_DEBS_DIR),$(patsubst $(DRIVER_DEBS_DIR)/%,/drivers/%,$(wildcard $(DRIVER_DEBS_DIR)/*.deb)))
 
 shell:
 	@# Help: Open a shell in a container with the Debian packages from dist/ installed, for manual tests
