@@ -385,7 +385,7 @@ source /opt/ros/humble/setup.bash
 
 |Target|Purpose|
 |-----------------------|--------------------------------|
-|`make test-functional`|Runs the CI pipelines (`sample/launch/*_ci_test.py`) of the downloadable models on the sample images, and those of the YOLO26 models that are in `.models/` (see the [YOLO26 tutorial](./doc/quick_start/tutorial_for_yolo26.md#4-test)). A pipeline passes when it is created, reports no error and publishes on its topics. The OpenVINO device is `CPU`; select another one with, for example, `make test-functional DEVICE=GPU`.|
+|`make test-functional`|Runs the CI pipelines (`sample/launch/*_ci_test.py`) of the downloadable models on the sample images, and those of the YOLO26 models that are in `.models/` (see the [YOLO26 tutorial](./doc/quick_start/tutorial_for_yolo26.md#4-test)). A pipeline passes when it is created, reports no error and publishes on its topics. The OpenVINO device is `CPU`; select others with, for example, `make test-functional DEVICE="CPU GPU NPU AUTO"`. `JOBS` pipelines run at once, each in its own ROS domain (default 4 on `CPU`, 1 on other devices).|
 |`make shell`|Opens a shell for manual tests. The X11 display, the GPU (`/dev/dri`) and the NPU (`/dev/accel`) of the host are passed to the container, and `intel-opencl-icd` and `rqt_image_view` are installed in addition (variable `SHELL_PACKAGES`).|
 
 ```bash
@@ -398,6 +398,7 @@ ros2 launch openvino_node pipeline_image.launch.py device:=CPU
   It does not support recent GPUs such as the one of Intel Core Ultra processors (OpenVINO then reports `no supported devices found`); see the [OpenVINO GPU configuration](https://docs.openvino.ai/2026/get-started/install-openvino/configurations/configurations-intel-gpu.html) for newer drivers.
 * `NPU` needs the [Intel NPU driver](https://github.com/intel/linux-npu-driver) inside the container. It is not installed by default.
 * To use other drivers, put their `.deb` files in a directory and pass it with `DRIVER_DEBS`. `make test-functional` then installs them instead of the driver of the distribution, for example `make test-functional DEVICE=NPU DRIVER_DEBS=~/npu-driver`.
+* To run the same pipelines against a local `colcon build` with the drivers of the host, source `install/setup.bash` and run `SKIP_INSTALL=1 DEVICE="CPU GPU NPU AUTO" script/packaging/test_functional.sh`.
 
 ### Security Scans
 

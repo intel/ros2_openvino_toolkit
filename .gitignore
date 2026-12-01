@@ -8,6 +8,7 @@ microsoft.gpg
 /dist
 /.models
 /.colcon-docker
+/.ccache
 __pycache__/
 *.pyc
 *.pyo
