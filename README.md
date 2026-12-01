@@ -37,32 +37,32 @@
 ## Overview
 ### ROS2 Version Supported
 
-|Branch|ROS 2|Ubuntu|OpenVINO|Build|Debian package|Code format|Latest release|
+|Branch|ROS 2|Ubuntu|OpenVINO|Build|Package|Format|Release|
 |---|---|:---:|:---:|:---:|:---:|:---:|:---:|
 |[main](https://github.com/intel/ros2_openvino_toolkit/tree/main)|Jazzy (development branch)|24.04|2026.5.0|-|-|-|-|
 |[ros2_lyrical](https://github.com/intel/ros2_openvino_toolkit/tree/ros2_lyrical)|Lyrical (pre-release)|26.04|2026.5.0|[![Build][lyrical-build-badge]][lyrical-build]|[![Debian package][lyrical-deb-badge]][lyrical-deb]|[![Code format][lyrical-format-badge]][lyrical-format]|[![Release][lyrical-release-badge]][releases]|
 |[ros2_jazzy](https://github.com/intel/ros2_openvino_toolkit/tree/ros2_jazzy)|Jazzy|24.04|2026.5.0|[![Build][jazzy-build-badge]][jazzy-build]|[![Debian package][jazzy-deb-badge]][jazzy-deb]|[![Code format][jazzy-format-badge]][jazzy-format]|[![Release][jazzy-release-badge]][releases]|
 |[ros2_humble](https://github.com/intel/ros2_openvino_toolkit/tree/ros2_humble)|Humble|22.04|2026.5.0|[![Build][humble-build-badge]][humble-build]|[![Debian package][humble-deb-badge]][humble-deb]|[![Code format][humble-format-badge]][humble-format]|[![Release][humble-release-badge]][releases]|
 
-[humble-build-badge]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/ubuntu-22.04-humble.yml/badge.svg?branch=ros2_humble
+[humble-build-badge]: https://img.shields.io/github/actions/workflow/status/intel/ros2_openvino_toolkit/ubuntu-22.04-humble.yml?branch=ros2_humble&label=build
 [humble-build]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/ubuntu-22.04-humble.yml?query=branch%3Aros2_humble
-[humble-deb-badge]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/debian-package.yml/badge.svg?branch=ros2_humble
+[humble-deb-badge]: https://img.shields.io/github/actions/workflow/status/intel/ros2_openvino_toolkit/debian-package.yml?branch=ros2_humble&label=deb
 [humble-deb]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/debian-package.yml?query=branch%3Aros2_humble
-[humble-format-badge]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/code_format.yml/badge.svg?branch=ros2_humble
+[humble-format-badge]: https://img.shields.io/github/actions/workflow/status/intel/ros2_openvino_toolkit/code_format.yml?branch=ros2_humble&label=format
 [humble-format]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/code_format.yml?query=branch%3Aros2_humble
 [humble-release-badge]: https://img.shields.io/github/v/release/intel/ros2_openvino_toolkit?filter=humble%2F*&display_name=tag&label=release
-[jazzy-build-badge]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/ubuntu-24.04-jazzy.yml/badge.svg?branch=ros2_jazzy
+[jazzy-build-badge]: https://img.shields.io/github/actions/workflow/status/intel/ros2_openvino_toolkit/ubuntu-24.04-jazzy.yml?branch=ros2_jazzy&label=build
 [jazzy-build]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/ubuntu-24.04-jazzy.yml?query=branch%3Aros2_jazzy
-[jazzy-deb-badge]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/debian-package.yml/badge.svg?branch=ros2_jazzy
+[jazzy-deb-badge]: https://img.shields.io/github/actions/workflow/status/intel/ros2_openvino_toolkit/debian-package.yml?branch=ros2_jazzy&label=deb
 [jazzy-deb]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/debian-package.yml?query=branch%3Aros2_jazzy
-[jazzy-format-badge]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/code_format.yml/badge.svg?branch=ros2_jazzy
+[jazzy-format-badge]: https://img.shields.io/github/actions/workflow/status/intel/ros2_openvino_toolkit/code_format.yml?branch=ros2_jazzy&label=format
 [jazzy-format]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/code_format.yml?query=branch%3Aros2_jazzy
 [jazzy-release-badge]: https://img.shields.io/github/v/release/intel/ros2_openvino_toolkit?filter=jazzy%2F*&display_name=tag&label=release
-[lyrical-build-badge]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/ubuntu-26.04-lyrical.yml/badge.svg?branch=ros2_lyrical
+[lyrical-build-badge]: https://img.shields.io/github/actions/workflow/status/intel/ros2_openvino_toolkit/ubuntu-26.04-lyrical.yml?branch=ros2_lyrical&label=build
 [lyrical-build]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/ubuntu-26.04-lyrical.yml?query=branch%3Aros2_lyrical
-[lyrical-deb-badge]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/debian-package.yml/badge.svg?branch=ros2_lyrical
+[lyrical-deb-badge]: https://img.shields.io/github/actions/workflow/status/intel/ros2_openvino_toolkit/debian-package.yml?branch=ros2_lyrical&label=deb
 [lyrical-deb]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/debian-package.yml?query=branch%3Aros2_lyrical
-[lyrical-format-badge]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/code_format.yml/badge.svg?branch=ros2_lyrical
+[lyrical-format-badge]: https://img.shields.io/github/actions/workflow/status/intel/ros2_openvino_toolkit/code_format.yml?branch=ros2_lyrical&label=format
 [lyrical-format]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/code_format.yml?query=branch%3Aros2_lyrical
 [lyrical-release-badge]: https://img.shields.io/github/v/release/intel/ros2_openvino_toolkit?filter=lyrical%2F*&display_name=tag&label=release
 [releases]: https://github.com/intel/ros2_openvino_toolkit/releases
