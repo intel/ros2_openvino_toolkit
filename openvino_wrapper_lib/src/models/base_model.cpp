@@ -23,32 +23,19 @@
 #include <algorithm>
 #include <cmath>
 #include <iostream>
+#include <unordered_set>
+#include <vector>
 #include <unistd.h>
-#include <openvino/op/floor.hpp>
+#include <openvino/op/constant.hpp>
+#include <openvino/op/util/topk_base.hpp>
+#include <openvino/pass/constant_folding.hpp>
+#include <openvino/pass/manager.hpp>
 #include "openvino_wrapper_lib/models/base_model.hpp"
 #include "openvino_wrapper_lib/slog.hpp"
 #include "openvino_wrapper_lib/utils/common.hpp"
 #include "openvino_wrapper_lib/engines/engine.hpp"
 #include "openvino_wrapper_lib/models/attributes/base_attribute.hpp"
 #include "openvino_wrapper_lib/models/attributes/base_attribute.hpp"
-
-namespace
-{
-// A Floor of integers is an identity, and the NPU compiler rejects it (YOLO26 end-to-end head).
-void removeIntegerFloor(const std::shared_ptr<ov::Model>& model)
-{
-  bool removed = false;
-  for (const auto& op : model->get_ops()) {
-    if (ov::is_type<ov::op::v0::Floor>(op) && op->get_input_element_type(0).is_integral_number()) {
-      op->output(0).replace(op->input_value(0));
-      removed = true;
-    }
-  }
-  if (removed) {
-    model->validate_nodes_and_infer_types();
-  }
-}
-}  // namespace
 
 // Validated Base Network
 Models::BaseModel::BaseModel(const std::string& label_loc, const std::string& model_loc, int max_batch_size)
@@ -65,6 +52,56 @@ Models::BaseModel::BaseModel(const Params::ParamManager::InferenceRawData& confi
   config_ = config;
 }
 
+std::string Models::BaseModel::prepareForDevice(const std::string& device)
+{
+  const auto is_topk = [](const std::shared_ptr<ov::Node>& op) { return ov::is_type<ov::op::util::TopKBase>(op); };
+  const auto ops = model_->get_ops();
+  if (device.rfind("NPU", 0) != 0 || device.find(':') != std::string::npos ||
+      std::none_of(ops.begin(), ops.end(), is_topk)) {
+    return device;
+  }
+  // The NPU compiler rejects the integer Floor after TopK in the end-to-end YOLO26 heads and
+  // crashes on the argmax of semantic-segmentation-adas-0001, so that part runs on the CPU.
+  ov::pass::Manager manager;
+  // Shape computations that feed the CPU part become constants and do not cross the devices.
+  manager.register_pass<ov::pass::ConstantFolding>();
+  manager.run_passes(model_);
+
+  std::unordered_set<const ov::Node*> on_cpu;
+  std::vector<ov::Node*> pending;
+  for (const auto& op : model_->get_ops()) {
+    if (is_topk(op)) {
+      on_cpu.insert(op.get());
+      pending.push_back(op.get());
+    }
+  }
+  while (!pending.empty()) {
+    ov::Node* node = pending.back();
+    pending.pop_back();
+    for (const auto& output : node->outputs()) {
+      for (const auto& input : output.get_target_inputs()) {
+        if (on_cpu.insert(input.get_node()).second) {
+          pending.push_back(input.get_node());
+        }
+      }
+    }
+  }
+  for (const auto& op : model_->get_ops()) {
+    bool cpu = on_cpu.count(op.get()) != 0;
+    if (ov::is_type<ov::op::v0::Constant>(op)) {
+      const auto targets = op->output(0).get_target_inputs();
+      cpu = std::all_of(targets.begin(), targets.end(),
+                        [&on_cpu](const ov::Input<ov::Node>& target) { return on_cpu.count(target.get_node()) != 0; });
+    }
+    op->get_rt_info()["affinity"] = cpu ? std::string("CPU") : device;
+  }
+
+  const std::string hetero = "HETERO:" + device + ",CPU";
+  slog::info << "Running " << on_cpu.size() << " operations (TopK and what follows it) on CPU, the rest on " << device
+             << " (" << hetero << ")" << slog::endl;
+  return hetero;
+}
+
 void Models::BaseModel::modelInit()
 {
   slog::info << "Loading network files: " << model_loc_ << slog::endl;
@@ -72,7 +109,6 @@ void Models::BaseModel::modelInit()
 
   // Read network model
   model_ = engine.read_model(model_loc_);
-  removeIntegerFloor(model_);
 
   // Extract model name and load it's weights
   // remove extension

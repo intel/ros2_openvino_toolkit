@@ -52,13 +52,9 @@ public:
   std::shared_ptr<Pipeline> createPipeline(const Params::ParamManager::PipelineRawData& params,
                                            rclcpp::Node::SharedPtr node = nullptr);
 
-  void removePipeline(const std::string& name);
-  PipelineManager& updatePipeline(const std::string& name, const Params::ParamManager::PipelineRawData& params);
-
   void runAll();
   void stopAll();
   void joinAll();
-  void runService();
 
   enum PipelineState
   {
@@ -74,13 +70,6 @@ public:
     std::shared_ptr<Pipeline> pipeline;
     rclcpp::Node::SharedPtr parent_node = nullptr;
     std::vector<std::shared_ptr<rclcpp::Node>> spin_nodes;
-    std::shared_ptr<std::thread> thread;
-    std::shared_ptr<std::thread> thread_spin_nodes;
-    PipelineState state;
-  };
-
-  struct ServiceData
-  {
     std::shared_ptr<std::thread> thread;
     PipelineState state;
   };
@@ -102,7 +91,6 @@ private:
   PipelineManager(PipelineManager const&);
   void operator=(PipelineManager const&);
   void threadPipeline(const char* name);
-  void threadSpinNodes(const char* name);
   std::map<std::string, std::shared_ptr<Input::BaseInputDevice>> parseInputDevice(const PipelineData& params);
   std::map<std::string, std::shared_ptr<Outputs::BaseOutput>> parseOutput(const PipelineData& pdata);
   std::map<std::string, std::shared_ptr<openvino_wrapper_lib::BaseInference>>
@@ -120,17 +108,11 @@ private:
   std::shared_ptr<openvino_wrapper_lib::BaseInference>
   createObjectSegmentation(const Params::ParamManager::InferenceRawData& infer);
   std::shared_ptr<openvino_wrapper_lib::BaseInference>
-  createObjectSegmentationMaskrcnn(const Params::ParamManager::InferenceRawData& infer);
-  std::shared_ptr<openvino_wrapper_lib::BaseInference>
   createObjectSegmentationInstance(const Params::ParamManager::InferenceRawData& infer);
   std::shared_ptr<openvino_wrapper_lib::BaseInference>
   createPersonReidentification(const Params::ParamManager::InferenceRawData& infer);
   std::shared_ptr<openvino_wrapper_lib::BaseInference>
   createPersonAttribsDetection(const Params::ParamManager::InferenceRawData& infer);
-  std::shared_ptr<openvino_wrapper_lib::BaseInference>
-  createLandmarksDetection(const Params::ParamManager::InferenceRawData& infer);
-  std::shared_ptr<openvino_wrapper_lib::BaseInference>
-  createFaceReidentification(const Params::ParamManager::InferenceRawData& infer);
   std::shared_ptr<openvino_wrapper_lib::BaseInference>
   createVehicleAttribsDetection(const Params::ParamManager::InferenceRawData& infer);
   std::shared_ptr<openvino_wrapper_lib::BaseInference>
@@ -142,7 +124,6 @@ private:
   std::shared_ptr<openvino_wrapper_lib::BaseInference>
   createModelInference(const Params::ParamManager::InferenceRawData& infer);
   std::map<std::string, PipelineData> pipelines_;
-  ServiceData service_;
   Engines::EngineManager engine_manager_;
 };
 

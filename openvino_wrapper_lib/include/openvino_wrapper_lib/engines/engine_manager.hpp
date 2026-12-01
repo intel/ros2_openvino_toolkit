@@ -39,9 +39,6 @@ public:
    * @return The shared pointer of created Engine instance.
    */
   std::shared_ptr<Engine> createEngine(const std::string&, const std::shared_ptr<Models::BaseModel>&);
-
-private:
-  std::shared_ptr<Engine> createEngine_V2022(const std::string&, const std::shared_ptr<Models::BaseModel>&);
 };
 }  // namespace Engines
 

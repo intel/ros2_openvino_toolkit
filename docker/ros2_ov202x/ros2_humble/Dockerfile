@@ -13,16 +13,17 @@ ENV DEBIAN_FRONTEND=noninteractive
 # maintainer information
 LABEL maintainer="Jayabalaji Sathiyamoorthi <jayabalaji.sathiyamoorthi@intel.com>"
 
-SHELL ["/bin/bash", "-c"]
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
-# install OpenVINO and dependencies
+# install the available security updates, OpenVINO and dependencies
 # https://docs.openvino.ai/2026/get-started/install-openvino/install-openvino-apt.html
-RUN apt update && \
-    apt install -y --no-install-recommends wget curl gnupg2 lsb-release software-properties-common apt-transport-https nano && \ 
+RUN apt-get update && \
+    apt-get upgrade -y --no-install-recommends && \
+    apt-get install -y --no-install-recommends wget curl gnupg2 lsb-release software-properties-common apt-transport-https nano python3.11-venv && \
     wget -qO- https://apt.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB | gpg --dearmor -o /etc/apt/trusted.gpg.d/intel.gpg && \
     echo "deb https://apt.repos.intel.com/openvino ubuntu22 main" > /etc/apt/sources.list.d/intel-openvino.list && \
-    apt update && \
-    apt-get install -y openvino-2026.4.1 && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends openvino-2026.5.0 && \
     rm -rf /var/lib/apt/lists/*
 
 # RealSense ROS camera node, used with camera:=realsense
@@ -33,7 +34,7 @@ RUN apt-get update && \
     && rm -rf /var/lib/apt/lists/*
 
 #Install sudo and setup ubuntu user and password to "ubuntu"
-RUN apt-get update && apt-get install -y sudo && \
+RUN apt-get update && apt-get install -y --no-install-recommends sudo && \
     echo "root:ubuntu" | chpasswd && \
     useradd -m -s /bin/bash ubuntu && \
     echo "ubuntu:ubuntu" | chpasswd && \
@@ -45,10 +46,13 @@ WORKDIR /home/ubuntu
 USER ubuntu
 
 # build ros2 openvino toolkit
+# Repository and branch of the toolkit; override with --build-arg to build a fork or another branch.
+ARG TOOLKIT_REPO=https://github.com/intel/ros2_openvino_toolkit.git
+ARG TOOLKIT_BRANCH=ros2_humble
 RUN mkdir -p ros2_ws/src
 WORKDIR /home/ubuntu/ros2_ws/src
-RUN git clone -b ros2_humble https://github.com/intel/ros2_openvino_toolkit.git 
-RUN git clone -b humble https://github.com/ros-perception/vision_opencv.git
+RUN git clone -b "${TOOLKIT_BRANCH}" "${TOOLKIT_REPO}" ros2_openvino_toolkit && \
+    git clone -b humble https://github.com/ros-perception/vision_opencv.git
 WORKDIR /home/ubuntu/ros2_ws
 RUN source /opt/ros/humble/setup.bash \
     && colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release

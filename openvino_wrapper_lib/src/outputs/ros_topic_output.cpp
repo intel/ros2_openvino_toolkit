@@ -37,10 +37,6 @@ Outputs::RosTopicOutput::RosTopicOutput(std::string output_name, const rclcpp::N
       "/openvino_toolkit/" + output_name_ + "/detected_license_plates", 16);
   pub_vehicle_attribs_ = node_->create_publisher<object_msgs::msg::VehicleAttribsStamped>(
       "/openvino_toolkit/" + output_name_ + "/detected_vehicles_attribs", 16);
-  pub_landmarks_ = node_->create_publisher<object_msgs::msg::LandmarkStamped>(
-      "/openvino_toolkit/" + output_name_ + "/detected_landmarks", 16);
-  pub_face_reid_ = node_->create_publisher<object_msgs::msg::ReidentificationStamped>(
-      "/openvino_toolkit/" + output_name_ + "/reidentified_faces", 16);
   pub_person_attribs_ = node_->create_publisher<object_msgs::msg::PersonAttributeStamped>(
       "/openvino_toolkit/" + output_name_ + "/person_attributes", 16);
   pub_person_reid_ = node_->create_publisher<object_msgs::msg::ReidentificationStamped>(
@@ -73,8 +69,6 @@ Outputs::RosTopicOutput::RosTopicOutput(std::string output_name, const rclcpp::N
   segmented_objects_topic_ = nullptr;
   person_reid_topic_ = nullptr;
   person_attribs_topic_ = nullptr;
-  face_reid_topic_ = nullptr;
-  landmarks_topic_ = nullptr;
   vehicle_attribs_topic_ = nullptr;
   license_plate_topic_ = nullptr;
 }
@@ -115,42 +109,6 @@ void Outputs::RosTopicOutput::accept(const std::vector<openvino_wrapper_lib::Lic
   }
 }
 
-void Outputs::RosTopicOutput::accept(const std::vector<openvino_wrapper_lib::FaceReidentificationResult>& results)
-{
-  face_reid_topic_ = std::make_shared<object_msgs::msg::ReidentificationStamped>();
-  object_msgs::msg::Reidentification face;
-  for (auto& r : results) {
-    auto loc = r.getLocation();
-    face.roi.x_offset = loc.x;
-    face.roi.y_offset = loc.y;
-    face.roi.width = loc.width;
-    face.roi.height = loc.height;
-    face.identity = r.getFaceID();
-    face_reid_topic_->reidentified_vector.push_back(face);
-  }
-}
-
-void Outputs::RosTopicOutput::accept(const std::vector<openvino_wrapper_lib::LandmarksDetectionResult>& results)
-{
-  landmarks_topic_ = std::make_shared<object_msgs::msg::LandmarkStamped>();
-  object_msgs::msg::Landmark landmark;
-  for (auto& r : results) {
-    auto loc = r.getLocation();
-    landmark.roi.x_offset = loc.x;
-    landmark.roi.y_offset = loc.y;
-    landmark.roi.width = loc.width;
-    landmark.roi.height = loc.height;
-    std::vector<cv::Point> landmark_points = r.getLandmarks();
-    for (auto pt : landmark_points) {
-      geometry_msgs::msg::Point point;
-      point.x = pt.x;
-      point.y = pt.y;
-      landmark.landmark_points.push_back(point);
-    }
-    landmarks_topic_->landmarks.push_back(landmark);
-  }
-}
-
 void Outputs::RosTopicOutput::accept(const std::vector<openvino_wrapper_lib::PersonAttribsDetectionResult>& results)
 {
   person_attribs_topic_ = std::make_shared<object_msgs::msg::PersonAttributeStamped>();
@@ -186,28 +144,6 @@ void Outputs::RosTopicOutput::accept(const std::vector<openvino_wrapper_lib::Obj
   segmented_objects_topic_ = std::make_shared<object_msgs::msg::ObjectsInMasks>();
   object_msgs::msg::ObjectInMask object;
   for (auto& r : results) {
-    auto loc = r.getLocation();
-    object.roi.x_offset = loc.x;
-    object.roi.y_offset = loc.y;
-    object.roi.width = loc.width;
-    object.roi.height = loc.height;
-    object.object_name = r.getLabel();
-    object.probability = r.getConfidence();
-    cv::Mat mask = r.getMask();
-    for (int h = 0; h < mask.size().height; ++h) {
-      for (int w = 0; w < mask.size().width; ++w) {
-        object.mask_array.push_back(mask.at<float>(h, w));
-      }
-    }
-    segmented_objects_topic_->objects_vector.push_back(object);
-  }
-}
-
-void Outputs::RosTopicOutput::accept(const std::vector<openvino_wrapper_lib::ObjectSegmentationMaskrcnnResult>& results)
-{
-  segmented_objects_topic_ = std::make_shared<object_msgs::msg::ObjectsInMasks>();
-  for (auto& r : results) {
-    object_msgs::msg::ObjectInMask object;
     auto loc = r.getLocation();
     object.roi.x_offset = loc.x;
     object.roi.y_offset = loc.y;
@@ -409,16 +345,6 @@ void Outputs::RosTopicOutput::handleOutput()
     license_plate_topic_->header = header;
     pub_license_plate_->publish(*license_plate_topic_);
     license_plate_topic_ = nullptr;
-  }
-  if (landmarks_topic_ != nullptr) {
-    landmarks_topic_->header = header;
-    pub_landmarks_->publish(*landmarks_topic_);
-    landmarks_topic_ = nullptr;
-  }
-  if (face_reid_topic_ != nullptr) {
-    face_reid_topic_->header = header;
-    pub_face_reid_->publish(*face_reid_topic_);
-    face_reid_topic_ = nullptr;
   }
   if (person_attribs_topic_ != nullptr) {
     person_attribs_topic_->header = header;

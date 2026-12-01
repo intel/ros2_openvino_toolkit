@@ -23,13 +23,6 @@
 #include <utility>
 #include <map>
 
-#if 0  // in current versions, these models are not supported any more.
-#include "openvino_wrapper_lib/inferences/landmarks_detection.hpp"
-#include "openvino_wrapper_lib/inferences/face_reidentification.hpp"
-#include "openvino_wrapper_lib/models/face_reidentification_model.hpp"
-#include "openvino_wrapper_lib/models/landmarks_detection_model.hpp"
-#endif
-
 #include "openvino_wrapper_lib/models/vehicle_attribs_detection_model.hpp"
 #include "openvino_wrapper_lib/models/license_plate_detection_model.hpp"
 #include "openvino_wrapper_lib/models/person_reidentification_model.hpp"
@@ -55,7 +48,6 @@
 #include "openvino_wrapper_lib/models/object_segmentation_model.hpp"
 #include "openvino_wrapper_lib/models/object_segmentation_yolo26_model.hpp"
 #include "openvino_wrapper_lib/models/object_segmentation_instance_model.hpp"
-#include "openvino_wrapper_lib/models/object_segmentation_instance_maskrcnn_model.hpp"
 #include "openvino_wrapper_lib/models/object_segmentation_instance_yolo26_model.hpp"
 #include "openvino_wrapper_lib/models/keypoint_detection_yolo26_model.hpp"
 #include "openvino_wrapper_lib/models/oriented_object_detection_yolo26_model.hpp"
@@ -220,20 +212,13 @@ PipelineManager::parseInference(const Params::ParamManager::PipelineRawData& par
       object = createObjectDetection(infer);
     } else if (infer.name == kInferType_ObjectSegmentation) {
       object = createObjectSegmentation(infer);
-    } else if (infer.name == kInferType_ObjectSegmentationMaskrcnn) {
-      object = createObjectSegmentationMaskrcnn(infer);
     } else if (infer.name == kInferType_ObjectSegmentationInstance) {
       object = createObjectSegmentationInstance(infer);
     } else if (infer.name == kInferType_PersonReidentification) {
       object = createPersonReidentification(infer);
     } else if (infer.name == kInferType_PersonAttribsDetection) {
       object = createPersonAttribsDetection(infer);
-    } /*else if (infer.name == kInferType_LandmarksDetection) {
-      object = createLandmarksDetection(infer);
-    } else if (infer.name == kInferType_FaceReidentification) {
-      object = createFaceReidentification(infer);
-    } */
-    else if (infer.name == kInferType_VehicleAttribsDetection) {
+    } else if (infer.name == kInferType_VehicleAttribsDetection) {
       object = createVehicleAttribsDetection(infer);
     } else if (infer.name == kInferType_LicensePlateDetection) {
       object = createLicensePlateDetection(infer);
@@ -362,32 +347,11 @@ PipelineManager::createObjectSegmentation(const Params::ParamManager::InferenceR
   return segmentation_inference_ptr;
 }
 
-// TODO: Deprecated
-std::shared_ptr<openvino_wrapper_lib::BaseInference>
-PipelineManager::createObjectSegmentationMaskrcnn(const Params::ParamManager::InferenceRawData& infer)
-{
-  auto model = std::make_shared<Models::ObjectSegmentationMaskrcnnModel>(infer.label, infer.model, infer.batch);
-  model->modelInit();
-  slog::info << "Segmentation model initialized." << slog::endl;
-  auto engine = engine_manager_.createEngine(infer.engine, model);
-  slog::info << "Segmentation Engine initialized." << slog::endl;
-  auto segmentation_inference_ptr =
-      std::make_shared<openvino_wrapper_lib::ObjectSegmentationMaskrcnn>(infer.confidence_threshold);
-  slog::info << "Segmentation Inference instanced." << slog::endl;
-  segmentation_inference_ptr->loadNetwork(model);
-  segmentation_inference_ptr->loadEngine(engine);
-
-  return segmentation_inference_ptr;
-}
-
 std::shared_ptr<openvino_wrapper_lib::BaseInference>
 PipelineManager::createObjectSegmentationInstance(const Params::ParamManager::InferenceRawData& infer)
 {
   std::shared_ptr<Models::ObjectSegmentationInstanceModel> model;
-  if (infer.model_type == kInferType_ObjectSegmentationTypeMaskrcnn) {
-    slog::info << "Model Type: kInferType_ObjectSegmentationTypeMaskrcnn" << slog::endl;
-    model = std::make_shared<Models::ObjectSegmentationInstanceMaskrcnnModel>(infer.label, infer.model, infer.batch);
-  } else if (infer.model_type == kInferType_ModelTypeYolo26) {
+  if (infer.model_type == kInferType_ModelTypeYolo26) {
     slog::info << "Model Type: kInferType_ModelTypeYolo26" << slog::endl;
     model = std::make_shared<Models::ObjectSegmentationInstanceYolo26Model>(infer);
   } else {
@@ -483,56 +447,12 @@ PipelineManager::createModelInference(const Params::ParamManager::InferenceRawDa
   return inference;
 }
 
-#if 0
-std::shared_ptr<openvino_wrapper_lib::BaseInference>
-PipelineManager::createLandmarksDetection(
-  const Params::ParamManager::InferenceRawData & infer)
-{
-  auto model =
-    std::make_shared<Models::LandmarksDetectionModel>(infer.model, infer.batch);
-  model->modelInit();
-  auto engine = engine_manager_.createEngine(infer.engine, model);
-  auto landmarks_inference_ptr =
-    std::make_shared<openvino_wrapper_lib::LandmarksDetection>();
-  landmarks_inference_ptr->loadNetwork(model);
-  landmarks_inference_ptr->loadEngine(engine);
-
-  return landmarks_inference_ptr;
-}
-
-std::shared_ptr<openvino_wrapper_lib::BaseInference>
-PipelineManager::createFaceReidentification(
-  const Params::ParamManager::InferenceRawData & infer)
-{
-  auto model =
-    std::make_shared<Models::FaceReidentificationModel>(infer.model, infer.batch);
-  model->modelInit();
-  auto engine = engine_manager_.createEngine(infer.engine, model);
-  auto face_reid_ptr =
-    std::make_shared<openvino_wrapper_lib::FaceReidentification>(infer.confidence_threshold);
-  face_reid_ptr->loadNetwork(model);
-  face_reid_ptr->loadEngine(engine);
-
-  return face_reid_ptr;
-}
-#endif
-
 void PipelineManager::threadPipeline(const char* name)
 {
   PipelineData& p = pipelines_[name];
   while (p.state != PipelineState_ThreadStopped && p.pipeline != nullptr) {
     if (p.state == PipelineState_ThreadRunning) {
       p.pipeline->runOnce();
-    }
-    std::this_thread::sleep_for(std::chrono::microseconds(1));
-  }
-}
-void PipelineManager::threadSpinNodes(const char* name)
-{
-  PipelineData& p = pipelines_[name];
-  while (p.state != PipelineState_ThreadStopped && p.pipeline != nullptr) {
-    for (auto& node : p.spin_nodes) {
-      rclcpp::spin_some(node);
     }
     std::this_thread::sleep_for(std::chrono::microseconds(1));
   }
@@ -544,9 +464,6 @@ void PipelineManager::runAll()
     if (it->second.state != PipelineState_ThreadRunning) {
       it->second.state = PipelineState_ThreadRunning;
     }
-    if (service_.state != PipelineState_ThreadRunning) {
-      service_.state = PipelineState_ThreadRunning;
-    }
     if (it->second.thread == nullptr) {
       it->second.thread =
           std::make_shared<std::thread>(&PipelineManager::threadPipeline, this, it->second.params.name.c_str());
@@ -557,16 +474,6 @@ void PipelineManager::runAll()
   }
 }
 
-void PipelineManager::runService()
-{
-  auto node =
-      std::make_shared<vino_service::PipelineProcessingServer<openvino_msgs::srv::PipelineSrv>>("pipeline_service");
-  while (service_.state != PipelineState_ThreadStopped && service_.thread != nullptr) {
-    rclcpp::spin_some(node);
-    std::this_thread::sleep_for(std::chrono::milliseconds(1));
-  }
-}
-
 void PipelineManager::stopAll()
 {
   for (auto it = pipelines_.begin(); it != pipelines_.end(); ++it) {
@@ -574,23 +481,13 @@ void PipelineManager::stopAll()
       it->second.state = PipelineState_ThreadStopped;
     }
   }
-  if (service_.state == PipelineState_ThreadRunning) {
-    service_.state = PipelineState_ThreadStopped;
-  }
 }
 
 void PipelineManager::joinAll()
 {
-  if (service_.thread != nullptr && service_.state == PipelineState_ThreadRunning) {
-    service_.thread->join();  // pipeline service
-  }
-
   for (auto it = pipelines_.begin(); it != pipelines_.end(); ++it) {
     if (it->second.thread != nullptr && it->second.state == PipelineState_ThreadRunning) {
       it->second.thread->join();
-    }
-    if (it->second.thread_spin_nodes != nullptr && it->second.state == PipelineState_ThreadRunning) {
-      it->second.thread_spin_nodes->join();
     }
   }
 }
