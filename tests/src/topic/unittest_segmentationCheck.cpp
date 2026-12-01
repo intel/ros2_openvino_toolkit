@@ -58,7 +58,8 @@ void wait_for_future(rclcpp::Executor& executor, std::shared_future<bool>& futur
 TEST(UnitTestObjectDetection, testObjectDetection)
 {
   auto node = rclcpp::Node::make_shared("openvino_segmentation_test");
-  auto qos = rclcpp::QoS(rclcpp::KeepLast(1)).best_effort();
+  // Mask messages are several MB; best effort drops them when a fragment is lost.
+  auto qos = rclcpp::QoS(rclcpp::KeepLast(1)).reliable();
   std::promise<bool> sub_called;
   std::shared_future<bool> sub_called_future(sub_called.get_future());
 
@@ -86,11 +87,9 @@ int main(int argc, char* argv[])
 {
   testing::InitGoogleTest(&argc, argv);
   rclcpp::init(argc, argv);
-  auto offset = std::chrono::seconds(60);
   system("ros2 launch openvino_test pipeline_segmentation_test.launch.py &");
   int ret = RUN_ALL_TESTS();
-  rclcpp::sleep_for(offset);
-  system("killall -s SIGINT pipeline_with_params &");
+  system("killall -w -s SIGINT pipeline_with_params");
   rclcpp::shutdown();
   return ret;
 }
