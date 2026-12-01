@@ -51,18 +51,6 @@ public:
   void handleOutput() override;
   /**
    * @brief Generate rviz output content according to
-   * the face reidentification result.
-   * @param[in] A face reidentification result object.
-   */
-  void accept(const std::vector<openvino_wrapper_lib::FaceReidentificationResult>&) override;
-  /**
-   * @brief Generate rviz output content according to
-   * the landmarks detection result.
-   * @param[in] A landmarks detection result object.
-   */
-  void accept(const std::vector<openvino_wrapper_lib::LandmarksDetectionResult>&) override;
-  /**
-   * @brief Generate rviz output content according to
    * the person attributes detection result.
    * @param[in] A person attributes detection result object.
    */
@@ -91,12 +79,6 @@ public:
    * @param[in] results A bundle of object segmentation results.
    */
   void accept(const std::vector<openvino_wrapper_lib::ObjectSegmentationResult>&) override;
-  /**
-   * @brief Generate rviz output content according to
-   * the object segmentation result.
-   * @param[in] results A bundle of object segmentation maskrcnn results.
-   */
-  void accept(const std::vector<openvino_wrapper_lib::ObjectSegmentationMaskrcnnResult>&) override;
   /**
    * @brief Generate image window output content according to
    * the object segmentation instance result.

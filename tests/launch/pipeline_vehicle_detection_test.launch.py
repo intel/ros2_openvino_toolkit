@@ -21,43 +21,15 @@ Launches the OpenVINO vehicle detection pipeline for automated testing.
 import os
 import sys
 
-from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument
-from launch.substitutions import LaunchConfiguration
-from launch_ros.actions import Node
-
 launch_dir = os.path.dirname(os.path.abspath(__file__))
 if launch_dir not in sys.path:
     sys.path.insert(0, launch_dir)
 
-import test_launch_helpers  # noqa: E402
+import test_launch_helpers
 
 
 def generate_launch_description():
     """Generate launch description for vehicle detection test."""
-    # Resolve path placeholders in the test YAML
-    default_yaml = test_launch_helpers.resolve_test_yaml('pipeline_vehicle_detection_test.yaml')
-
-    return LaunchDescription([
-        # Declare launch argument for YAML configuration
-        DeclareLaunchArgument(
-            name='yaml_path',
-            default_value=default_yaml,
-            description='Path to test YAML configuration file'
-        ),
-
-        # OpenVINO vehicle detection test node
-        Node(
-            package='openvino_node',
-            executable='pipeline_with_params',
-            name='openvino_test_pipeline',
-            arguments=['-config', LaunchConfiguration('yaml_path')],
-            remappings=[
-                ('/openvino_toolkit/object/detected_license_plates',
-                 '/ros2_openvino_toolkit/detected_license_plates'),
-                ('/openvino_toolkit/object/detected_vehicles_attribs',
-                 '/ros2_openvino_toolkit/detected_vehicles_attribs'),
-            ],
-            output='screen'
-        ),
-    ])
+    return test_launch_helpers.pipeline_launch_description(
+        'pipeline_vehicle_detection_test.yaml', 'object',
+        ['detected_license_plates', 'detected_vehicles_attribs'])
