@@ -1,3 +1,22 @@
+ros-humble-openvino-node (2026.5.0-1) jammy; urgency=medium
+
+  * Build against OpenVINO 2026.5.0. The version now follows the OpenVINO
+    release.
+  * export_yolo26.sh updates its Python environment and exports the models
+    again when the OpenVINO release changes.
+  * The model export scripts install OpenVINO 2026.5.0 in a Python 3.11
+    environment, and the package depends on python3.11-venv for it.
+    export_yolo26.sh pins PyTorch 2.11.0, the newest that runs on the
+    Python 3.11 of Ubuntu 22.04.
+  * The model export scripts ignore the PYTHONPATH of a sourced ROS
+    environment, which made pip report dependency conflicts.
+  * Remove the Mask R-CNN sample pipeline and export_maskrcnn.sh: the model
+    could only be converted with the legacy Model Optimizer.
+  * Remove the face re-identification sample pipeline, whose inferences were
+    not built, and its two models from download_models.sh --all.
+
+ -- Jayabalaji Sathiyamoorthi <jayabalaji.sathiyamoorthi@intel.com>  Mon, 30 Nov 2026 00:00:00 +0000
+
 ros-humble-openvino-node (1.2.0-1) jammy; urgency=medium
 
   * Build against OpenVINO 2026.4.1.

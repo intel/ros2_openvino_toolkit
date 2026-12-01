@@ -1,3 +1,23 @@
+ros-humble-openvino-wrapper-lib (2026.5.0-1) jammy; urgency=medium
+
+  * Build against OpenVINO 2026.5.0. The version now follows the OpenVINO
+    release.
+  * On the NPU, TopK and the operations after it now run on the CPU
+    (HETERO:NPU,CPU), so the end-to-end YOLO26 models and the semantic
+    segmentation models run with device NPU. 
+  * Remove the LandmarksDetection and FaceReidentification inferences, which
+    were not built, with their headers and the detected_landmarks and
+    reidentified_faces topics that were never published.
+  * Remove the ObjectSegmentationMaskrcnn inference and the maskrcnn model
+    type of ObjectSegmentationInstance: their model could only be converted
+    with the legacy Model Optimizer.
+  * Remove unused code: inference_manager.hpp, version_info.hpp, the unused
+    helpers of utils/common.hpp, enqueue_for_one_input() of the semantic
+    segmentation inferences, setResponseForFace() of the service output and
+    the service thread members of PipelineManager.
+
+ -- Jayabalaji Sathiyamoorthi <jayabalaji.sathiyamoorthi@intel.com>  Mon, 30 Nov 2026 00:00:00 +0000
+
 ros-humble-openvino-wrapper-lib (1.2.0-1) jammy; urgency=medium
 
   * Build against OpenVINO 2026.4.1.

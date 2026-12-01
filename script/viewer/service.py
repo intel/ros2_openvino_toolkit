@@ -1,48 +1,74 @@
 #!/usr/bin/env python
-from openvino_msgs.srv import *
-import rclpy
+"""Client of the pipeline service of a running pipeline node"""
 import sys
-from pipeTree import TreeNode
-def getVersion():
+
+import rclpy
+from pipe_tree import TreeNode
+from openvino_msgs.srv import PipelineSrv
+
+
+def get_version():
+    """return the major version of the Python interpreter"""
     return sys.version_info.major
 
-def getMaping(pipeline):
-    map_dict = dict()
-    for pipeline in pipeline.connections:
-        if pipeline.input not in map_dict.keys():
-            map_dict[pipeline.input] = list()
-        map_dict[pipeline.input].append(pipeline.output)
+
+def get_mapping(pipeline):
+    """return the outputs of every input of the pipeline connections"""
+    map_dict = {}
+    for connection in pipeline.connections:
+        if connection.input not in map_dict:
+            map_dict[connection.input] = []
+        map_dict[connection.input].append(connection.output)
 
     return map_dict
 
-def getTreeByMap(parent,input,map):
-    if input not in map.keys():
+
+def get_tree_by_map(parent, source, mapping):
+    """add the nodes reachable from source below parent"""
+    if source not in mapping:
         return parent
-    for output in map[input]:
+    for output in mapping[source]:
         child = parent.add_child(output)
-        getTreeByMap(child,output,map)
+        get_tree_by_map(child, output, mapping)
     return parent
 
 
-def getTree(parent,input,pipeline):
-    map = getMaping(pipeline)
-    return getTreeByMap(parent,input,map)
+def get_tree(parent, source, pipeline):
+    """build the tree of a pipeline below parent, starting at source"""
+    return get_tree_by_map(parent, source, get_mapping(pipeline))
 
-def reqPipelineService(cmd, value):
+
+def req_pipeline_service(cmd, value):
+    """send a command for a pipeline and return the state of all pipelines"""
     while not cli.wait_for_service(timeout_sec=1.0):
         print('Wait for service...')
-    try: 
-        req_msg = PipelineSrv.Request()
-        req_msg.pipeline_request.cmd = cmd
-        req_msg.pipeline_request.value = value
-        future = cli.call_async(req_msg)
-        rclpy.spin_until_future_complete(node, future)
-        return future.result()
-    except:
-        print("Service call failed")
+    req_msg = PipelineSrv.Request()
+    req_msg.pipeline_request.cmd = cmd
+    req_msg.pipeline_request.value = value
+    future = cli.call_async(req_msg)
+    rclpy.spin_until_future_complete(node, future)
+    return future.result()
+
 
 def usage():
-    return "%s <cmd> <value>"%sys.argv[0]
+    """return the command line usage"""
+    return f"{sys.argv[0]} <cmd> <value>"
+
+
+def main():
+    """send the command given on the command line and print the pipelines"""
+    if len(sys.argv) != 3:
+        print(usage())
+        sys.exit(1)
+    cmd, value = sys.argv[1:]
+    print(get_version())
+
+    print(f"Requesting cmd:{cmd} with value:{value}")
+    response = req_pipeline_service(cmd, value)
+
+    for pipeline in response.pipelines:
+        root = get_tree(TreeNode(pipeline.name), '', pipeline)
+        root.dump()
 
 
 rclpy.init(args=None)
@@ -51,21 +77,4 @@ cli = node.create_client(PipelineSrv, '/openvino_toolkit/pipeline_service')
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 3:
-        cmd = str(sys.argv[1])
-        value = str(sys.argv[2])
-    else:
-        print(usage())
-        sys.exit(1)
-    print(getVersion())
-
-    print("Requesting cmd:%s with value:%s"%(cmd, value))
-    response = reqPipelineService(cmd, value)
-  
-    for pipeline in response.pipelines:
-         root = getTree(TreeNode(pipeline.name),'',pipeline)
-         root.dump()
-
-
-    # node.destroy_node()
-    # rclpy.shutdown()
+    main()

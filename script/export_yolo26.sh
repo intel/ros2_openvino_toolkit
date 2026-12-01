@@ -17,9 +17,17 @@
 # of this repository.
 set -euo pipefail
 
+# Keep the Python packages of a sourced ROS environment out of the virtual environment.
+unset PYTHONPATH
+
 ULTRALYTICS_VERSION="${ULTRALYTICS_VERSION:-8.4.216}"
 # Same release as OPENVINO_VERSION in the Makefile, so that the runtime can read the exported IR.
-OPENVINO_VERSION="${OPENVINO_VERSION:-2026.4.1}"
+OPENVINO_VERSION="${OPENVINO_VERSION:-2026.5.0}"
+# OpenVINO 2026.5 needs Python 3.11 or newer; Ubuntu 22.04 provides it as python3.11.
+PYTHON=python3.11
+# Newest PyTorch that runs on that Python, a release candidate (3.11.0rc1).
+TORCH_VERSION="${TORCH_VERSION:-2.11.0}"
+TORCHVISION_VERSION="${TORCHVISION_VERSION:-0.26.0}"
 TOOLKIT_DIR="${OPENVINO_TOOLKIT_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/openvino_toolkit}"
 DEST="$TOOLKIT_DIR/models/yolo26"
 VENV_DIR="$TOOLKIT_DIR/venv/yolo26"
@@ -82,10 +90,11 @@ installed="$("$VENV_DIR/bin/python" -c "from importlib.metadata import version
 print(version('ultralytics'), version('openvino'))" 2> /dev/null || true)"
 if [[ "$installed" != "$ULTRALYTICS_VERSION $OPENVINO_VERSION" ]]; then
   echo "Setting up the Python environment in $VENV_DIR"
-  python3 -m venv "$VENV_DIR"
+  "$PYTHON" -m venv --clear "$VENV_DIR"
   "$VENV_DIR/bin/pip" install --quiet --upgrade pip
   # CPU-only PyTorch: the export does not use a GPU.
-  "$VENV_DIR/bin/pip" install --quiet torch torchvision --index-url https://download.pytorch.org/whl/cpu
+  "$VENV_DIR/bin/pip" install --quiet "torch==$TORCH_VERSION" "torchvision==$TORCHVISION_VERSION" \
+    --index-url https://download.pytorch.org/whl/cpu
   "$VENV_DIR/bin/pip" install --quiet "ultralytics[export-openvino]==$ULTRALYTICS_VERSION" \
     "openvino==$OPENVINO_VERSION"
 fi

@@ -46,11 +46,8 @@
 #include "openvino_wrapper_lib/inferences/object_segmentation.hpp"
 #include "openvino_wrapper_lib/inferences/person_reidentification.hpp"
 #include "openvino_wrapper_lib/inferences/person_attribs_detection.hpp"
-#include "openvino_wrapper_lib/inferences/landmarks_detection.hpp"
-#include "openvino_wrapper_lib/inferences/face_reidentification.hpp"
 #include "openvino_wrapper_lib/inferences/vehicle_attribs_detection.hpp"
 #include "openvino_wrapper_lib/inferences/license_plate_detection.hpp"
-#include "openvino_wrapper_lib/inferences/object_segmentation_maskrcnn.hpp"
 #include "openvino_wrapper_lib/inferences/object_segmentation_instance.hpp"
 #include "openvino_wrapper_lib/inferences/keypoint_detection.hpp"
 #include "openvino_wrapper_lib/inferences/oriented_object_detection.hpp"
@@ -86,18 +83,6 @@ public:
   {
   }
   /**
-   * @brief Generate output content according to the face reidentification result.
-   */
-  virtual void accept(const std::vector<openvino_wrapper_lib::FaceReidentificationResult>&)
-  {
-  }
-  /**
-   * @brief Generate output content according to the landmarks detection result.
-   */
-  virtual void accept(const std::vector<openvino_wrapper_lib::LandmarksDetectionResult>&)
-  {
-  }
-  /**
    * @brief Generate output content according to the person reidentification result.
    */
   virtual void accept(const std::vector<openvino_wrapper_lib::PersonAttribsDetectionResult>&)
@@ -113,12 +98,6 @@ public:
    * @brief Generate output content according to the object segmentation result.
    */
   virtual void accept(const std::vector<openvino_wrapper_lib::ObjectSegmentationResult>&)
-  {
-  }
-  /**
-   * @brief Generate output content according to the object segmentation maskrcnn result.
-   */
-  virtual void accept(const std::vector<openvino_wrapper_lib::ObjectSegmentationMaskrcnnResult>&)
   {
   }
   /**
@@ -196,9 +175,6 @@ public:
 
   void setPipeline(Pipeline* const pipeline);
   virtual void setServiceResponse(std::shared_ptr<object_msgs::srv::DetectObject::Response> response)
-  {
-  }
-  virtual void setServiceResponseForFace(std::shared_ptr<object_msgs::srv::DetectObject::Response> response)
   {
   }
   virtual void setServiceResponse(std::shared_ptr<object_msgs::srv::AgeGenderSrv::Response> response)

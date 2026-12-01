@@ -18,7 +18,7 @@ To try the toolkit without a local ROS 2 installation, use the Debian packages i
 |---|---|
 |ROS 2 Humble|[Install guide](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html)|
 |Build tools and ROS packages|`sudo apt install python3-colcon-common-extensions ros-humble-cv-bridge ros-humble-yaml-cpp-vendor ros-humble-rviz2 ros-humble-rqt-image-view libopencv-dev`|
-|OpenVINO 2026.4|Installed in step 2|
+|OpenVINO 2026.5|Installed in step 2|
 
 Notes:
 * RealSense cameras are read through the ROS camera node. Install `ros-humble-realsense2-camera` (or the one of your librealsense stack) only if you use a RealSense camera, and launch with `camera:=realsense`.
@@ -31,10 +31,10 @@ Notes:
 mkdir -p ~/ros2_ws/src && cd ~/ros2_ws/src
 git clone https://github.com/intel/ros2_openvino_toolkit -b ros2_humble
 sudo ./ros2_openvino_toolkit/script/packaging/setup_openvino_apt.sh
-sudo apt install openvino-libraries-dev-2026.4.1
+sudo apt install openvino-libraries-dev-2026.5.0 python3.11-venv
 ```
 
-The script enables the [Intel APT repository of OpenVINO](https://docs.openvino.ai/2026/get-started/install-openvino/install-openvino-apt.html). OpenVINO 2026.4.1 is the release this branch is built and tested with.
+The script enables the [Intel APT repository of OpenVINO](https://docs.openvino.ai/2026/get-started/install-openvino/install-openvino-apt.html). OpenVINO 2026.5.0 is the release this branch is built and tested with. `python3.11-venv` provides the Python 3.11 of the model scripts in step 4: the Python package of OpenVINO 2026.5 needs Python 3.11 or newer.
 
 ## 3. Build
 
@@ -67,7 +67,7 @@ To store the models somewhere else, set `OPENVINO_TOOLKIT_DIR` before downloadin
 export OPENVINO_TOOLKIT_DIR=/data/openvino_toolkit
 ```
 
-`setup_models.sh` runs five scripts, which can also be used directly:
+`setup_models.sh` runs four scripts, which can also be used directly:
 
 |Script|Models|
 |---|---|
@@ -75,7 +75,6 @@ export OPENVINO_TOOLKIT_DIR=/data/openvino_toolkit
 |`export_yolo26.sh [--tasks ...] [--size ...] [--precision ...]`|YOLO26, see the [YOLO26 tutorial](./tutorial_for_yolo26.md)|
 |`export_ssdlite_mobilenet_v2.sh`|`ssdlite_mobilenet_v2`, converted from TensorFlow|
 |`export_deeplabv3.sh`|`deeplabv3`, converted from TensorFlow|
-|`export_maskrcnn.sh`|`mask_rcnn_inception_resnet_v2_atrous_coco`, converted from TensorFlow with the legacy Model Optimizer (about 3 GB, only with `--all` or `--sample pipeline_segmentation_maskrcnn`)|
 
 ## 5. Run a demo
 

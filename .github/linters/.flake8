@@ -4,3 +4,8 @@
 
 [flake8]
 max-line-length = 99
+# Launch files extend sys.path before importing their helpers.
+per-file-ignores =
+    *.launch.py:E402
+    *_ci_test.py:E402
+    test_launch_helpers.py:E402

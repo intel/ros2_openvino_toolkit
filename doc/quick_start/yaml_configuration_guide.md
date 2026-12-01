@@ -99,7 +99,6 @@ The name of the inference engine needs to be specified here. Currently, the foll
 |VehicleDetection| Vehicle and passenger detection based on Intel models.|
 |ObjectSegmentation| Semantic segmentation, a class for each pixel.|
 |ObjectSegmentationInstance| Object detection with a mask for each object.|
-|ObjectSegmentationMaskrcnn| object segmentation based on Maskrcnn model.|
 |KeypointDetection| Detection of persons and their body keypoints, based on YOLO26 pose models.|
 |OrientedObjectDetection| Object detection with rotated bounding boxes, based on YOLO26 OBB models.|
 |ImageClassification| Classification of the whole frame, based on YOLO26 classification models.|
@@ -112,7 +111,7 @@ The kind of model, for the inferences that support several kinds. Without it, `S
 |---|---|
 |ObjectDetection|`SSD` (default), `yolo26`, `yolov5`, `yolov8`|
 |ObjectSegmentation|`yolo26`; any other value selects the Open Model Zoo models|
-|ObjectSegmentationInstance|`yolo26`, `maskrcnn`; any other value selects the YOLOv8 segmentation output|
+|ObjectSegmentationInstance|`yolo26`; any other value selects the YOLOv8 segmentation output|
 
 See the [YOLO26 tutorial](./tutorial_for_yolo26.md) for the `yolo26` models.
 
@@ -135,7 +134,7 @@ To try a different device without editing the file, pass `device:=<value>` to an
 The device actually used is printed at startup and drawn on the output image next to the FPS.
 
 * #### label
-The file with the class names of the model, one per line, where line N (starting at 0) is the name of class id N. It is used by FaceDetection, ObjectDetection, EmotionRecognition, ObjectSegmentationInstance, ObjectSegmentationMaskrcnn, KeypointDetection, OrientedObjectDetection and ImageClassification; the other inferences do not need it.
+The file with the class names of the model, one per line, where line N (starting at 0) is the name of class id N. It is used by FaceDetection, ObjectDetection, EmotionRecognition, ObjectSegmentationInstance, KeypointDetection, OrientedObjectDetection and ImageClassification; the other inferences do not need it.
 
 The file must match the model. For example, `ssdlite_mobilenet_v2` is trained on COCO and needs `coco_91cl_bkgr.labels`; with a Pascal VOC list a person is reported as `aeroplane`. A warning is printed at start-up when the file cannot be read, and at run time when the model reports a class id that the file does not cover.
 

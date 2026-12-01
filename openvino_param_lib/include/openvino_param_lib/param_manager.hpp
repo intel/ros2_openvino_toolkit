@@ -91,8 +91,6 @@ public:
 
   struct CommonRawData
   {
-    std::string custom_cpu_library;
-    std::string custom_cldnn_library;
     bool enable_performance_count = false;
     std::string camera_topic;
   };
