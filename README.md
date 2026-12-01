@@ -395,9 +395,16 @@ make shell
 ros2 run openvino_node setup_models.sh --sample pipeline_image
 ros2 launch openvino_node pipeline_image.launch.py device:=CPU
 ```
-* `GPU` needs a driver in the container that supports the GPU of the host. The `intel-opencl-icd` package of Ubuntu 26.04 is installed for that purpose.
-* `NPU` needs the [Intel NPU driver](https://github.com/intel/linux-npu-driver) inside the container. It is not installed by default.
-* To use other drivers, put their `.deb` files in a directory and pass it with `DRIVER_DEBS`. `make test-functional` then installs them instead of the driver of the distribution, for example `make test-functional DEVICE=NPU DRIVER_DEBS=~/npu-driver`.
+* With `GPU` or `NPU` in `DEVICE`, `make test-functional` installs the user-space drivers in the container with [install_drivers.sh](./script/packaging/install_drivers.sh): the GPU compute runtime, the Level Zero loader and the [Intel NPU driver](https://github.com/intel/linux-npu-driver) release that match the Ubuntu release of the container. A device whose node (`/dev/dri`, `/dev/accel`) or driver is missing is reported and its pipelines are not run.
+
+  |Ubuntu (ROS 2)|GPU runtime and Level Zero loader|NPU driver|
+  |---|---|---|
+  |22.04 (Humble)|Intel graphics repository (`repositories.intel.com/gpu`)|1.26.0, the last release for 22.04; newer NPUs (Panther Lake and later) may need Ubuntu 24.04 or `DRIVER_DEBS`|
+  |24.04 (Jazzy)|Intel graphics PPA of Ubuntu (`ppa:kobuk-team/intel-graphics`)|1.39.1|
+  |26.04 (Lyrical)|Intel graphics PPA of Ubuntu (`ppa:kobuk-team/intel-graphics`)|1.39.1|
+
+* `make shell` installs the `intel-opencl-icd` package of the distribution for `GPU`, which may not support recent GPUs; see the [OpenVINO GPU configuration](https://docs.openvino.ai/2026/get-started/install-openvino/configurations/configurations-intel-gpu.html) for newer drivers. Run `/src/script/packaging/install_drivers.sh GPU NPU` in the shell to install the same drivers as `make test-functional`.
+* To use other drivers, put their `.deb` files in a directory and pass it with `DRIVER_DEBS`. `make test-functional` then installs them instead of those of `install_drivers.sh`, for example `make test-functional DEVICE=NPU DRIVER_DEBS=~/npu-driver`.
 * To run the same pipelines against a local `colcon build` with the drivers of the host, source `install/setup.bash` and run `SKIP_INSTALL=1 DEVICE="CPU GPU NPU AUTO" script/packaging/test_functional.sh`.
 
 ### Security Scans
