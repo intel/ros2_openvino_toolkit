@@ -38,7 +38,7 @@ TEST(UnitTestObject, testObject)
 
   auto client = node->create_client<object_msgs::srv::DetectObject>("/openvino_toolkit/service");
 
-  ASSERT_TRUE(client->wait_for_service(std::chrono::seconds(20)));
+  ASSERT_TRUE(client->wait_for_service(std::chrono::seconds(60)));
 
   auto request = std::make_shared<object_msgs::srv::DetectObject::Request>();
 
@@ -67,11 +67,9 @@ int main(int argc, char** argv)
 {
   rclcpp::init(argc, argv);
   testing::InitGoogleTest(&argc, argv);
-  auto offset = std::chrono::seconds(20);
   system("ros2 launch openvino_test image_object_service_test.launch.py &");
-  rclcpp::sleep_for(offset);
   int ret = RUN_ALL_TESTS();
-  system("killall -s SIGINT image_object_server &");
+  system("killall -w -s SIGINT image_object_server");
   rclcpp::shutdown();
   return ret;
 }

@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-cmake_minimum_required(VERSION 3.5)
+cmake_minimum_required(VERSION 3.10)
 
 project(openvino_test)
 
@@ -174,11 +174,6 @@ if(BUILD_TESTING)
   custom_gtest(unittest_reidentification
     "src/topic/unittest_reidentification.cpp"
     TIMEOUT 100)
-  # Disabled: LandmarksDetection and FaceReidentification are not implemented in
-  # PipelineManager (see the commented-out branches in pipeline_manager.cpp).
-  # custom_gtest(unittest_face_reidentification
-  #   "src/topic/unittest_face_reidentification.cpp"
-  #   TIMEOUT 100)
   custom_gtest(unittest_vehicleDetectionCheck
     "src/topic/unittest_vehicleDetectionCheck.cpp"
     TIMEOUT 100)

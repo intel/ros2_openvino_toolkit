@@ -20,18 +20,11 @@
 #include "openvino_wrapper_lib/engines/engine.hpp"
 #include "openvino_wrapper_lib/slog.hpp"
 #include "openvino_wrapper_lib/models/base_model.hpp"
-#include "openvino_wrapper_lib/utils/version_info.hpp"
 #include <openvino_param_lib/param_manager.hpp>
 #include <openvino/openvino.hpp>
 
 std::shared_ptr<Engines::Engine> Engines::EngineManager::createEngine(const std::string& device,
                                                                       const std::shared_ptr<Models::BaseModel>& model)
-{
-  return createEngine_V2022(device, model);
-}
-
-std::shared_ptr<Engines::Engine>
-Engines::EngineManager::createEngine_V2022(const std::string& device, const std::shared_ptr<Models::BaseModel>& model)
 {
   ov::Core core;
   const std::string compile_device = model->prepareForDevice(device);

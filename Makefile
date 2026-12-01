@@ -15,12 +15,24 @@ MODELS_DIR := $(ROOT_DIR)/.models
 # colcon output of the container targets, kept apart from a native build/ install/ log/.
 COLCON_DIR := .colcon-docker
 COLCON_BASES := --build-base $(COLCON_DIR)/build --install-base $(COLCON_DIR)/install
+CCACHE_DIR := $(ROOT_DIR)/.ccache
 MAKE_JOBS ?= $(shell nproc)
 HOST_UID := $(shell id -u)
 HOST_GID := $(shell id -g)
 
 # OpenVINO release used by the colcon targets; keep in sync with */debian/control.
-OPENVINO_VERSION := 2025.4.0
+OPENVINO_VERSION := 2026.5.0
+
+# Bandit 1.9.4; the image has no version tags.
+BANDIT_IMAGE := ghcr.io/pycqa/bandit/bandit@sha256:8df2cb576c1e1204aba6920de7a3566348229174a7c5eeaa3740c468e556fbc7
+TRIVY_IMAGE := aquasec/trivy:0.65.0
+# Docker image scanned by `make trivy`; build it as described in docker/ros2_ov2025/ros2_jazzy/docker_instructions.md.
+SCAN_IMAGE ?= ros2_openvino_image
+# The volume keeps the vulnerability databases between the scans.
+TRIVY_RUN := docker run --rm --platform linux/amd64 -e http_proxy -e https_proxy -e no_proxy \
+	-v /var/run/docker.sock:/var/run/docker.sock \
+	-v trivy-cache:/root/.cache/trivy \
+	$(TRIVY_IMAGE) image --timeout 30m --severity HIGH,CRITICAL
 
 DOCKER_RUN := docker run --rm -t --platform linux/amd64 \
 	-e DEBIAN_FRONTEND=noninteractive \
@@ -28,6 +40,9 @@ DOCKER_RUN := docker run --rm -t --platform linux/amd64 \
 
 # Inference device of `make test-functional`, for example CPU, GPU or AUTO.
 DEVICE ?= CPU
+# Directory with the .deb files of GPU / NPU drivers for `make test-functional`, instead of those of script/packaging/install_drivers.sh.
+DRIVER_DEBS ?=
+DRIVER_DEBS_DIR := $(if $(DRIVER_DEBS),$(abspath $(DRIVER_DEBS)))
 # APT packages added by `make shell`: the GPU driver of the distribution and an image viewer.
 SHELL_PACKAGES ?= intel-opencl-icd ros-$(ROS_DISTRO)-rqt-image-view
 # Model cache, GPU (/dev/dri) and NPU (/dev/accel) for the containers that run pipelines.
@@ -46,10 +61,11 @@ define CHECK_PACKAGES
 fi
 endef
 
-COLCON_DEPS := libopencv-dev libyaml-cpp-dev openvino-libraries-dev-$(OPENVINO_VERSION) \
+COLCON_DEPS := ccache libopencv-dev libyaml-cpp-dev openvino-libraries-dev-$(OPENVINO_VERSION) \
 	ros-$(ROS_DISTRO)-ament-cmake-gtest ros-$(ROS_DISTRO)-ament-lint-auto \
 	ros-$(ROS_DISTRO)-ament-lint-common ros-$(ROS_DISTRO)-cv-bridge \
 	ros-$(ROS_DISTRO)-yaml-cpp-vendor
+COLCON_CACHE_ARGS := -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
 COLCON_EVENT_HANDLERS := console_direct- compile_commands- console_cohesion- \
 	console_package_list- console_start_end+ console_stderr+ desktop_notification- \
 	event_log- log- log_command- status- store_result- summary+ terminal_title-
@@ -60,24 +76,25 @@ COLCON_SETUP := trap 'chown -R $(HOST_UID):$(HOST_GID) /src/$(COLCON_DIR) /opt/o
 	cd /src && export COLCON_LOG_PATH=$(COLCON_DIR)/log && . /opt/ros/$(ROS_DISTRO)/setup.sh
 
 .DEFAULT_GOAL := help
-.PHONY: build clean clean-colcon clean-debian help lint lint-all lint-bash lint-clang \
+.PHONY: bandit build clean clean-colcon clean-debian help lint lint-all lint-bash lint-clang \
 	lint-githubactions lint-json lint-markdown lint-python lint-yaml package shell test \
-	test-functional test-package
+	test-functional test-package trivy
 
 build:
 	@# Help: Build the workspace with colcon
-	$(DOCKER_RUN) -v $(ROOT_DIR):/src $(DOCKER_IMAGE) bash -c "$(COLCON_SETUP) && \
-		colcon build $(COLCON_BASES) --executor sequential --cmake-args -DCMAKE_BUILD_TYPE=Release \
+	mkdir -p $(CCACHE_DIR)
+	$(DOCKER_RUN) -v $(ROOT_DIR):/src -v $(CCACHE_DIR):/ccache -e CCACHE_DIR=/ccache $(DOCKER_IMAGE) bash -c "$(COLCON_SETUP) && \
+		colcon build $(COLCON_BASES) --executor parallel --cmake-args -DCMAKE_BUILD_TYPE=Release $(COLCON_CACHE_ARGS) \
 		--event-handlers $(COLCON_EVENT_HANDLERS)"
 
 test:
 	@# Help: Build the workspace, download the models and run the unit tests with colcon
-	mkdir -p $(MODELS_DIR)
-	$(DOCKER_RUN) -v $(ROOT_DIR):/src -v $(MODELS_DIR):/opt/openvino_toolkit \
+	mkdir -p $(MODELS_DIR) $(CCACHE_DIR)
+	$(DOCKER_RUN) -v $(ROOT_DIR):/src -v $(MODELS_DIR):/opt/openvino_toolkit -v $(CCACHE_DIR):/ccache -e CCACHE_DIR=/ccache \
 		-e OPENVINO_TOOLKIT_DIR=/opt/openvino_toolkit \
 		$(DOCKER_IMAGE) bash -c "$(COLCON_SETUP) && \
 		apt-get -qq install -y --no-install-recommends psmisc && \
-		colcon build $(COLCON_BASES) --executor sequential --cmake-args -DCMAKE_BUILD_TYPE=Release \
+		colcon build $(COLCON_BASES) --executor parallel --cmake-args -DCMAKE_BUILD_TYPE=Release $(COLCON_CACHE_ARGS) \
 		--event-handlers $(COLCON_EVENT_HANDLERS) && \
 		. $(COLCON_DIR)/install/setup.sh && \
 		script/download_models.sh --all && \
@@ -113,9 +130,10 @@ test-functional:
 	$(DOCKER_RUN) $(DOCKER_RUNTIME_ARGS) \
 		-v $(ROOT_DIR):/src:ro \
 		-v $(DIST_DIR):/dist:ro \
+		$(if $(DRIVER_DEBS_DIR),-v $(DRIVER_DEBS_DIR):/drivers:ro) \
 		-e DEVICE='$(DEVICE)' -e HOST_UID=$(HOST_UID) -e HOST_GID=$(HOST_GID) \
 		$(DOCKER_IMAGE) /src/script/packaging/test_functional.sh \
-		$(if $(findstring GPU,$(DEVICE)),intel-opencl-icd)
+		$(if $(DRIVER_DEBS_DIR),$(patsubst $(DRIVER_DEBS_DIR)/%,/drivers/%,$(wildcard $(DRIVER_DEBS_DIR)/*.deb)))
 
 shell:
 	@# Help: Open a shell in a container with the Debian packages from dist/ installed, for manual tests
@@ -128,6 +146,17 @@ shell:
 		-v $(DIST_DIR):/dist:ro \
 		$(DOCKER_IMAGE) bash -c "trap 'chown -R $(HOST_UID):$(HOST_GID) /opt/openvino_toolkit' EXIT; \
 		/src/script/packaging/install_debs.sh $(SHELL_PACKAGES) && { bash || true; }"
+
+bandit:
+	@# Help: Run the Bandit security scan on the tracked Python files
+	cd $(ROOT_DIR) && git ls-files '*.py' | xargs docker run --rm --platform linux/amd64 \
+		-v $(ROOT_DIR):/src:ro -w /src $(BANDIT_IMAGE)
+
+trivy:
+	@# Help: Scan the Docker image SCAN_IMAGE with Trivy; fail on secrets and on HIGH or CRITICAL vulnerabilities that have a fix
+	@# The first scan reports the vulnerabilities without a fix as well.
+	$(TRIVY_RUN) $(SCAN_IMAGE)
+	$(TRIVY_RUN) --ignore-unfixed --exit-code 1 $(SCAN_IMAGE)
 
 lint:
 	@# Help: Run all sub-linters using super-linter

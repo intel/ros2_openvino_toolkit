@@ -36,6 +36,7 @@
 
 #include "openvino_wrapper_lib/pipeline.hpp"
 #include "openvino_wrapper_lib/pipeline_manager.hpp"
+#include "openvino_wrapper_lib/models/object_segmentation_model.hpp"
 #include "openvino_wrapper_lib/slog.hpp"
 
 // Returns the path of a copy of the installed test YAML whose path placeholders
@@ -72,7 +73,6 @@ TEST(UnitTestCheckPipeline, testCreatePipeline)
 {
   auto node = rclcpp::Node::make_shared("pipeline_test");
   std::vector<std::string> config_files = { "image_object_service_test.yaml",
-                                            "pipeline_face_reid_video.yaml",
                                             "pipeline_image_test.yaml",
                                             "pipeline_reidentification_test.yaml",
                                             "pipeline_vehicle_detection_test.yaml",
@@ -123,6 +123,35 @@ TEST(UnitTestCheckPipeline, testCreatePipelineYolo26)
       PipelineManager::getInstance().createPipeline(p, node);
     }
   });
+}
+
+TEST(UnitTestCheckPipeline, testNpuRunsTopKOnCpu)
+{
+  Params::ParamManager::getInstance().parse(getConfigPath("pipeline_segmentation_test.yaml"));
+  // ParamManager appends the pipelines of every parsed file.
+  const auto infer = Params::ParamManager::getInstance().getPipelines().back().infers.at(0);
+
+  Models::ObjectSegmentationModel model(infer.label, infer.model, infer.batch);
+  model.modelInit();
+  EXPECT_EQ(model.prepareForDevice("CPU"), "CPU");
+  EXPECT_EQ(model.prepareForDevice("HETERO:NPU,CPU"), "HETERO:NPU,CPU");
+  EXPECT_EQ(model.prepareForDevice("NPU"), "HETERO:NPU,CPU");
+
+  size_t on_cpu = 0;
+  size_t on_npu = 0;
+  for (const auto& op : model.getModel()->get_ops()) {
+    const std::string affinity = op->get_rt_info().at("affinity").as<std::string>();
+    const std::string type = op->get_type_name();
+    if (type == "TopK" || type == "Result") {
+      EXPECT_EQ(affinity, "CPU") << op->get_friendly_name();
+    }
+    if (type == "Convolution" || type == "Parameter") {
+      EXPECT_EQ(affinity, "NPU") << op->get_friendly_name();
+    }
+    (affinity == "CPU" ? on_cpu : on_npu)++;
+  }
+  EXPECT_GT(on_cpu, 0u);
+  EXPECT_GT(on_npu, on_cpu);
 }
 
 TEST(UnitTestCheckPipeline, testPipelineIncorrectConfig)

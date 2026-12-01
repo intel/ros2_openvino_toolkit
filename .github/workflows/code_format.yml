@@ -4,9 +4,9 @@ name: Code_Format_Check
 
 on:
   push:
-    branches: [ "ros2_jazzy" ]
+    branches: ["ros2_jazzy"]
   pull_request:
-    branches: [ "ros2_jazzy" ]
+    branches: ["ros2_jazzy"]
   workflow_dispatch:
 
 permissions:
@@ -28,8 +28,6 @@ jobs:
 
       - name: Run clang-format check
         run: |
-          FILES=$(find . -type f \( -name '*.h' -o -name '*.hpp' -o -name '*.cpp' \) \
-            ! -path "*/build/*" ! -path "*/install/*" ! -path "*/log/*")
-
-          clang-format --dry-run --Werror -style=file $FILES
-
+          find . -type f \( -name '*.h' -o -name '*.hpp' -o -name '*.cpp' \) \
+            ! -path "*/build/*" ! -path "*/install/*" ! -path "*/log/*" -print0 |
+            xargs -0 clang-format --dry-run --Werror -style=file

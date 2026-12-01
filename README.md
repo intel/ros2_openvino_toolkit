@@ -1,33 +1,15 @@
+<div align="center">
+
 # ros2_openvino_toolkit
 
-## Build Status
+**Deep learning inference for ROS 2 with Intel® OpenVINO™ on Intel CPU, GPU and NPU**
 
-| ROS 2 | Ubuntu | Branch | Build | Debian Package | Code Format |
-|:---:|:---:|:---:|:---:|:---:|:---:|
-| Humble | 22.04 | `ros2_humble` | [![Build][humble-build-badge]][humble-build] | [![Debian Package][humble-deb-badge]][humble-deb] | [![Code Format][humble-format-badge]][humble-format] |
-| Jazzy | 24.04 | `ros2_jazzy` | [![Build][jazzy-build-badge]][jazzy-build] | [![Debian Package][jazzy-deb-badge]][jazzy-deb] | [![Code Format][jazzy-format-badge]][jazzy-format] |
-| Lyrical | 26.04 | `ros2_lyrical` | [![Build][lyrical-build-badge]][lyrical-build] | [![Debian Package][lyrical-deb-badge]][lyrical-deb] | [![Code Format][lyrical-format-badge]][lyrical-format] |
+[![OpenVINO](https://img.shields.io/badge/OpenVINO-2026.5.0-6E2C91)](https://docs.openvino.ai/2026/)
+[![ROS 2](https://img.shields.io/badge/ROS%202-Humble%20%7C%20Jazzy%20%7C%20Lyrical-22314E?logo=ros&logoColor=white)](#ros2-version-supported)
+[![Ubuntu](https://img.shields.io/badge/Ubuntu-22.04%20%7C%2024.04%20%7C%2026.04-E95420?logo=ubuntu&logoColor=white)](#prerequisite)
+[![License](https://img.shields.io/github/license/intel/ros2_openvino_toolkit)](./LICENSE)
 
-[humble-build-badge]: https://github.com/jb-balaji/ros2_openvino_toolkit/actions/workflows/ubuntu-22.04-humble.yml/badge.svg?branch=ros2_humble
-[humble-build]: https://github.com/jb-balaji/ros2_openvino_toolkit/actions/workflows/ubuntu-22.04-humble.yml?query=branch%3Aros2_humble
-[humble-deb-badge]: https://github.com/jb-balaji/ros2_openvino_toolkit/actions/workflows/debian-package.yml/badge.svg?branch=ros2_humble
-[humble-deb]: https://github.com/jb-balaji/ros2_openvino_toolkit/actions/workflows/debian-package.yml?query=branch%3Aros2_humble
-[humble-format-badge]: https://github.com/jb-balaji/ros2_openvino_toolkit/actions/workflows/code_format.yml/badge.svg?branch=ros2_humble
-[humble-format]: https://github.com/jb-balaji/ros2_openvino_toolkit/actions/workflows/code_format.yml?query=branch%3Aros2_humble
-
-[jazzy-build-badge]: https://github.com/jb-balaji/ros2_openvino_toolkit/actions/workflows/ubuntu-24.04-jazzy.yml/badge.svg?branch=ros2_jazzy
-[jazzy-build]: https://github.com/jb-balaji/ros2_openvino_toolkit/actions/workflows/ubuntu-24.04-jazzy.yml?query=branch%3Aros2_jazzy
-[jazzy-deb-badge]: https://github.com/jb-balaji/ros2_openvino_toolkit/actions/workflows/debian-package.yml/badge.svg?branch=ros2_jazzy
-[jazzy-deb]: https://github.com/jb-balaji/ros2_openvino_toolkit/actions/workflows/debian-package.yml?query=branch%3Aros2_jazzy
-[jazzy-format-badge]: https://github.com/jb-balaji/ros2_openvino_toolkit/actions/workflows/code_format.yml/badge.svg?branch=ros2_jazzy
-[jazzy-format]: https://github.com/jb-balaji/ros2_openvino_toolkit/actions/workflows/code_format.yml?query=branch%3Aros2_jazzy
-
-[lyrical-build-badge]: https://github.com/jb-balaji/ros2_openvino_toolkit/actions/workflows/ubuntu-26.04-lyrical.yml/badge.svg?branch=ros2_lyrical
-[lyrical-build]: https://github.com/jb-balaji/ros2_openvino_toolkit/actions/workflows/ubuntu-26.04-lyrical.yml?query=branch%3Aros2_lyrical
-[lyrical-deb-badge]: https://github.com/jb-balaji/ros2_openvino_toolkit/actions/workflows/debian-package.yml/badge.svg?branch=ros2_lyrical
-[lyrical-deb]: https://github.com/jb-balaji/ros2_openvino_toolkit/actions/workflows/debian-package.yml?query=branch%3Aros2_lyrical
-[lyrical-format-badge]: https://github.com/jb-balaji/ros2_openvino_toolkit/actions/workflows/code_format.yml/badge.svg?branch=ros2_lyrical
-[lyrical-format]: https://github.com/jb-balaji/ros2_openvino_toolkit/actions/workflows/code_format.yml?query=branch%3Aros2_lyrical
+</div>
 
 ## Table of Contents
 * [➤ Overview](#overview)
@@ -55,14 +37,39 @@
 ## Overview
 ### ROS2 Version Supported
 
-|Branch|ROS 2|Ubuntu|OpenVINO|Install method|
-|---|---|---|---|---|
-|[main](https://github.com/intel/ros2_openvino_toolkit/tree/main)|Jazzy (development branch)|24.04|2025.4.0|Intel APT|
-|[ros2_lyrical](https://github.com/intel/ros2_openvino_toolkit/tree/ros2_lyrical)|Lyrical (pre-release)|26.04|2026.4.1|Intel APT|
-|[ros2_jazzy](https://github.com/intel/ros2_openvino_toolkit/tree/ros2_jazzy)|Jazzy|24.04|2025.4.0|Intel APT|
-|[ros2_humble](https://github.com/intel/ros2_openvino_toolkit/tree/ros2_humble)|Humble|22.04|2025.4.0|Intel APT|
+|Branch|ROS 2|Ubuntu|OpenVINO|Build|Debian package|Code format|Latest release|
+|---|---|:---:|:---:|:---:|:---:|:---:|:---:|
+|[main](https://github.com/intel/ros2_openvino_toolkit/tree/main)|Jazzy (development branch)|24.04|2026.5.0|-|-|-|-|
+|[ros2_lyrical](https://github.com/intel/ros2_openvino_toolkit/tree/ros2_lyrical)|Lyrical (pre-release)|26.04|2026.5.0|[![Build][lyrical-build-badge]][lyrical-build]|[![Debian package][lyrical-deb-badge]][lyrical-deb]|[![Code format][lyrical-format-badge]][lyrical-format]|[![Release][lyrical-release-badge]][releases]|
+|[ros2_jazzy](https://github.com/intel/ros2_openvino_toolkit/tree/ros2_jazzy)|Jazzy|24.04|2026.5.0|[![Build][jazzy-build-badge]][jazzy-build]|[![Debian package][jazzy-deb-badge]][jazzy-deb]|[![Code format][jazzy-format-badge]][jazzy-format]|[![Release][jazzy-release-badge]][releases]|
+|[ros2_humble](https://github.com/intel/ros2_openvino_toolkit/tree/ros2_humble)|Humble|22.04|2026.5.0|[![Build][humble-build-badge]][humble-build]|[![Debian package][humble-deb-badge]][humble-deb]|[![Code format][humble-format-badge]][humble-format]|[![Release][humble-release-badge]][releases]|
 
-`main` is the development branch and tracks the Jazzy line. `ros2_jazzy`, `ros2_humble` and `ros2_lyrical` are the maintenance branches of each ROS 2 distribution, and each release is tagged as `<distro>/<version>`, for example `jazzy/1.0.0`. Releases for end-of-life distributions (Dashing, Eloquent, Foxy, Galactic) are kept as `archive/*` tags.
+[humble-build-badge]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/ubuntu-22.04-humble.yml/badge.svg?branch=ros2_humble
+[humble-build]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/ubuntu-22.04-humble.yml?query=branch%3Aros2_humble
+[humble-deb-badge]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/debian-package.yml/badge.svg?branch=ros2_humble
+[humble-deb]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/debian-package.yml?query=branch%3Aros2_humble
+[humble-format-badge]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/code_format.yml/badge.svg?branch=ros2_humble
+[humble-format]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/code_format.yml?query=branch%3Aros2_humble
+[humble-release-badge]: https://img.shields.io/github/v/release/intel/ros2_openvino_toolkit?filter=humble%2F*&display_name=tag&label=release
+[jazzy-build-badge]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/ubuntu-24.04-jazzy.yml/badge.svg?branch=ros2_jazzy
+[jazzy-build]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/ubuntu-24.04-jazzy.yml?query=branch%3Aros2_jazzy
+[jazzy-deb-badge]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/debian-package.yml/badge.svg?branch=ros2_jazzy
+[jazzy-deb]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/debian-package.yml?query=branch%3Aros2_jazzy
+[jazzy-format-badge]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/code_format.yml/badge.svg?branch=ros2_jazzy
+[jazzy-format]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/code_format.yml?query=branch%3Aros2_jazzy
+[jazzy-release-badge]: https://img.shields.io/github/v/release/intel/ros2_openvino_toolkit?filter=jazzy%2F*&display_name=tag&label=release
+[lyrical-build-badge]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/ubuntu-26.04-lyrical.yml/badge.svg?branch=ros2_lyrical
+[lyrical-build]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/ubuntu-26.04-lyrical.yml?query=branch%3Aros2_lyrical
+[lyrical-deb-badge]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/debian-package.yml/badge.svg?branch=ros2_lyrical
+[lyrical-deb]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/debian-package.yml?query=branch%3Aros2_lyrical
+[lyrical-format-badge]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/code_format.yml/badge.svg?branch=ros2_lyrical
+[lyrical-format]: https://github.com/intel/ros2_openvino_toolkit/actions/workflows/code_format.yml?query=branch%3Aros2_lyrical
+[lyrical-release-badge]: https://img.shields.io/github/v/release/intel/ros2_openvino_toolkit?filter=lyrical%2F*&display_name=tag&label=release
+[releases]: https://github.com/intel/ros2_openvino_toolkit/releases
+
+OpenVINO is installed from the [Intel APT repository](https://docs.openvino.ai/2026/get-started/install-openvino/install-openvino-apt.html) on all branches. `main` is the development branch and tracks the Jazzy line. `ros2_jazzy`, `ros2_humble` and `ros2_lyrical` are the maintenance branches of each ROS 2 distribution, and each release is tagged as `<distro>/<version>`, for example `humble/2026.5.0`. Releases for end-of-life distributions (Dashing, Eloquent, Foxy, Galactic) are kept as `archive/*` tags.
+
+The version of a release is the OpenVINO release that the packages are built against. A release that keeps the OpenVINO release raises the Debian revision (`2026.5.0-2`).
 
 ### Inference Features Supported
 * [x] Object Detection
@@ -84,7 +91,7 @@
 
 |Prerequisite|Mandatory?|Description|
 |-----------------------|-----------------------|--------------------------------|
-|**Processor**|Mandatory|A platform with Intel processors assembled. (Refer to the [OpenVINO release notes](https://software.intel.com/content/www/us/en/develop/articles/openvino-2020-3-lts-relnotes.html) for the full list of Intel processors supported.)|
+|**Processor**|Mandatory|A platform with Intel processors assembled. (Refer to the [OpenVINO system requirements](https://docs.openvino.ai/2026/about-openvino/release-notes-openvino/system-requirements.html) for the full list of Intel processors supported.)|
 |**OS**|Mandatory|Only Ubuntu is tested. Use the Ubuntu release that matches your ROS 2 distribution. **For example: Ubuntu 22.04 for Humble, Ubuntu 24.04 for Jazzy, Ubuntu 26.04 for Lyrical.**|
 |**ROS2**|Mandatory|Choose the distribution matching your OS and check out the corresponding branch from the table in section [**ROS2 Version Supported**](#ros2-version-supported).|
 |**OpenVINO**|Mandatory|The version of OpenVINO toolkit is decided by the OS and ROS2 distros you use. See the table above in Section [**ROS2 Version Supported**](#ros2-version-supported).|
@@ -130,8 +137,8 @@ See the [OpenVINO repository](https://github.com/openvinotoolkit/openvino) for a
 <details>
 <summary>Optimized Models</summary>
 
-- **Optimized Models** provided by Model Optimizer component of Intel® OpenVINO™ toolkit. Imports trained models from various frameworks (Caffe*, TensorFlow*, MxNet*, ONNX*, Kaldi*) and converts them to a unified intermediate representation file.
-  It also optimizes topologies through node merging, horizontal fusion, eliminating batch normalization, and quantization. It also supports graph freeze and graph summarize along with dynamic input freezing.
+- **Optimized Models** are models in the OpenVINO intermediate representation (IR). The model conversion tools of Intel® OpenVINO™ toolkit import trained models from frameworks such as PyTorch, TensorFlow, ONNX and PaddlePaddle and convert them to this unified format.
+  The toolkit can also compress the weights to FP16 and quantize a model to INT8.
 </details>
 </p>
 </details></p>
@@ -200,14 +207,13 @@ Currently, the corresponding relation of supported inference features, models us
 |Object Detection| Object detection based on SSD-based or YOLO26 trained models.|[pipeline_object.yaml](./sample/param/pipeline_object.yaml)<br>[pipeline_object_topic.yaml](./sample/param/pipeline_object_topic.yaml)<br>[pipeline_yolo26_detection.yaml](./sample/param/pipeline_yolo26_detection.yaml)|[ssdlite_mobilenet_v2](./doc/quick_start/getting_started_with_ros2_ov2.0.md#4-download-the-models)<br>[yolo26](./doc/quick_start/tutorial_for_yolo26.md)|
 |Vehicle and License Detection| Vehicle and license detection based on Intel models.|[pipeline_vehicle_detection.yaml](./sample/param/pipeline_vehicle_detection.yaml)|[vehicle-license-plate-detection-barrier-0106](https://github.com/openvinotoolkit/open_model_zoo/tree/releases/2022/3/models/intel/vehicle-license-plate-detection-barrier-0106)<br>[vehicle-attributes-recognition-barrier-0039](https://github.com/openvinotoolkit/open_model_zoo/tree/releases/2022/3/models/intel/vehicle-attributes-recognition-barrier-0039)<br>[license-plate-recognition-barrier-0001](https://github.com/openvinotoolkit/open_model_zoo/tree/releases/2022/3/models/intel/license-plate-recognition-barrier-0001)|
 |Object Segmentation - Semantic| semantic segmentation, assign a class label to each pixel in an image. |[pipeline_segmentation.yaml](./sample/param/pipeline_segmentation.yaml)<br>[pipeline_segmentation_image.yaml](./sample/param/pipeline_segmentation_image.yaml)<br>[pipeline_video.yaml](./sample/param/pipeline_video.yaml)<br>[pipeline_yolo26_semantic.yaml](./sample/param/pipeline_yolo26_semantic.yaml)|[semantic-segmentation-adas-0001](https://github.com/openvinotoolkit/open_model_zoo/tree/releases/2022/3/models/intel/semantic-segmentation-adas-0001)<br>[deeplabv3](https://github.com/openvinotoolkit/open_model_zoo/tree/releases/2022/3/models/public/deeplabv3)<br>[yolo26-sem](./doc/quick_start/tutorial_for_yolo26.md)|
-| Object Segmentation - Instance | Instance Segmentation, combination of semantic segmentation & object detection. | [pipeline_yolo26_segmentation.yaml](./sample/param/pipeline_yolo26_segmentation.yaml) | [yolo26-seg](./doc/quick_start/tutorial_for_yolo26.md)<br>[mask_rcnn_inception_v2_coco_2018_01_28](https://github.com/openvinotoolkit/open_model_zoo/tree/releases/2022/3/models/public/mask_rcnn_inception_resnet_v2_atrous_coco)|
+| Object Segmentation - Instance | Instance Segmentation, combination of semantic segmentation & object detection. | [pipeline_yolo26_segmentation.yaml](./sample/param/pipeline_yolo26_segmentation.yaml) | [yolo26-seg](./doc/quick_start/tutorial_for_yolo26.md)|
 |Keypoint Detection| Detection of persons and their body keypoints (pose estimation).|[pipeline_yolo26_pose.yaml](./sample/param/pipeline_yolo26_pose.yaml)|[yolo26-pose](./doc/quick_start/tutorial_for_yolo26.md)|
 |Oriented Object Detection| Object detection with rotated bounding boxes (OBB).|[pipeline_yolo26_obb.yaml](./sample/param/pipeline_yolo26_obb.yaml)|[yolo26-obb](./doc/quick_start/tutorial_for_yolo26.md)|
 |Image Classification| Classification of the whole image.|[pipeline_yolo26_classification.yaml](./sample/param/pipeline_yolo26_classification.yaml)|[yolo26-cls](./doc/quick_start/tutorial_for_yolo26.md)|
 |Depth Estimation| Estimation of the depth of each pixel of an image.|[pipeline_yolo26_depth.yaml](./sample/param/pipeline_yolo26_depth.yaml)|[yolo26-depth](./doc/quick_start/tutorial_for_yolo26.md)|
 |Person Attributes| Person attributes based on object detection.|[pipeline_person_attributes.yaml](./sample/param/pipeline_person_attributes.yaml)|[person-attributes-recognition-crossroad-0230](https://github.com/openvinotoolkit/open_model_zoo/tree/releases/2022/3/models/intel/person-attributes-recognition-crossroad-0230)<br>[person-detection-retail-0013](https://github.com/openvinotoolkit/open_model_zoo/tree/releases/2022/3/models/intel/person-detection-retail-0013)|
 |Person Reidentification|Person reidentification based on object detection.|[pipeline_reidentification.yaml](./sample/param/pipeline_reidentification.yaml)|[person-detection-retail-0013](https://github.com/openvinotoolkit/open_model_zoo/tree/releases/2022/3/models/intel/person-detection-retail-0013)<br>[person-reidentification-retail-0277](https://github.com/openvinotoolkit/open_model_zoo/tree/releases/2022/3/models/intel/person-reidentification-retail-0277)|
-|Object Segmentation Maskrcnn| Object segmentation and detection based on maskrcnn model.[_Deprecated, it is recommended to use `object segmentation - instance` for first try._]|[pipeline_segmentation_maskrcnn.yaml](./sample/param/pipeline_segmentation_maskrcnn.yaml)|[mask_rcnn_inception_v2_coco_2018_01_28](https://github.com/openvinotoolkit/open_model_zoo/tree/releases/2022/3/models/public/mask_rcnn_inception_resnet_v2_atrous_coco)|
 
 </details>
 </p>
@@ -229,7 +235,6 @@ Specific topic(s) can be generated and published according to the given inferenc
 |Head Pose Estimation|```/ros2_openvino_toolkit/headposes_estimation```([object_msgs:msg:HeadPoseStamped](./object_msgs/msg/HeadPoseStamped.msg))|
 |Object Detection|```/ros2_openvino_toolkit/detected_objects```([object_msgs::msg::ObjectsInBoxes](./object_msgs/msg/ObjectsInBoxes.msg))|
 |Object Segmentation|```/ros2_openvino_toolkit/segmented_objects```([object_msgs::msg::ObjectsInMasks](./object_msgs/msg/ObjectsInMasks.msg))|
-|Object Segmentation Maskrcnn|```/ros2_openvino_toolkit/segmented_objects```([object_msgs::msg::ObjectsInMasks](./object_msgs/msg/ObjectsInMasks.msg))|
 |Keypoint Detection|```/ros2_openvino_toolkit/detected_keypoints```([object_msgs::msg::ObjectsWithKeypoints](./object_msgs/msg/ObjectsWithKeypoints.msg))|
 |Oriented Object Detection|```/ros2_openvino_toolkit/detected_oriented_objects```([object_msgs::msg::ObjectsInOrientedBoxes](./object_msgs/msg/ObjectsInOrientedBoxes.msg))|
 |Image Classification|```/ros2_openvino_toolkit/classified_objects```([object_msgs::msg::Objects](./object_msgs/msg/Objects.msg))|
@@ -291,11 +296,11 @@ For the snapshot of demo results, refer to the following picture.
 Commands below are for the `ros2_jazzy` branch (Ubuntu 24.04). The full walkthrough, including prerequisites and troubleshooting, is in the [getting started guide](./doc/quick_start/getting_started_with_ros2_ov2.0.md).
 
 ```bash
-# 1. Get the sources and install OpenVINO from the Intel APT repository
+# 1. Get the sources, install OpenVINO from the Intel APT repository and the Python venv module for the model scripts
 mkdir -p ~/ros2_ws/src && cd ~/ros2_ws/src
 git clone https://github.com/intel/ros2_openvino_toolkit -b ros2_jazzy
 sudo ./ros2_openvino_toolkit/script/packaging/setup_openvino_apt.sh
-sudo apt install openvino-libraries-dev-2025.4.0
+sudo apt install openvino-libraries-dev-2026.5.0 python3-venv
 
 # 2. Build
 cd ~/ros2_ws
@@ -315,7 +320,7 @@ One command fetches the models: it downloads the pre-converted Intel models and 
 |---|---|
 |`ros2 run openvino_node setup_models.sh`|Core set: all pre-converted Intel models, SSD object detection, DeepLabv3 segmentation, YOLO26 detection|
 |`ros2 run openvino_node setup_models.sh --sample pipeline_segmentation`|Only the models of one sample (launch file or YAML name)|
-|`ros2 run openvino_node setup_models.sh --all`|Every model that the scripts provide, including all YOLO26 tasks and Mask R-CNN (about 3 GB more)|
+|`ros2 run openvino_node setup_models.sh --all`|Every model that the scripts provide, including all YOLO26 tasks|
 |`ros2 run openvino_node setup_models.sh --list`|The models of all samples and whether they are present|
 
 A launch file that misses a model prints the command that fetches it. Add `fetch_models:=true` to fetch the missing models before the launch starts:
@@ -324,7 +329,7 @@ A launch file that misses a model prints the command that fetches it. Add `fetch
 ros2 launch openvino_node pipeline_segmentation.launch.py fetch_models:=true
 ```
 
-The first conversion or export creates a Python environment, which takes a few minutes (about 2 GB for YOLO26). The individual scripts `download_models.sh`, `export_yolo26.sh`, `export_ssdlite_mobilenet_v2.sh`, `export_deeplabv3.sh` and `export_maskrcnn.sh` remain available for finer control, see `--help` of each script.
+The first conversion or export creates a Python environment, which takes a few minutes (about 2 GB for YOLO26). The individual scripts `download_models.sh`, `export_yolo26.sh`, `export_ssdlite_mobilenet_v2.sh` and `export_deeplabv3.sh` remain available for finer control, see `--help` of each script.
 
 #### Choose the inference device
 Every sample launch file accepts a `device` argument that overrides the `engine:` value of all models in the YAML file. Without it, the YAML values are used.
@@ -334,6 +339,8 @@ ros2 launch openvino_node pipeline_image.launch.py device:=GPU   # CPU, GPU, NPU
 ```
 
 The device each model actually runs on is printed at startup (`Engine created: requested device=GPU, executing on=GPU.0`) and drawn on the output image next to the FPS (`FPS` is only shown for camera and video inputs). `NPU` is available on Intel Core Ultra processors.
+
+With `device:=NPU`, models with a TopK post-processing (the end-to-end YOLO26 models and the semantic segmentation models) run TopK and the operations after it on the CPU, because the NPU compiler cannot compile them; the device is then reported as `NPU,CPU`.
 
 #### Where models and data are located
 
@@ -396,7 +403,7 @@ The toolkit can be packaged for ROS 2 Jazzy on Ubuntu 24.04 (amd64). The package
 ```bash
 make package
 ```
-* Install the packages on a system with ROS 2 Jazzy. OpenVINO 2025.4.0 is installed as a dependency from the Intel APT repository, which the first command enables.
+* Install the packages on a system with ROS 2 Jazzy. OpenVINO 2026.5.0 is installed as a dependency from the Intel APT repository, which the first command enables.
 ```bash
 sudo ./script/packaging/setup_openvino_apt.sh
 sudo apt install ./dist/*.deb
@@ -411,7 +418,7 @@ source /opt/ros/jazzy/setup.bash
 
 |Target|Purpose|
 |-----------------------|--------------------------------|
-|`make test-functional`|Runs the CI pipelines (`sample/launch/*_ci_test.py`) of the downloadable models on the sample images, and those of the YOLO26 models that are in `.models/` (see the [YOLO26 tutorial](./doc/quick_start/tutorial_for_yolo26.md#4-test)). A pipeline passes when it is created, reports no error and publishes on its topics. The OpenVINO device is `CPU`; select another one with, for example, `make test-functional DEVICE=GPU`.|
+|`make test-functional`|Runs the CI pipelines (`sample/launch/*_ci_test.py`) of the downloadable models on the sample images, and those of the YOLO26 models that are in `.models/` (see the [YOLO26 tutorial](./doc/quick_start/tutorial_for_yolo26.md#4-test)). A pipeline passes when it is created, reports no error and publishes on its topics. The OpenVINO device is `CPU`; select others with, for example, `make test-functional DEVICE="CPU GPU NPU AUTO"`. `JOBS` pipelines run at once, each in its own ROS domain (default 4 on `CPU`, 1 on other devices).|
 |`make shell`|Opens a shell for manual tests. The X11 display, the GPU (`/dev/dri`) and the NPU (`/dev/accel`) of the host are passed to the container, and `intel-opencl-icd` and `rqt_image_view` are installed in addition (variable `SHELL_PACKAGES`).|
 
 ```bash
@@ -420,8 +427,24 @@ make shell
 ros2 run openvino_node setup_models.sh --sample pipeline_image
 ros2 launch openvino_node pipeline_image.launch.py device:=CPU
 ```
-* `GPU` needs a driver in the container that supports the GPU of the host. The `intel-opencl-icd` package of Ubuntu 24.04 is installed for that purpose; see the [OpenVINO GPU configuration](https://docs.openvino.ai/2025/get-started/install-openvino/configurations/configurations-intel-gpu.html) for newer drivers.
-* `NPU` needs the [Intel NPU driver](https://github.com/intel/linux-npu-driver) inside the container. It is not installed by these targets.
+* With `GPU` or `NPU` in `DEVICE`, `make test-functional` installs the user-space drivers in the container with [install_drivers.sh](./script/packaging/install_drivers.sh): the GPU compute runtime, the Level Zero loader and the [Intel NPU driver](https://github.com/intel/linux-npu-driver) release that match the Ubuntu release of the container. A device whose node (`/dev/dri`, `/dev/accel`) or driver is missing is reported and its pipelines are not run.
+
+  |Ubuntu (ROS 2)|GPU runtime and Level Zero loader|NPU driver|
+  |---|---|---|
+  |22.04 (Humble)|Intel graphics repository (`repositories.intel.com/gpu`)|1.26.0, the last release for 22.04; newer NPUs (Panther Lake and later) may need Ubuntu 24.04 or `DRIVER_DEBS`|
+  |24.04 (Jazzy)|Intel graphics PPA of Ubuntu (`ppa:kobuk-team/intel-graphics`)|1.39.1|
+  |26.04 (Lyrical)|Intel graphics PPA of Ubuntu (`ppa:kobuk-team/intel-graphics`)|1.39.1|
+
+* `make shell` installs the `intel-opencl-icd` package of the distribution for `GPU`, which may not support recent GPUs; see the [OpenVINO GPU configuration](https://docs.openvino.ai/2026/get-started/install-openvino/configurations/configurations-intel-gpu.html) for newer drivers. Run `/src/script/packaging/install_drivers.sh GPU NPU` in the shell to install the same drivers as `make test-functional`.
+* To use other drivers, put their `.deb` files in a directory and pass it with `DRIVER_DEBS`. `make test-functional` then installs them instead of those of `install_drivers.sh`, for example `make test-functional DEVICE=NPU DRIVER_DEBS=~/npu-driver`.
+* To run the same pipelines against a local `colcon build` with the drivers of the host, source `install/setup.bash` and run `SKIP_INSTALL=1 DEVICE="CPU GPU NPU AUTO" script/packaging/test_functional.sh`.
+
+### Security Scans
+
+|Target|Purpose|
+|-----------------------|--------------------------------|
+|`make bandit`|Scans the Python files with [Bandit](https://bandit.readthedocs.io/).|
+|`make trivy`|Scans the Docker image `ros2_openvino_image` (see the [Docker instructions](./docker/ros2_ov2025/ros2_jazzy/docker_instructions.md)) with [Trivy](https://trivy.dev/); select another image with `SCAN_IMAGE=<image>`. All `HIGH` and `CRITICAL` vulnerabilities are reported. The target fails on secrets and on vulnerabilities that have a fix.|
 
 ## Reference
 * Open_model_zoo: Refer to the OpenVINO document for [open_model_zoo](https://github.com/openvinotoolkit/open_model_zoo/tree/releases/2022/3) for detailed model structure and demo samples.

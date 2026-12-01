@@ -23,8 +23,6 @@ DEFAULT_MODELS=(
 ALL_MODELS=(
   "${DEFAULT_MODELS[@]}"
   face-detection-adas-0001/FP32
-  landmarks-regression-retail-0009/FP32
-  face-reidentification-retail-0095/FP32
   person-detection-retail-0013/FP32
   person-reidentification-retail-0277/FP32
   person-attributes-recognition-crossroad-0230/FP32

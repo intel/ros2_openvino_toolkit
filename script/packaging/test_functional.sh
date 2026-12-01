@@ -4,13 +4,19 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Install the Debian packages from DIST_DIR and run the CI pipelines of
-# openvino_node on DEVICE. A pipeline passes when it is created and a message
-# arrives on each of its topics. Runs as root inside the clean container
-# started by `make test-functional`; arguments are additional APT packages.
+# openvino_node on each device of DEVICE (for example "CPU GPU NPU AUTO"). A
+# pipeline passes when it is created and a message arrives on each of its
+# topics. Runs as root inside the clean container started by
+# `make test-functional`; arguments are driver packages that replace those
+# installed by install_drivers.sh for the GPU and NPU devices of DEVICE.
+# With SKIP_INSTALL=1 it runs natively against the sourced ROS environment.
+# JOBS pipelines run at once, each in its own ROS domain (default 4 on CPU, else 1).
 set -eo pipefail
 
 SRC_DIR="${SRC_DIR:-/src}"
 DEVICE="${DEVICE:-CPU}"
+JOBS="${JOBS:-}"
+DOMAIN_BASE="${DOMAIN_BASE:-30}"
 STARTUP_TIMEOUT="${STARTUP_TIMEOUT:-120}"
 TOPIC_TIMEOUT="${TOPIC_TIMEOUT:-60}"
 STOP_TIMEOUT=20
@@ -35,17 +41,38 @@ YOLO26_PIPELINES=(
   "pipeline_yolo26_depth_ci_test.py yolo26n-depth /ros2_openvino_toolkit/depth_image"
 )
 
-"$SRC_DIR/script/packaging/install_debs.sh" "$@"
-
-# shellcheck source=/dev/null
-. "/opt/ros/$ROS_DISTRO/setup.bash"
+if [[ "${SKIP_INSTALL:-0}" == 1 ]]; then
+  toolkit_dir="${OPENVINO_TOOLKIT_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/openvino_toolkit}"
+else
+  "$SRC_DIR/script/packaging/install_debs.sh" "$@"
+  if [[ $# -eq 0 ]]; then
+    read -r -a devices <<< "$DEVICE"
+    "$SRC_DIR/script/packaging/install_drivers.sh" "${devices[@]}"
+  fi
+  # shellcheck source=/dev/null
+  . "/opt/ros/$ROS_DISTRO/setup.bash"
+  toolkit_dir="${OPENVINO_TOOLKIT_DIR:-/opt/openvino_toolkit}"
+  # The models are downloaded as root into the mounted cache: hand it back on exit.
+  trap 'chown -R "${HOST_UID:-0}:${HOST_GID:-0}" "$toolkit_dir" 2> /dev/null || true' EXIT
+fi
+export OPENVINO_TOOLKIT_DIR="$toolkit_dir"
 share_dir=$(ros2 pkg prefix --share openvino_node)
 log_dir=$(mktemp -d)
-
-# The models are downloaded as root into the mounted cache: hand it back on exit.
-toolkit_dir="${OPENVINO_TOOLKIT_DIR:-/opt/openvino_toolkit}"
-trap 'chown -R "${HOST_UID:-0}:${HOST_GID:-0}" "$toolkit_dir" 2> /dev/null || true' EXIT
 ros2 run openvino_node download_models.sh --all
+
+# Print what the device lacks to run here: its device node or its user-space driver.
+missing_requirement() {
+  local device=$1
+  if [[ $device == *GPU* ]] && ! compgen -G '/dev/dri/renderD*' > /dev/null; then
+    echo "the GPU device node /dev/dri/renderD*"
+  elif [[ $device == *GPU* ]] && ! compgen -G '/etc/OpenCL/vendors/intel*.icd' > /dev/null; then
+    echo "the GPU driver (intel-opencl-icd)"
+  elif [[ $device == *NPU* ]] && ! compgen -G '/dev/accel/accel*' > /dev/null; then
+    echo "the NPU device node /dev/accel/accel*"
+  elif [[ $device == *NPU* ]] && ! ldconfig -p | grep 'libze_intel_npu\.so' > /dev/null; then
+    echo "the NPU driver (intel-level-zero-npu, https://github.com/intel/linux-npu-driver)"
+  fi
+}
 
 # Stop the process group of a launch, forcibly when it does not react to SIGINT.
 stop_launch() {
@@ -73,16 +100,17 @@ wait_for_message() {
   return 1
 }
 
+# run_pipeline <device> <launch file> <topic>...
 run_pipeline() {
-  local launch_file=$1
-  shift
+  local device=$1 launch_file=$2
+  shift 2
   local name="${launch_file%_test.py}"
-  local log="$log_dir/$name.log"
+  local log="$log_dir/$device/$name.log"
   local yaml pid topic result=0
 
   # The CI launch files take the YAML file as it is: resolve its path
   # placeholders and the device with the launch helpers of the package.
-  yaml=$(PYTHONPATH="$share_dir/launch:$PYTHONPATH" OPENVINO_DEVICE="$DEVICE" python3 -c \
+  yaml=$(PYTHONPATH="$share_dir/launch:$PYTHONPATH" OPENVINO_DEVICE="$device" python3 -c \
     "import launch_helpers; print(launch_helpers.resolve_yaml_paths('$name.yaml'))" | tail -n 1)
 
   : > "$log"
@@ -124,23 +152,67 @@ run_pipeline() {
 
 failed=0
 total=0
-for pipeline in "${PIPELINES[@]}"; do
-  read -r -a fields <<< "$pipeline"
-  echo "== ${fields[0]} on $DEVICE"
-  total=$((total + 1))
-  run_pipeline "${fields[@]}" || failed=$((failed + 1))
-done
-for pipeline in "${YOLO26_PIPELINES[@]}"; do
-  read -r -a fields <<< "$pipeline"
-  if [[ ! -s "$toolkit_dir/models/yolo26/${fields[1]}/FP16/${fields[1]}.xml" ]]; then
-    echo "== ${fields[0]} skipped: ${fields[1]} is not exported, see export_yolo26.sh"
+summary=()
+unavailable=()
+for device in $DEVICE; do
+  missing=$(missing_requirement "$device")
+  if [[ -n $missing ]]; then
+    echo "== $device: skipped, $missing is missing" >&2
+    summary+=("$device: not run, $missing is missing")
+    unavailable+=("$device")
     continue
   fi
-  echo "== ${fields[0]} on $DEVICE"
-  total=$((total + 1))
-  run_pipeline "${fields[0]}" "${fields[@]:2}" || failed=$((failed + 1))
+  jobs_max="${JOBS:-$([[ $device == CPU ]] && echo 4 || echo 1)}"
+  mkdir -p "$log_dir/$device"
+  # One "<launch file> <topic>..." entry per pipeline that runs on this device.
+  runs=()
+  for pipeline in "${PIPELINES[@]}"; do
+    runs+=("$pipeline")
+  done
+  for pipeline in "${YOLO26_PIPELINES[@]}"; do
+    read -r -a fields <<< "$pipeline"
+    if [[ ! -s "$toolkit_dir/models/yolo26/${fields[1]}/FP16/${fields[1]}.xml" ]]; then
+      echo "== ${fields[0]} skipped: ${fields[1]} is not exported, see export_yolo26.sh"
+      continue
+    fi
+    runs+=("${fields[0]} ${fields[*]:2}")
+  done
+
+  echo "== $device: ${#runs[@]} pipelines, $jobs_max at a time"
+  for index in "${!runs[@]}"; do
+    while (($(jobs -rp | wc -l) >= jobs_max)); do
+      wait -n || true
+    done
+    read -r -a fields <<< "${runs[$index]}"
+    (
+      export ROS_DOMAIN_ID=$((DOMAIN_BASE + index))
+      rc=0
+      run_pipeline "$device" "${fields[@]}" > "$log_dir/$device/$index.out" 2>&1 || rc=$?
+      echo "$rc" > "$log_dir/$device/$index.rc"
+      ros2 daemon stop > /dev/null 2>&1 || true
+    ) &
+  done
+  wait
+
+  device_failed=0
+  for index in "${!runs[@]}"; do
+    read -r -a fields <<< "${runs[$index]}"
+    echo "== ${fields[0]} on $device"
+    cat "$log_dir/$device/$index.out"
+    if [[ "$(cat "$log_dir/$device/$index.rc")" != 0 ]]; then
+      device_failed=$((device_failed + 1))
+    fi
+  done
+  total=$((total + ${#runs[@]}))
+  failed=$((failed + device_failed))
+  summary+=("$device: $((${#runs[@]} - device_failed))/${#runs[@]} passed")
 done
 
+printf '%s\n' "${summary[@]}"
+if [[ ${#unavailable[@]} -ne 0 ]]; then
+  echo "Functional test failed: ${unavailable[*]} not available." >&2
+  exit 1
+fi
 if [[ $failed -ne 0 ]]; then
   echo "Functional test failed: $failed of $total pipelines." >&2
   exit 1

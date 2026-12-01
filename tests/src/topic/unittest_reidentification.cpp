@@ -89,10 +89,9 @@ int main(int argc, char* argv[])
 {
   testing::InitGoogleTest(&argc, argv);
   rclcpp::init(argc, argv);
-  auto offset = std::chrono::seconds(30);
   system("ros2 launch openvino_test pipeline_reidentification_test.launch.py &");
   int ret = RUN_ALL_TESTS();
-  system("killall -s SIGINT pipeline_with_params &");
+  system("killall -w -s SIGINT pipeline_with_params");
   rclcpp::shutdown();
   return ret;
 }
