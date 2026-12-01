@@ -64,18 +64,6 @@ public:
   void accept(const std::vector<openvino_wrapper_lib::VehicleAttribsDetectionResult>&) override;
   /**
    * @brief Generate image window output content according to
-   * the face reidentification result.
-   * @param[in] A face reidentification result object.
-   */
-  void accept(const std::vector<openvino_wrapper_lib::FaceReidentificationResult>&) override;
-  /**
-   * @brief Generate image window output content according to
-   * the landmarks detection result.
-   * @param[in] A landmarks detection result object.
-   */
-  void accept(const std::vector<openvino_wrapper_lib::LandmarksDetectionResult>&) override;
-  /**
-   * @brief Generate image window output content according to
    * the person attributes detection result.
    * @param[in] A person attributes detection result object.
    */
@@ -92,12 +80,6 @@ public:
    * @param[in] An object segmentation result object.
    */
   void accept(const std::vector<openvino_wrapper_lib::ObjectSegmentationResult>&) override;
-  /**
-   * @brief Generate image window output content according to
-   * the object segmentation maskrcnn result.
-   * @param[in] An object segmentation result object.
-   */
-  void accept(const std::vector<openvino_wrapper_lib::ObjectSegmentationMaskrcnnResult>&) override;
   /**
    * @brief Generate image window output content according to
    * the object segmentation instance result.
@@ -175,7 +157,6 @@ private:
   cv::Mat getRotationTransform(double yaw, double pitch, double roll);
 
   void mergeMask(const std::vector<openvino_wrapper_lib::ObjectSegmentationResult>&);
-  void mergeMask(const std::vector<openvino_wrapper_lib::ObjectSegmentationMaskrcnnResult>&);
   void mergeMask(const std::vector<openvino_wrapper_lib::ObjectSegmentationInstanceResult>&);
 
   struct OutputData

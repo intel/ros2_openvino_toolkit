@@ -59,8 +59,6 @@ void operator>>(const YAML::Node& node, std::vector<ParamManager::PipelineRawDat
 void operator>>(const YAML::Node& node, ParamManager::CommonRawData& common)
 {
   YAML_PARSE(node, "camera_topic", common.camera_topic)
-  YAML_PARSE(node, "custom_cpu_library", common.custom_cpu_library)
-  YAML_PARSE(node, "custom_cldnn_library", common.custom_cldnn_library)
   YAML_PARSE(node, "enable_performance_count", common.enable_performance_count)
 }
 
@@ -208,8 +206,6 @@ void ParamManager::print() const
   // Print Common Info
   slog::info << "Common:" << slog::endl;
   slog::info << "\tcamera_topic: " << common_.camera_topic << slog::endl;
-  slog::info << "\tcustom_cpu_library: " << common_.custom_cpu_library << slog::endl;
-  slog::info << "\tcustom_cldnn_library: " << common_.custom_cldnn_library << slog::endl;
   slog::info << "\tenable_performance_count: " << common_.enable_performance_count << slog::endl;
 }
 

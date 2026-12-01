@@ -113,13 +113,11 @@ public:
   }
 
   /**
-   * @brief Adapt the model to the requested device before compilation.
+   * @brief Adapt the model to the requested device before compilation. For the NPU, TopK and the
+   * operations after it are assigned to the CPU.
    * @return The device to compile the model on.
    */
-  virtual std::string prepareForDevice(const std::string& device)
-  {
-    return device;
-  }
+  virtual std::string prepareForDevice(const std::string& device);
 
   /**
    * @brief Get the part of an output map that covers the frame, which excludes the padding added

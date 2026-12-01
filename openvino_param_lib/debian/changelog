@@ -1,3 +1,10 @@
+ros-jazzy-openvino-param-lib (2026.5.0-1) noble; urgency=medium
+
+  * Release 2026.5.0. The version now follows the OpenVINO release.
+  * Remove the unused custom_cpu_library and custom_cldnn_library parameters.
+
+ -- Jayabalaji Sathiyamoorthi <jayabalaji.sathiyamoorthi@intel.com>  Mon, 30 Nov 2026 00:00:00 +0000
+
 ros-jazzy-openvino-param-lib (1.2.0-1) noble; urgency=medium
 
   * Release 1.2.0.

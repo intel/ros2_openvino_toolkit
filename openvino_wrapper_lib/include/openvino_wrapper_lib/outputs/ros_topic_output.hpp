@@ -35,8 +35,6 @@
 #include <object_msgs/msg/reidentification_stamped.hpp>
 #include <object_msgs/msg/person_attribute.hpp>
 #include <object_msgs/msg/person_attribute_stamped.hpp>
-#include <object_msgs/msg/landmark.hpp>
-#include <object_msgs/msg/landmark_stamped.hpp>
 #include <object_msgs/msg/vehicle_attribs.hpp>
 #include <object_msgs/msg/vehicle_attribs_stamped.hpp>
 #include <object_msgs/msg/license_plate.hpp>
@@ -89,18 +87,6 @@ public:
   void accept(const std::vector<openvino_wrapper_lib::VehicleAttribsDetectionResult>&) override;
   /**
    * @brief Generate ros topic information according to
-   * the face reidentification result.
-   * @param[in] results a bundle of face reidentification results.
-   */
-  void accept(const std::vector<openvino_wrapper_lib::FaceReidentificationResult>&) override;
-  /**
-   * @brief Generate ros topic information according to
-   * the landmarks detection result.
-   * @param[in] results a bundle of landmarks detection results.
-   */
-  void accept(const std::vector<openvino_wrapper_lib::LandmarksDetectionResult>&) override;
-  /**
-   * @brief Generate ros topic information according to
    * the person attributes detection result.
    * @param[in] results a bundle of person attributes detection results.
    */
@@ -117,12 +103,6 @@ public:
    * @param[in] results a bundle of object segmentation results.
    */
   void accept(const std::vector<openvino_wrapper_lib::ObjectSegmentationResult>&) override;
-  /**
-   * @brief Generate ros topic information according to
-   * the object segmentation result.
-   * @param[in] results a bundle of object segmentation maskrcnn results.
-   */
-  void accept(const std::vector<openvino_wrapper_lib::ObjectSegmentationMaskrcnnResult>&) override;
   /**
    * @brief Generate ros topic information according to
    * the object segmentation result.
@@ -191,10 +171,6 @@ protected:
   std::shared_ptr<object_msgs::msg::LicensePlateStamped> license_plate_topic_;
   rclcpp::Publisher<object_msgs::msg::VehicleAttribsStamped>::SharedPtr pub_vehicle_attribs_;
   std::shared_ptr<object_msgs::msg::VehicleAttribsStamped> vehicle_attribs_topic_;
-  rclcpp::Publisher<object_msgs::msg::LandmarkStamped>::SharedPtr pub_landmarks_;
-  std::shared_ptr<object_msgs::msg::LandmarkStamped> landmarks_topic_;
-  rclcpp::Publisher<object_msgs::msg::ReidentificationStamped>::SharedPtr pub_face_reid_;
-  std::shared_ptr<object_msgs::msg::ReidentificationStamped> face_reid_topic_;
   rclcpp::Publisher<object_msgs::msg::PersonAttributeStamped>::SharedPtr pub_person_attribs_;
   std::shared_ptr<object_msgs::msg::PersonAttributeStamped> person_attribs_topic_;
   rclcpp::Publisher<object_msgs::msg::ReidentificationStamped>::SharedPtr pub_person_reid_;

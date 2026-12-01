@@ -37,4 +37,3 @@ Pipelines:
       right: [imageWindow]
 
 OpenvinoCommon:
-

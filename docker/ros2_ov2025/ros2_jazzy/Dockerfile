@@ -13,27 +13,31 @@ ENV DEBIAN_FRONTEND=noninteractive
 # Maintainer information
 LABEL maintainer="Jayabalaji Sathiyamoorthi <jayabalaji.sathiyamoorthi@intel.com>"
 
-SHELL ["/bin/bash", "-c"]
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
-# Install dependencies, OpenVINO, and the RealSense ROS camera node
-RUN apt update && \
-    apt install -y --no-install-recommends \
+# Install the available security updates, dependencies, OpenVINO, and the RealSense ROS camera node
+RUN apt-get update && \
+    apt-get upgrade -y --no-install-recommends && \
+    apt-get install -y --no-install-recommends \
     curl wget gnupg2 lsb-release nano software-properties-common \
     apt-transport-https libyaml-cpp-dev ros-jazzy-libyaml-vendor ros-jazzy-cv-bridge \
-    ros-jazzy-realsense2-camera \
+    ros-jazzy-realsense2-camera python3-venv \
     libgtk-3-dev git cmake build-essential nano && \
     # Add OpenVINO GPG key and repository
     wget -qO- https://apt.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB | gpg --dearmor -o /etc/apt/trusted.gpg.d/intel.gpg && \
     echo "deb https://apt.repos.intel.com/openvino ubuntu24 main" | tee /etc/apt/sources.list.d/intel-openvino.list && \
-    apt update && \
-    apt-get install -y openvino-2026.4.1 && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends openvino-2026.5.0 && \
     rm -rf /var/lib/apt/lists/*
 
 # build ros2 openvino toolkit
+# Repository and branch of the toolkit; override with --build-arg to build a fork or another branch.
+ARG TOOLKIT_REPO=https://github.com/intel/ros2_openvino_toolkit.git
+ARG TOOLKIT_BRANCH=ros2_jazzy
 WORKDIR /root
 RUN mkdir -p ros2_ws/src
 WORKDIR /root/ros2_ws/src
-RUN git clone -b ros2_jazzy https://github.com/intel/ros2_openvino_toolkit.git
+RUN git clone -b "${TOOLKIT_BRANCH}" "${TOOLKIT_REPO}" ros2_openvino_toolkit
 WORKDIR /root/ros2_ws
 RUN source /opt/ros/jazzy/setup.bash \
     && colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release

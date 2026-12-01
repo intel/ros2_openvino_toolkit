@@ -5,7 +5,7 @@ This repository contains a Dockerfile for building a Docker image with ROS2 and 
 ## Features
 
 - ROS2 Jazzy Desktop
-- OpenVINO Toolkit version 2026.4.1
+- OpenVINO Toolkit version 2026.5.0
 - RealSense ROS camera node (`realsense2_camera`), used with `camera:=realsense`
 - User setup with `sudo` privileges
   
@@ -16,7 +16,7 @@ This repository contains a Dockerfile for building a Docker image with ROS2 and 
 
 ## Building the Docker Image
   
-To build the Docker image, use the following command. The image installs OpenVINO `2026.4.1`.
+To build the Docker image, use the following command. The image installs OpenVINO `2026.5.0`.
 
 ```bash
 docker build -t  ros2_openvino_image  .
@@ -29,9 +29,16 @@ if you are behind a proxy server use the following command,
 docker build --build-arg  "HTTP_PROXY=http://<your-proxy.com>:<your-port>" -t  ros2_openvino_image  .
 
 ```
+
+The image builds the `ros2_jazzy` branch of `https://github.com/intel/ros2_openvino_toolkit.git`. To build a fork or another branch, set the build arguments `TOOLKIT_REPO` and `TOOLKIT_BRANCH`,
+
+```bash
+docker build --build-arg  "TOOLKIT_REPO=https://github.com/<user>/ros2_openvino_toolkit.git" --build-arg  "TOOLKIT_BRANCH=<branch>" -t  ros2_openvino_image  .
+
+```
 ## Download the Models
 Run the setup script inside the container (see [Running the Docker Container](#running-the-docker-container)). It stores the models in `$OPENVINO_TOOLKIT_DIR/models`, or in `~/.local/share/openvino_toolkit/models` when the variable is not set.
-It downloads the pre-converted Intel models and converts `ssdlite_mobilenet_v2`, `deeplabv3` and the YOLO26 models (see the [YOLO26 tutorial](../../../doc/quick_start/tutorial_for_yolo26.md)). `--all` also converts Mask R-CNN.
+It downloads the pre-converted Intel models and converts `ssdlite_mobilenet_v2`, `deeplabv3` and the YOLO26 models (see the [YOLO26 tutorial](../../../doc/quick_start/tutorial_for_yolo26.md)).
 
 ```bash
 source /root/ros2_ws/install/setup.bash
