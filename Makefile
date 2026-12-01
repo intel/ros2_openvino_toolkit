@@ -15,6 +15,7 @@ MODELS_DIR := $(ROOT_DIR)/.models
 # colcon output of the container targets, kept apart from a native build/ install/ log/.
 COLCON_DIR := .colcon-docker
 COLCON_BASES := --build-base $(COLCON_DIR)/build --install-base $(COLCON_DIR)/install
+CCACHE_DIR := $(ROOT_DIR)/.ccache
 MAKE_JOBS ?= $(shell nproc)
 HOST_UID := $(shell id -u)
 HOST_GID := $(shell id -g)
@@ -60,10 +61,11 @@ define CHECK_PACKAGES
 fi
 endef
 
-COLCON_DEPS := libopencv-dev libyaml-cpp-dev openvino-libraries-dev-$(OPENVINO_VERSION) \
+COLCON_DEPS := ccache libopencv-dev libyaml-cpp-dev openvino-libraries-dev-$(OPENVINO_VERSION) \
 	ros-$(ROS_DISTRO)-ament-cmake-gtest ros-$(ROS_DISTRO)-ament-lint-auto \
 	ros-$(ROS_DISTRO)-ament-lint-common ros-$(ROS_DISTRO)-cv-bridge \
 	ros-$(ROS_DISTRO)-yaml-cpp-vendor
+COLCON_CACHE_ARGS := -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
 COLCON_EVENT_HANDLERS := console_direct- compile_commands- console_cohesion- \
 	console_package_list- console_start_end+ console_stderr+ desktop_notification- \
 	event_log- log- log_command- status- store_result- summary+ terminal_title-
@@ -80,18 +82,19 @@ COLCON_SETUP := trap 'chown -R $(HOST_UID):$(HOST_GID) /src/$(COLCON_DIR) /opt/o
 
 build:
 	@# Help: Build the workspace with colcon
-	$(DOCKER_RUN) -v $(ROOT_DIR):/src $(DOCKER_IMAGE) bash -c "$(COLCON_SETUP) && \
-		colcon build $(COLCON_BASES) --executor sequential --cmake-args -DCMAKE_BUILD_TYPE=Release \
+	mkdir -p $(CCACHE_DIR)
+	$(DOCKER_RUN) -v $(ROOT_DIR):/src -v $(CCACHE_DIR):/ccache -e CCACHE_DIR=/ccache $(DOCKER_IMAGE) bash -c "$(COLCON_SETUP) && \
+		colcon build $(COLCON_BASES) --executor parallel --cmake-args -DCMAKE_BUILD_TYPE=Release $(COLCON_CACHE_ARGS) \
 		--event-handlers $(COLCON_EVENT_HANDLERS)"
 
 test:
 	@# Help: Build the workspace, download the models and run the unit tests with colcon
-	mkdir -p $(MODELS_DIR)
-	$(DOCKER_RUN) -v $(ROOT_DIR):/src -v $(MODELS_DIR):/opt/openvino_toolkit \
+	mkdir -p $(MODELS_DIR) $(CCACHE_DIR)
+	$(DOCKER_RUN) -v $(ROOT_DIR):/src -v $(MODELS_DIR):/opt/openvino_toolkit -v $(CCACHE_DIR):/ccache -e CCACHE_DIR=/ccache \
 		-e OPENVINO_TOOLKIT_DIR=/opt/openvino_toolkit \
 		$(DOCKER_IMAGE) bash -c "$(COLCON_SETUP) && \
 		apt-get -qq install -y --no-install-recommends psmisc && \
-		colcon build $(COLCON_BASES) --executor sequential --cmake-args -DCMAKE_BUILD_TYPE=Release \
+		colcon build $(COLCON_BASES) --executor parallel --cmake-args -DCMAKE_BUILD_TYPE=Release $(COLCON_CACHE_ARGS) \
 		--event-handlers $(COLCON_EVENT_HANDLERS) && \
 		. $(COLCON_DIR)/install/setup.sh && \
 		script/download_models.sh --all && \
