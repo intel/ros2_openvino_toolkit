@@ -32,13 +32,6 @@ void Outputs::RosServiceOutput::setServiceResponse(std::shared_ptr<object_msgs::
   }
 }
 
-void Outputs::RosServiceOutput::setResponseForFace(std::shared_ptr<object_msgs::srv::DetectObject::Response> response)
-{
-  if (faces_topic_ != nullptr && faces_topic_->objects_vector.size() > 0) {
-    response->objects.objects_vector = faces_topic_->objects_vector;
-  }
-}
-
 void Outputs::RosServiceOutput::setServiceResponse(std::shared_ptr<object_msgs::srv::AgeGenderSrv::Response> response)
 {
   if (age_gender_topic_ != nullptr) {

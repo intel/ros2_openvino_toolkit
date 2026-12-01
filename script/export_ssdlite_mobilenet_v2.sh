@@ -14,7 +14,12 @@ if [[ "$EUID" -eq 0 && -z "${OPENVINO_TOOLKIT_DIR:-}" ]]; then
   exit 2
 fi
 
-OPENVINO_VERSION="${OPENVINO_VERSION:-2026.4.1}"
+# Keep the Python packages of a sourced ROS environment out of the virtual environment.
+unset PYTHONPATH
+
+OPENVINO_VERSION="${OPENVINO_VERSION:-2026.5.0}"
+# OpenVINO 2026.5 needs Python 3.11 or newer; the python3 of Ubuntu 26.04 is 3.14.
+PYTHON=python3
 TOOLKIT_DIR="${OPENVINO_TOOLKIT_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/openvino_toolkit}"
 VENV_DIR="$TOOLKIT_DIR/venv/ssdlite"
 WORK_DIR="$TOOLKIT_DIR/cache/ssdlite_mobilenet_v2"
@@ -32,7 +37,7 @@ fi
 
 if [[ ! -x "$VENV_DIR/bin/ovc" ]]; then
   echo "Creating the Python environment in $VENV_DIR"
-  python3 -m venv "$VENV_DIR"
+  "$PYTHON" -m venv --clear "$VENV_DIR"
   "$VENV_DIR/bin/pip" install --quiet --upgrade pip
   "$VENV_DIR/bin/pip" install --quiet "openvino==$OPENVINO_VERSION"
 fi

@@ -21,41 +21,14 @@ Launches the OpenVINO semantic segmentation pipeline for automated testing.
 import os
 import sys
 
-from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument
-from launch.substitutions import LaunchConfiguration
-from launch_ros.actions import Node
-
 launch_dir = os.path.dirname(os.path.abspath(__file__))
 if launch_dir not in sys.path:
     sys.path.insert(0, launch_dir)
 
-import test_launch_helpers  # noqa: E402
+import test_launch_helpers
 
 
 def generate_launch_description():
     """Generate launch description for semantic segmentation test."""
-    # Resolve path placeholders in the test YAML
-    default_yaml = test_launch_helpers.resolve_test_yaml('pipeline_segmentation_test.yaml')
-
-    return LaunchDescription([
-        # Declare launch argument for YAML configuration
-        DeclareLaunchArgument(
-            name='yaml_path',
-            default_value=default_yaml,
-            description='Path to test YAML configuration file'
-        ),
-
-        # OpenVINO semantic segmentation test node
-        Node(
-            package='openvino_node',
-            executable='pipeline_with_params',
-            name='openvino_test_pipeline',
-            arguments=['-config', LaunchConfiguration('yaml_path')],
-            remappings=[
-                ('/openvino_toolkit/segmentation/segmented_objects',
-                 '/ros2_openvino_toolkit/segmented_objects'),
-            ],
-            output='screen'
-        ),
-    ])
+    return test_launch_helpers.pipeline_launch_description(
+        'pipeline_segmentation_test.yaml', 'segmentation', ['segmented_objects'])

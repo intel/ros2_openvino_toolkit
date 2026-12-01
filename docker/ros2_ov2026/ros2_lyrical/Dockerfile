@@ -1,4 +1,4 @@
-# ROS 2 OpenVINO Toolkit environment for ROS 2 Lyrical (Ubuntu 26.04) and OpenVINO 2026.4.1
+# ROS 2 OpenVINO Toolkit environment for ROS 2 Lyrical (Ubuntu 26.04) and OpenVINO 2026.5.0
 #
 # Build from the repository root so that the checked-out sources are used:
 #   docker build -f docker/ros2_ov2026/ros2_lyrical/Dockerfile -t ros2_openvino_lyrical .
@@ -17,11 +17,12 @@ LABEL maintainer="Jayabalaji Sathiyamoorthi <jayabalaji.sathiyamoorthi@intel.com
 
 SHELL ["/bin/bash", "-c"]
 
-# Build tools, ROS packages and GPU/NPU user-space runtimes
+# Available security updates, build tools, ROS packages and GPU/NPU user-space runtimes
 RUN apt-get update && \
+    apt-get upgrade -y --no-install-recommends && \
     apt-get install -y --no-install-recommends \
     curl git nano cmake build-essential \
-    python3-colcon-common-extensions libopencv-dev \
+    python3-colcon-common-extensions python3-venv libopencv-dev \
     ros-lyrical-cv-bridge ros-lyrical-yaml-cpp-vendor \
     ros-lyrical-realsense2-camera \
     ros-lyrical-rqt-image-view \
@@ -31,7 +32,7 @@ RUN apt-get update && \
 # OpenVINO from the Intel APT repository
 COPY script/packaging/setup_openvino_apt.sh /tmp/setup_openvino_apt.sh
 RUN /tmp/setup_openvino_apt.sh && \
-    apt-get install -y --no-install-recommends openvino-libraries-dev-2026.4.1 && \
+    apt-get install -y --no-install-recommends openvino-libraries-dev-2026.5.0 && \
     rm -rf /var/lib/apt/lists/* /tmp/setup_openvino_apt.sh
 
 # Models are stored here. Mount a host directory to keep them between runs.

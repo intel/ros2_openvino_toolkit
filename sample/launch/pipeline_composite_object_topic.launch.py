@@ -36,7 +36,6 @@ Topics published:
 import os
 import sys
 
-from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
@@ -54,14 +53,6 @@ import launch_helpers
 def generate_launch_description():
     """Generate launch description for composable object detection pipeline."""
 
-    # Get package share directory
-    try:
-        realsense_config_dir = get_package_share_directory('realsense_examples')
-        realsense_config = os.path.join(realsense_config_dir, 'config', 'd435i.yaml')
-    except:
-        # Fallback if realsense_examples not installed
-        realsense_config = ''
-
     # Resolve YAML configuration paths
     resolved_yaml = launch_helpers.resolve_yaml_paths('pipeline_composite_object_topic.yaml')
 
@@ -74,22 +65,12 @@ def generate_launch_description():
         ),
 
         # Composable node container with OpenVINO pipeline
-        # Note: RealSense node is commented out - uncomment if using RealSense camera
         ComposableNodeContainer(
             name='vision_pipeline_container',
             namespace='',
             package='rclcpp_components',
             executable='component_container',
             composable_node_descriptions=[
-                # Uncomment to include RealSense camera as composable node:
-                # ComposableNode(
-                #     package='realsense_ros',
-                #     plugin='realsense::RealSenseNodeFactory',
-                #     name='realsense',
-                #     parameters=[realsense_config] if realsense_config else [],
-                #     extra_arguments=[{'use_intra_process_comms': True}]
-                # ),
-
                 # OpenVINO composable pipeline node
                 ComposableNode(
                     package='openvino_node',

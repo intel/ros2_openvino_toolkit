@@ -1,11 +1,11 @@
 # ROS 2 Lyrical OpenVINO Toolkit Docker Image
 
-Dockerfile for ROS 2 Lyrical (Ubuntu 26.04) with OpenVINO 2026.4.1. The image is based on `osrf/ros:lyrical-desktop` and builds the toolkit from the sources of this repository.
+Dockerfile for ROS 2 Lyrical (Ubuntu 26.04) with OpenVINO 2026.5.0. The image is based on `osrf/ros:lyrical-desktop` and builds the toolkit from the sources of this repository.
 
 ## Features
 
 - ROS 2 Lyrical Desktop
-- OpenVINO 2026.4.1 (Intel APT repository)
+- OpenVINO 2026.5.0 (Intel APT repository)
 - RealSense ROS camera node (`ros-lyrical-realsense2-camera`), used with `camera:=realsense`
 - Intel GPU user-space drivers (OpenCL and Level Zero)
 
@@ -62,7 +62,7 @@ ros2 launch openvino_node pipeline_image.launch.py
 
 Use `device:=GPU` or `device:=NPU` to select the OpenVINO device, for example `ros2 launch openvino_node pipeline_image.launch.py device:=GPU`. The device in use is printed at startup and drawn next to the FPS. See the [getting started guide](../../../doc/quick_start/getting_started_with_ros2_ov2.0.md) for all demos and launch arguments.
 
-`setup_models.sh` downloads the pre-converted Intel models and converts `ssdlite_mobilenet_v2`, `deeplabv3` and YOLO26 detection; add `--sample <launch file>` for the models of one sample, or `--all` for every model including all YOLO26 tasks and Mask R-CNN. See the [YOLO26 tutorial](../../../doc/quick_start/tutorial_for_yolo26.md) for the YOLO26 options.
+`setup_models.sh` downloads the pre-converted Intel models and converts `ssdlite_mobilenet_v2`, `deeplabv3` and YOLO26 detection; add `--sample <launch file>` for the models of one sample, or `--all` for every model including all YOLO26 tasks. See the [YOLO26 tutorial](../../../doc/quick_start/tutorial_for_yolo26.md) for the YOLO26 options.
 
 ## Notes
 

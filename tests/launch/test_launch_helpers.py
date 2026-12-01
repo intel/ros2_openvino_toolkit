@@ -18,14 +18,30 @@ import os
 import sys
 
 from ament_index_python.packages import get_package_share_directory
+from launch import LaunchDescription
 
 _node_launch_dir = os.path.join(get_package_share_directory('openvino_node'), 'launch')
 if _node_launch_dir not in sys.path:
     sys.path.insert(0, _node_launch_dir)
 
-import launch_helpers  # noqa: E402
+import launch_helpers
+
+PEOPLE_TOPICS = launch_helpers.PEOPLE_TOPICS
 
 
 def resolve_test_yaml(yaml_filename):
     """Return a copy of a test YAML from openvino_test with its path placeholders resolved."""
     return launch_helpers.resolve_yaml_paths(yaml_filename, package_name='openvino_test')
+
+
+def pipeline_launch_description(yaml_filename, pipeline_name, topics):
+    """Return the launch description of the pipeline node configured by a test YAML."""
+    return LaunchDescription(launch_helpers.node_actions(
+        'pipeline_with_params', 'openvino_test_pipeline', resolve_test_yaml(yaml_filename),
+        launch_helpers.pipeline_remappings(pipeline_name, topics)))
+
+
+def server_launch_description(yaml_filename, executable, name):
+    """Return the launch description of a service server configured by a test YAML."""
+    return LaunchDescription(launch_helpers.node_actions(
+        executable, name, resolve_test_yaml(yaml_filename)))
