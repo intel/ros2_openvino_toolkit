@@ -15,44 +15,17 @@
 """Launch face detection and rviz."""
 
 import os
+import sys
 
-from ament_index_python.packages import get_package_share_directory
-from launch import LaunchDescription
-import launch_ros.actions
+# Add the launch directory to Python path to import helper
+launch_dir = os.path.dirname(os.path.abspath(__file__))
+if launch_dir not in sys.path:
+    sys.path.insert(0, launch_dir)
 
-from launch.substitutions import LaunchConfiguration, PythonExpression
-import launch
+import launch_helpers
 
 
 def generate_launch_description():
-    #default_yaml = os.path.join(get_package_share_directory('openvino_node'), 'param',
-                                #'pipeline_people.yaml')
-
-    default_rviz = os.path.join(get_package_share_directory('openvino_node'), 'launch',
-                                'rviz/default.rviz')
-    return LaunchDescription([
-        launch.actions.DeclareLaunchArgument(name='yaml_path', default_value =
-                                             os.path.join(get_package_share_directory('openvino_node'), 'param','pipeline_people_ci.yaml')),
-        # Openvino detection
-        launch_ros.actions.Node(
-            package='openvino_node',
-            executable='pipeline_with_params',
-            arguments=['-config', LaunchConfiguration('yaml_path')],
-            remappings=[
-                ('/openvino_toolkit/people/detected_objects',
-                 '/ros2_openvino_toolkit/face_detection'),
-                ('/openvino_toolkit/people/emotions',
-                 '/ros2_openvino_toolkit/emotions_recognition'),
-                ('/openvino_toolkit/people/headposes',
-                 '/ros2_openvino_toolkit/headposes_estimation'),
-                ('/openvino_toolkit/people/age_genders',
-                 '/ros2_openvino_toolkit/age_genders_Recognition'),
-                ('/openvino_toolkit/people/images', '/ros2_openvino_toolkit/image_rviz')],
-            output='screen'),
-
-        # Rviz
-        #launch_ros.actions.Node(
-            #package='rviz2',
-            #executable='rviz2', output='screen',
-            #arguments=['--display-config', default_rviz]),
-    ])
+    """Generate the launch description of the CI pipeline."""
+    return launch_helpers.pipeline_launch_description(
+        'pipeline_people_ci.yaml', 'people', launch_helpers.PEOPLE_TOPICS, default_viewer='none')

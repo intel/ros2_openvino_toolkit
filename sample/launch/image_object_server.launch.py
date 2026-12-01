@@ -25,11 +25,7 @@ stream processing.
 import os
 import sys
 
-from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument
-from launch.substitutions import LaunchConfiguration
-from launch_ros.actions import Node
 
 # Add the launch directory to Python path to import helper
 launch_dir = os.path.dirname(os.path.abspath(__file__))
@@ -41,24 +37,6 @@ import launch_helpers
 
 def generate_launch_description():
     """Generate launch description for image object detection service."""
-
-    # Resolve YAML configuration paths
-    resolved_yaml = launch_helpers.resolve_yaml_paths('image_object_server.yaml')
-
-    return LaunchDescription([
-        # Declare launch argument for YAML configuration
-        DeclareLaunchArgument(
-            name='yaml_path',
-            default_value=resolved_yaml,
-            description='Path to YAML configuration file for the OpenVINO service'
-        ),
-
-        # OpenVINO image object detection service node
-        Node(
-            package='openvino_node',
-            executable='image_object_server',
-            name='image_object_server',
-            arguments=['-config', LaunchConfiguration('yaml_path')],
-            output='screen'
-        ),
-    ])
+    return LaunchDescription(launch_helpers.node_actions(
+        'image_object_server', 'image_object_server',
+        launch_helpers.resolve_yaml_paths('image_object_server.yaml')))

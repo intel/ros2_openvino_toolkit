@@ -55,11 +55,6 @@ def generate_launch_description():
         ),
 
         # RViz2 node
-        Node(
-            package='rviz2',
-            executable='rviz2',
-            name='rviz2',
-            arguments=['--display-config', LaunchConfiguration('rviz_config')],
-            output='screen'
-        ),
+        Node(package='rviz2', executable='rviz2', name='rviz2', output='screen',
+             arguments=['--display-config', LaunchConfiguration('rviz_config')]),
     ])

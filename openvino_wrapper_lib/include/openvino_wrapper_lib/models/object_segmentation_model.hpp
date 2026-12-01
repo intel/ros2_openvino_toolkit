@@ -30,14 +30,6 @@ class ObjectSegmentationModel : public BaseModel
 {
 public:
   ObjectSegmentationModel(const std::string& label_loc, const std::string& model_loc, int batch_size = 1);
-  inline int getMaxProposalCount() const
-  {
-    return max_proposal_count_;
-  }
-  inline int getObjectSize() const
-  {
-    return object_size_;
-  }
 
   bool enqueue(const std::shared_ptr<Engines::Engine>&, const cv::Mat&, const cv::Rect&) override;
 
@@ -49,10 +41,6 @@ public:
    */
   const std::string getModelCategory() const override;
   bool updateLayerProperty(std::shared_ptr<ov::Model>&) override;
-
-private:
-  int max_proposal_count_;
-  int object_size_;
 };
 }  // namespace Models
 #endif  // OPENVINO_WRAPPER_LIB__MODELS__OBJECT_SEGMENTATION_MODEL_HPP_

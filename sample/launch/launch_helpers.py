@@ -15,12 +15,12 @@
 """
 Helper utilities for OpenVINO ROS2 launch files.
 Provides path resolution for YAML configuration files and the launch
-description shared by the YOLO26 launch files.
+descriptions shared by the launch files.
 """
 
 import os
 import re
-import subprocess
+import subprocess  # nosec B404 - runs the setup_models.sh of this package only
 import sys
 import tempfile
 from ament_index_python.packages import get_package_prefix, get_package_share_directory
@@ -31,6 +31,20 @@ from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
 
 TOOLKIT_DIR_ENV = 'OPENVINO_TOOLKIT_DIR'
+
+# Result topics of the people pipelines and the names they are published under.
+PEOPLE_TOPICS = {
+    'detected_objects': 'face_detection',
+    'emotions': 'emotions_recognition',
+    'headposes': 'headposes_estimation',
+    'age_genders': 'age_genders_Recognition',
+}
+IMAGE_TOPICS = {
+    'faces': 'face_detection',
+    'emotions': 'emotions_recognition',
+    'headposes': 'headposes_estimation',
+    'age_genders': 'people/age_genders_Recognition',
+}
 
 
 def get_toolkit_dir():
@@ -108,7 +122,9 @@ def fetch_missing_models(models, yaml_filename, package_name, toolkit_dir):
                           'setup_models.sh')
     print('[launch_helpers] Fetching the missing models, this can take several minutes...')
     env = dict(os.environ, **{TOOLKIT_DIR_ENV: toolkit_dir})
-    if subprocess.run([script, '--model', *models], env=env, check=False).returncode != 0:
+    # The script is the installed one and the arguments are a list: no shell is involved.
+    result = subprocess.run([script, '--model', *models], env=env, check=False)  # nosec B603
+    if result.returncode != 0:
         print('[launch_helpers] WARNING: some models could not be fetched, see above.')
 
 
@@ -196,40 +212,57 @@ def camera_topic_actions(topic='/camera/color/image_raw', check_delay=8.0):
     ]
 
 
-def pipeline_launch_description(yaml_filename, pipeline_name, topics, default_viewer='rqt',
-                                camera_topic=None):
+def pipeline_remappings(pipeline_name, topics):
     """
-    Return the launch description of a pipeline node and an optional image viewer.
+    Return the remappings of the result topics and the output image of a pipeline.
 
     Args:
-        yaml_filename: Name of the YAML file in the 'param' directory of openvino_node
         pipeline_name: 'name' of the pipeline in the YAML file
-        topics: Result topics of the pipeline, remapped from
-            /openvino_toolkit/<pipeline_name>/<topic> to /ros2_openvino_toolkit/<topic>
+        topics: Result topics of the pipeline, or a dict that maps them to the names they
+            are published under: /openvino_toolkit/<pipeline_name>/<topic> is remapped to
+            /ros2_openvino_toolkit/<published name>
+    """
+    if not isinstance(topics, dict):
+        topics = {topic: topic for topic in topics}
+    prefix = f'/openvino_toolkit/{pipeline_name}/'
+    remappings = [(prefix + topic, '/ros2_openvino_toolkit/' + published)
+                  for topic, published in topics.items()]
+    remappings.append((prefix + 'images', '/ros2_openvino_toolkit/image_rviz'))
+    return remappings
+
+
+def node_actions(executable, name, default_yaml, remappings=None):
+    """Return the 'yaml_path' argument and the openvino_node executable configured by it."""
+    return [
+        DeclareLaunchArgument(
+            name='yaml_path',
+            default_value=default_yaml,
+            description='Path to the YAML configuration file'),
+        Node(
+            package='openvino_node',
+            executable=executable,
+            name=name,
+            arguments=['-config', LaunchConfiguration('yaml_path')],
+            remappings=remappings,
+            output='screen'),
+    ]
+
+
+def viewer_actions(default_viewer='rqt'):
+    """
+    Return the viewer arguments and the image viewer selected by the 'viewer' argument.
+
+    Args:
         default_viewer: Default of the 'viewer' argument: 'rqt', 'rviz2' or 'none'
-        camera_topic: Image topic of a RealSenseCameraTopic/ImageTopic input; adds the
-            'camera' argument and the missing-camera warning (see camera_topic_actions())
     """
     default_rviz = os.path.join(
         get_package_share_directory('openvino_node'), 'launch', 'rviz', 'people.rviz')
-    prefix = f'/openvino_toolkit/{pipeline_name}/'
-    remappings = [(prefix + topic, '/ros2_openvino_toolkit/' + topic) for topic in topics]
-    remappings.append((prefix + 'images', '/ros2_openvino_toolkit/image_rviz'))
-    camera_actions = []
-    if camera_topic:
-        remappings.append(('/openvino_toolkit/image_raw', camera_topic))
-        camera_actions = camera_topic_actions(camera_topic)
 
     def viewer_is(name):
         return IfCondition(
             PythonExpression(["'", LaunchConfiguration('viewer'), f"' == '{name}'"]))
 
-    return LaunchDescription([
-        *camera_actions,
-        DeclareLaunchArgument(
-            name='yaml_path',
-            default_value=resolve_yaml_paths(yaml_filename),
-            description='Path to the YAML configuration file of the pipeline'),
+    return [
         DeclareLaunchArgument(
             name='viewer',
             default_value=default_viewer,
@@ -246,13 +279,6 @@ def pipeline_launch_description(yaml_filename, pipeline_name, topics, default_vi
             name='viewer_delay',
             default_value='2.0',
             description='Delay before launching viewer (seconds)'),
-        Node(
-            package='openvino_node',
-            executable='pipeline_with_params',
-            name='openvino_pipeline',
-            arguments=['-config', LaunchConfiguration('yaml_path')],
-            remappings=remappings,
-            output='screen'),
         TimerAction(
             period=LaunchConfiguration('viewer_delay'),
             actions=[
@@ -270,4 +296,31 @@ def pipeline_launch_description(yaml_filename, pipeline_name, topics, default_vi
                     shell=False,
                     condition=viewer_is('rqt')),
             ]),
+    ]
+
+
+def pipeline_launch_description(yaml_filename, pipeline_name, topics, default_viewer='rqt',
+                                camera_topic=None):
+    """
+    Return the launch description of a pipeline node and an optional image viewer.
+
+    Args:
+        yaml_filename: Name of the YAML file in the 'param' directory of openvino_node
+        pipeline_name: 'name' of the pipeline in the YAML file
+        topics: Result topics of the pipeline, see pipeline_remappings()
+        default_viewer: Default of the 'viewer' argument: 'rqt', 'rviz2' or 'none'
+        camera_topic: Image topic of a RealSenseCameraTopic/ImageTopic input; adds the
+            'camera' argument and the missing-camera warning (see camera_topic_actions())
+    """
+    remappings = pipeline_remappings(pipeline_name, topics)
+    camera_actions = []
+    if camera_topic:
+        remappings.append(('/openvino_toolkit/image_raw', camera_topic))
+        camera_actions = camera_topic_actions(camera_topic)
+
+    return LaunchDescription([
+        *camera_actions,
+        *node_actions('pipeline_with_params', 'openvino_pipeline',
+                      resolve_yaml_paths(yaml_filename), remappings),
+        *viewer_actions(default_viewer),
     ])

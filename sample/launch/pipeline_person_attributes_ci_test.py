@@ -15,37 +15,18 @@
 """Launch face detection and rviz."""
 
 import os
+import sys
 
-from ament_index_python.packages import get_package_share_directory
-from launch import LaunchDescription
-import launch_ros.actions
+# Add the launch directory to Python path to import helper
+launch_dir = os.path.dirname(os.path.abspath(__file__))
+if launch_dir not in sys.path:
+    sys.path.insert(0, launch_dir)
 
-from launch.substitutions import LaunchConfiguration, PythonExpression
-import launch
+import launch_helpers
+
 
 def generate_launch_description():
-    #default_yaml = os.path.join(get_package_share_directory('openvino_node'), 'param',
-                                #'pipeline_person_attributes.yaml')
-    default_rviz = os.path.join(get_package_share_directory('openvino_node'), 'launch',
-                                'rviz/default.rviz')
-    return LaunchDescription([
-    	launch.actions.DeclareLaunchArgument(name='yaml_path', default_value =
-                                             os.path.join(get_package_share_directory('openvino_node'), 'param','pipeline_person_attributes_ci.yaml')),
-        # Openvino detection
-        launch_ros.actions.Node(
-            package='openvino_node',
-            executable='pipeline_with_params',
-            arguments=['-config', LaunchConfiguration('yaml_path')],
-            remappings=[
-                ('/openvino_toolkit/object/detected_objects',
-                 '/ros2_openvino_toolkit/detected_objects'),
-		('/openvino_toolkit/object/person_attributes','/ros2_openvino_toolkit/person_attributes'),
-                ('/openvino_toolkit/object/images', '/ros2_openvino_toolkit/image_rviz')],
-            output='screen'),
-
-        # Rviz
-        #launch_ros.actions.Node(
-            #package='rviz2',
-            #executable='rviz2', output='screen',
-            #arguments=['--display-config', default_rviz]),
-    ])
+    """Generate the launch description of the CI pipeline."""
+    return launch_helpers.pipeline_launch_description(
+        'pipeline_person_attributes_ci.yaml', 'object', ['detected_objects', 'person_attributes'],
+        default_viewer='none')

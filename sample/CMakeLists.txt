@@ -10,7 +10,7 @@
 # limitations under the License.
 
 set(OpenVINO_LIBRARIES openvino::runtime)
-cmake_minimum_required(VERSION 3.5)
+cmake_minimum_required(VERSION 3.10)
 project(openvino_node)
 
 # Default to C++17
@@ -258,7 +258,7 @@ install(TARGETS image_people_client
   DESTINATION lib/${PROJECT_NAME})
 
 install(PROGRAMS ../script/download_models.sh ../script/export_yolo26.sh ../script/export_ssdlite_mobilenet_v2.sh
-  ../script/export_deeplabv3.sh ../script/export_maskrcnn.sh ../script/setup_models.sh
+  ../script/export_deeplabv3.sh ../script/setup_models.sh
   DESTINATION lib/${PROJECT_NAME})
 
 install(TARGETS composable_pipeline

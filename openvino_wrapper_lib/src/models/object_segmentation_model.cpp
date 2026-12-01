@@ -120,8 +120,9 @@ bool Models::ObjectSegmentationModel::updateLayerProperty(std::shared_ptr<ov::Mo
   } else
     slog::warn << "unexpected input shape " << input_shape << slog::endl;
 
-  input_info.tensor().set_element_type(ov::element::u8).set_layout(tensor_layout).set_spatial_dynamic_shape();
-  input_info.preprocess().convert_layout(expect_layout).resize(ov::preprocess::ResizeAlgorithm::RESIZE_LINEAR);
+  // matToBlob resizes the frame to the input size, and the NPU needs a static input shape.
+  input_info.tensor().set_element_type(ov::element::u8).set_layout(tensor_layout);
+  input_info.preprocess().convert_layout(expect_layout);
   addInputInfo(ModelAttribute::DefaultInputName, input_tensor_name_);
 
   auto outputs_info = model->outputs();

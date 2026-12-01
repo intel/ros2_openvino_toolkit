@@ -62,7 +62,6 @@ public:
   void clearData() override;
 
   void setServiceResponse(std::shared_ptr<object_msgs::srv::DetectObject::Response> response);
-  void setResponseForFace(std::shared_ptr<object_msgs::srv::DetectObject::Response> response);
   void setServiceResponse(std::shared_ptr<object_msgs::srv::AgeGenderSrv::Response> response);
   void setServiceResponse(std::shared_ptr<object_msgs::srv::EmotionSrv::Response> response);
   void setServiceResponse(std::shared_ptr<object_msgs::srv::HeadPoseSrv::Response> response);
