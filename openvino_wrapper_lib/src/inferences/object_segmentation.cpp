@@ -49,27 +49,6 @@ void openvino_wrapper_lib::ObjectSegmentation::loadNetwork(
   setMaxBatchSize(network->getMaxBatchSize());
 }
 
-/**
- * Deprecated!
- * This function only support OpenVINO version <=2018R5
- */
-bool openvino_wrapper_lib::ObjectSegmentation::enqueue_for_one_input(const cv::Mat& frame,
-                                                                     const cv::Rect& input_frame_loc)
-{
-  if (width_ == 0 && height_ == 0) {
-    width_ = frame.cols;
-    height_ = frame.rows;
-  }
-  if (!openvino_wrapper_lib::BaseInference::enqueue<u_int8_t>(frame, input_frame_loc, 1, 0,
-                                                              valid_model_->getInputName())) {
-    return false;
-  }
-  Result r(input_frame_loc);
-  results_.clear();
-  results_.emplace_back(r);
-  return true;
-}
-
 bool openvino_wrapper_lib::ObjectSegmentation::enqueue(const cv::Mat& frame, const cv::Rect& input_frame_loc)
 {
   if (width_ == 0 && height_ == 0) {
