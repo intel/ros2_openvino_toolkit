@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="580" viewBox="0 0 1280 580" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">ROS 2 OpenVINO Toolkit</title>
+  <desc id="desc">Camera inputs flow through a YAML pipeline into OpenVINO, which runs on Intel CPU, GPU or NPU, and the results are published as ROS 2 topics and services. Supports ROS 2 Humble, Jazzy and Lyrical.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B1F3A"/>
+      <stop offset="1" stop-color="#071428"/>
+    </linearGradient>
+    <linearGradient id="ov" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6E2C91"/>
+      <stop offset="1" stop-color="#4A1D6B"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.85" cy="0.1" r="0.6">
+      <stop offset="0" stop-color="#00C7FD" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#00C7FD" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#00C7FD"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="580" rx="18" fill="url(#bg)"/>
+  <rect width="1280" height="580" rx="18" fill="url(#glow)"/>
+  <rect x="0" y="0" width="1280" height="6" fill="#00C7FD"/>
+
+  <!-- Headline -->
+  <text x="60" y="70" font-size="18" font-weight="600" letter-spacing="3" fill="#7FB2E5">ROS 2  +  INTEL OPENVINO</text>
+  <text x="60" y="132" font-size="52" font-weight="700" fill="#FFFFFF">Perception on the robot,</text>
+  <text x="60" y="192" font-size="52" font-weight="700" fill="#00C7FD">not just in the lab.</text>
+  <text x="60" y="236" font-size="21" fill="#C9D6E8">Deep learning inference for ROS 2 on the Intel CPU, GPU and NPU</text>
+  <text x="60" y="264" font-size="21" fill="#C9D6E8">already in your robot, configured in YAML, published as ROS 2 topics.</text>
+
+  <!-- Distributions -->
+  <rect x="900" y="46" width="320" height="216" rx="14" fill="#13294A" stroke="#2C4670"/>
+  <text x="924" y="80" font-size="15" font-weight="700" letter-spacing="2" fill="#7FB2E5">ROS 2 DISTRIBUTIONS</text>
+  <g font-size="19">
+    <rect x="924" y="96" width="272" height="44" rx="10" fill="#22314E"/>
+    <text x="944" y="125" font-weight="700" fill="#FFFFFF">Humble</text>
+    <text x="1176" y="125" text-anchor="end" fill="#9FB3CC">Ubuntu 22.04</text>
+    <rect x="924" y="148" width="272" height="44" rx="10" fill="#22314E"/>
+    <text x="944" y="177" font-weight="700" fill="#FFFFFF">Jazzy</text>
+    <text x="1176" y="177" text-anchor="end" fill="#9FB3CC">Ubuntu 24.04</text>
+    <rect x="924" y="200" width="272" height="44" rx="10" fill="#22314E"/>
+    <text x="944" y="229" font-weight="700" fill="#FFFFFF">Lyrical</text>
+    <text x="1176" y="229" text-anchor="end" fill="#9FB3CC">Ubuntu 26.04</text>
+  </g>
+
+  <!-- Pipeline -->
+  <text x="60" y="326" font-size="16" font-weight="700" letter-spacing="3" fill="#7FB2E5">ONE PIPELINE, FROM CAMERA TO ROS 2</text>
+
+  <rect x="60" y="344" width="242" height="112" rx="12" fill="#22314E" stroke="#3A5080"/>
+  <text x="181" y="382" font-size="21" font-weight="700" text-anchor="middle" fill="#FFFFFF">Inputs</text>
+  <text x="181" y="412" font-size="16" text-anchor="middle" fill="#C9D6E8">USB camera, RealSense,</text>
+  <text x="181" y="434" font-size="16" text-anchor="middle" fill="#C9D6E8">image topic, video, RTSP</text>
+
+  <rect x="366" y="344" width="242" height="112" rx="12" fill="#22314E" stroke="#3A5080"/>
+  <text x="487" y="382" font-size="21" font-weight="700" text-anchor="middle" fill="#FFFFFF">YAML pipeline</text>
+  <text x="487" y="412" font-size="16" text-anchor="middle" fill="#C9D6E8">Models, devices and</text>
+  <text x="487" y="434" font-size="16" text-anchor="middle" fill="#C9D6E8">outputs in one file</text>
+
+  <rect x="672" y="344" width="242" height="112" rx="12" fill="url(#ov)" stroke="#8E4BB8"/>
+  <text x="793" y="382" font-size="21" font-weight="700" text-anchor="middle" fill="#FFFFFF">OpenVINO</text>
+  <text x="793" y="412" font-size="16" text-anchor="middle" fill="#E8D9F2">Optimized inference</text>
+  <text x="793" y="434" font-size="16" text-anchor="middle" fill="#E8D9F2">on Intel hardware</text>
+
+  <rect x="978" y="344" width="242" height="112" rx="12" fill="#22314E" stroke="#3A5080"/>
+  <text x="1099" y="382" font-size="21" font-weight="700" text-anchor="middle" fill="#FFFFFF">ROS 2 outputs</text>
+  <text x="1099" y="412" font-size="16" text-anchor="middle" fill="#C9D6E8">Topics, services,</text>
+  <text x="1099" y="434" font-size="16" text-anchor="middle" fill="#C9D6E8">RViz, your nav stack</text>
+
+  <line x1="306" y1="400" x2="360" y2="400" stroke="#00C7FD" stroke-width="3" marker-end="url(#arrow)"/>
+  <line x1="612" y1="400" x2="666" y2="400" stroke="#00C7FD" stroke-width="3" marker-end="url(#arrow)"/>
+  <line x1="918" y1="400" x2="972" y2="400" stroke="#00C7FD" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <!-- Devices -->
+  <line x1="793" y1="458" x2="793" y2="478" stroke="#8E4BB8" stroke-width="2"/>
+  <rect x="687" y="480" width="66" height="44" rx="8" fill="#0068B5"/>
+  <text x="720" y="509" font-size="18" font-weight="700" text-anchor="middle" fill="#FFFFFF">CPU</text>
+  <rect x="760" y="480" width="66" height="44" rx="8" fill="#0068B5"/>
+  <text x="793" y="509" font-size="18" font-weight="700" text-anchor="middle" fill="#FFFFFF">GPU</text>
+  <rect x="833" y="480" width="66" height="44" rx="8" fill="#00C7FD"/>
+  <text x="866" y="509" font-size="18" font-weight="700" text-anchor="middle" fill="#0B1F3A">NPU</text>
+
+  <rect x="60" y="480" width="560" height="62" rx="12" fill="#0E2546" stroke="#2C4670"/>
+  <text x="84" y="519" font-size="22" font-weight="600" font-family="Consolas, Menlo, monospace" fill="#00C7FD">device:=CPU | GPU | NPU</text>
+  <text x="404" y="511" font-size="15" fill="#C9D6E8">One launch argument.</text>
+  <text x="404" y="531" font-size="15" fill="#C9D6E8">No code change, no rebuild.</text>
+
+  <text x="1220" y="560" font-size="15" text-anchor="end" fill="#6F86A6">Open source, Apache 2.0</text>
+</svg>
