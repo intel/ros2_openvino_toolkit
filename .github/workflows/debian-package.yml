@@ -19,7 +19,7 @@ permissions:
 jobs:
   package:
     # This image should match the distribution the packages are building for
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
 
     steps:
