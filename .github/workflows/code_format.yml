@@ -24,7 +24,7 @@ jobs:
       - name: Install clang-format
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang-format-14
+          sudo apt-get install -y clang-format-21
 
       - name: Run clang-format check
         run: |
