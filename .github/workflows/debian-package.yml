@@ -18,6 +18,7 @@ permissions:
 
 jobs:
   package:
+    # This image should match the distribution the packages are building for
     runs-on: ubuntu-26.04
     timeout-minutes: 60
 
