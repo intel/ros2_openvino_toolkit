@@ -18,6 +18,7 @@ permissions:
 
 jobs:
   package:
+    # This image should match the distribution the packages are building for
     runs-on: ubuntu-24.04
     timeout-minutes: 60
 
@@ -41,7 +42,7 @@ jobs:
   release:
     if: startsWith(github.ref, 'refs/tags/jazzy/')
     needs: package
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
