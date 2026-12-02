@@ -9,6 +9,15 @@
 [![Ubuntu](https://img.shields.io/badge/Ubuntu-22.04%20%7C%2024.04%20%7C%2026.04-E95420?logo=ubuntu&logoColor=white)](#prerequisite)
 [![License](https://img.shields.io/github/license/intel/ros2_openvino_toolkit)](./LICENSE)
 
+<img src="./data/images/readme/hero.svg" width="100%" alt="ROS 2 OpenVINO Toolkit: camera inputs, a YAML pipeline and OpenVINO on Intel CPU, GPU or NPU, published as ROS 2 topics">
+
+**[Quick Start](#quick-start)** &nbsp;&middot;&nbsp;
+**[Supported Features](#inference-features-supported)** &nbsp;&middot;&nbsp;
+**[YOLO26](./doc/quick_start/tutorial_for_yolo26.md)** &nbsp;&middot;&nbsp;
+**[Debian Packages](#install-from-debian-packages)** &nbsp;&middot;&nbsp;
+**[Docker](#deploy-in-docker)** &nbsp;&middot;&nbsp;
+**[Releases](https://github.com/intel/ros2_openvino_toolkit/releases)**
+
 </div>
 
 ## Table of Contents
@@ -35,6 +44,11 @@
 * [➤ More Information](#more-information)
 
 ## Overview
+
+<p align="center">
+  <img src="./data/images/readme/at_a_glance.svg" width="100%" alt="At a glance: supported perception tasks, why on-device inference matters at the edge, and how the toolkit is packaged and tested">
+</p>
+
 ### ROS2 Version Supported
 
 |Branch|ROS 2|Ubuntu|OpenVINO|Build|Package|Format|Release|
