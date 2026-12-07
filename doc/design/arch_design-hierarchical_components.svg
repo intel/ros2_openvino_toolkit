@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1420" height="600" viewBox="0 0 1420 600" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0068b5"/>
+    </marker>
+    <marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10" fill="none" stroke="#0068b5" stroke-width="1.5"/>
+    </marker>
+  </defs>
+
+  <rect width="1420" height="600" fill="#ffffff"/>
+
+  <!-- ROS interfaces and outputs -->
+  <path d="M410,30 h-10 v70 h10 M970,30 h10 v70 h-10" fill="none" stroke="#f0b400" stroke-width="2"/>
+  <text x="1000" y="72" font-size="20" fill="#c69200">ROS Interfaces and Outputs</text>
+  <rect x="420" y="40" width="150" height="50" rx="25" fill="#000"/>
+  <text x="495" y="72" font-size="18" fill="#fff" text-anchor="middle">Topics</text>
+  <rect x="600" y="40" width="150" height="50" rx="25" fill="#000"/>
+  <text x="675" y="72" font-size="18" fill="#fff" text-anchor="middle">Services</text>
+  <rect x="780" y="40" width="180" height="50" rx="25" fill="#000"/>
+  <text x="870" y="72" font-size="16" fill="#fff" text-anchor="middle">RViz / Image Window</text>
+
+  <!-- ROS 2 OpenVINO Runtime -->
+  <rect x="400" y="150" width="580" height="140" fill="#dff3fd" stroke="#29a8e0" stroke-width="2"/>
+  <text x="415" y="180" font-size="20" fill="#0068b5">ROS 2 OpenVINO Runtime</text>
+  <rect x="420" y="200" width="160" height="70" rx="8" fill="#0068b5"/>
+  <text x="500" y="241" font-size="15" fill="#fff" text-anchor="middle">ROS Adapter</text>
+  <rect x="610" y="200" width="160" height="70" rx="8" fill="#0068b5"/>
+  <text x="690" y="241" font-size="15" fill="#fff" text-anchor="middle">Pipeline Manager</text>
+  <rect x="800" y="200" width="160" height="70" rx="8" fill="#0068b5"/>
+  <text x="880" y="241" font-size="15" fill="#fff" text-anchor="middle">Resource Management</text>
+
+  <!-- Intel OpenVINO Runtime -->
+  <rect x="400" y="300" width="580" height="140" fill="#effad6" stroke="#9ccc3c" stroke-width="2"/>
+  <text x="415" y="330" font-size="20" fill="#6a9a1f">Intel® OpenVINO™ Runtime</text>
+  <g font-size="14" fill="#333" text-anchor="middle">
+    <rect x="420" y="350" width="100" height="70" rx="8" fill="#fff" stroke="#9ccc3c"/>
+    <text x="470" y="390">CPU plugin</text>
+    <rect x="530" y="350" width="100" height="70" rx="8" fill="#fff" stroke="#9ccc3c"/>
+    <text x="580" y="390">GPU plugin</text>
+    <rect x="640" y="350" width="100" height="70" rx="8" fill="#fff" stroke="#9ccc3c"/>
+    <text x="690" y="390">NPU plugin</text>
+    <rect x="750" y="350" width="100" height="70" rx="8" fill="#fff" stroke="#9ccc3c"/>
+    <text x="800" y="381">AUTO /</text>
+    <text x="800" y="399">HETERO</text>
+    <rect x="860" y="350" width="100" height="70" rx="8" fill="#fff" stroke="#9ccc3c"/>
+    <text x="910" y="390">OpenCV</text>
+  </g>
+
+  <!-- Intel hardware -->
+  <g text-anchor="middle">
+    <rect x="400" y="470" width="180" height="100" rx="8" fill="#0068b5"/>
+    <text x="490" y="500" font-size="18" font-weight="bold" fill="#fff">CPU</text>
+    <text x="490" y="525" font-size="13" fill="#fff">Intel Core, Core Ultra,</text>
+    <text x="490" y="543" font-size="13" fill="#fff">Xeon, Atom</text>
+    <rect x="600" y="470" width="180" height="100" rx="8" fill="#0068b5"/>
+    <text x="690" y="500" font-size="18" font-weight="bold" fill="#fff">GPU</text>
+    <text x="690" y="525" font-size="13" fill="#fff">Intel integrated graphics,</text>
+    <text x="690" y="543" font-size="13" fill="#fff">Intel Arc discrete</text>
+    <rect x="800" y="470" width="180" height="100" rx="8" fill="#0068b5"/>
+    <text x="890" y="500" font-size="18" font-weight="bold" fill="#fff">NPU</text>
+    <text x="890" y="525" font-size="13" fill="#fff">Intel Core Ultra</text>
+  </g>
+  <text x="1000" y="525" font-size="20" fill="#29a8e0">Intel Hardware</text>
+  <path d="M690,440 V468" stroke="#0068b5" stroke-width="4" marker-end="url(#solid)"/>
+
+  <!-- Inputs -->
+  <g font-size="13" fill="#333" text-anchor="middle">
+    <rect x="40" y="90" width="130" height="36" rx="6" fill="#fff8d6" stroke="#c69200"/>
+    <text x="105" y="113">USB Camera</text>
+    <rect x="40" y="140" width="130" height="36" rx="6" fill="#fff8d6" stroke="#c69200"/>
+    <text x="105" y="163">RealSense Camera</text>
+    <rect x="40" y="190" width="130" height="36" rx="6" fill="#fff8d6" stroke="#c69200"/>
+    <text x="105" y="213">RTSP / IP Camera</text>
+    <rect x="40" y="240" width="130" height="36" rx="6" fill="#fff8d6" stroke="#c69200"/>
+    <text x="105" y="263">ROS Image Topic</text>
+    <rect x="40" y="290" width="130" height="36" rx="6" fill="#fff8d6" stroke="#c69200"/>
+    <text x="105" y="313">Video / Image File</text>
+  </g>
+  <g stroke="#0068b5" stroke-width="1.5" marker-end="url(#solid)">
+    <line x1="170" y1="108" x2="214" y2="169"/>
+    <line x1="170" y1="158" x2="201" y2="182"/>
+    <line x1="170" y1="208" x2="189" y2="211"/>
+    <line x1="170" y1="258" x2="194" y2="247"/>
+    <line x1="170" y1="308" x2="208" y2="266"/>
+  </g>
+  <circle cx="250" cy="220" r="60" fill="#ffdd00" stroke="#c69200" stroke-width="3"/>
+  <text x="250" y="228" font-size="22" fill="#fff" text-anchor="middle">Input</text>
+  <path d="M310,220 H398" stroke="#0068b5" stroke-width="4" marker-end="url(#solid)"/>
+
+  <!-- Runtime to ROS interfaces -->
+  <path d="M495,150 V92" stroke="#0068b5" stroke-width="4" marker-end="url(#solid)"/>
+  <path d="M675,90 V148" stroke="#0068b5" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#open)"/>
+  <path d="M750,70 L1110,178" stroke="#0068b5" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#open)"/>
+
+  <!-- Parameter configuration -->
+  <rect x="1040" y="180" width="160" height="80" rx="10" fill="#0068b5" stroke="#00447a" stroke-width="3"/>
+  <text x="1120" y="212" font-size="15" fill="#fff" text-anchor="middle">Parameter</text>
+  <text x="1120" y="230" font-size="15" fill="#fff" text-anchor="middle">Configuration</text>
+  <text x="1120" y="249" font-size="12" fill="#cfe8fb" text-anchor="middle">YAML + launch</text>
+  <path d="M1040,220 H982" stroke="#0068b5" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#open)"/>
+
+  <!-- Models -->
+  <rect x="1040" y="330" width="160" height="80" rx="10" fill="#fff" stroke="#888" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="1120" y="362" font-size="15" fill="#555" text-anchor="middle">OpenVINO IR</text>
+  <text x="1120" y="384" font-size="12" fill="#555" text-anchor="middle">FP32 / FP16 / INT8</text>
+  <path d="M1120,330 V262" stroke="#0068b5" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#open)"/>
+  <path d="M1040,370 H982" stroke="#0068b5" stroke-width="4" marker-end="url(#solid)"/>
+
+  <rect x="1240" y="330" width="160" height="80" rx="10" fill="#ffdd00" stroke="#c69200" stroke-width="3"/>
+  <text x="1320" y="356" font-size="15" fill="#333" text-anchor="middle">Trained Models</text>
+  <text x="1320" y="377" font-size="12" fill="#333" text-anchor="middle">PyTorch, TensorFlow,</text>
+  <text x="1320" y="394" font-size="12" fill="#333" text-anchor="middle">ONNX, PaddlePaddle</text>
+  <path d="M1240,370 H1202" stroke="#0068b5" stroke-width="4" marker-end="url(#solid)"/>
+  <text x="1220" y="430" font-size="12" fill="#555" text-anchor="middle">convert</text>
+
+  <!-- Legend -->
+  <rect x="40" y="480" width="220" height="90" fill="#fff" stroke="#0068b5"/>
+  <path d="M60,510 H120" stroke="#0068b5" stroke-width="2" marker-end="url(#solid)"/>
+  <text x="135" y="516" font-size="16" fill="#000">Data Flow</text>
+  <path d="M60,545 H120" stroke="#0068b5" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#open)"/>
+  <text x="135" y="551" font-size="16" fill="#000">Control Flow</text>
+</svg>
