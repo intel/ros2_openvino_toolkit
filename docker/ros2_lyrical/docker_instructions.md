@@ -19,14 +19,14 @@ Dockerfile for ROS 2 Lyrical (Ubuntu 26.04) with OpenVINO 2026.5.0. The image is
 Run the build from the **repository root**, so that your checked-out sources are copied into the image:
 
 ```bash
-docker build -f docker/ros2_ov2026/ros2_lyrical/Dockerfile -t ros2_openvino_lyrical .
+docker build -f docker/ros2_lyrical/Dockerfile -t ros2_openvino_lyrical .
 ```
 
 Behind a proxy:
 
 ```bash
 docker build --build-arg "HTTP_PROXY=http://<your-proxy.com>:<your-port>" --build-arg "HTTPS_PROXY=http://<your-proxy.com>:<your-port>" \
-  -f docker/ros2_ov2026/ros2_lyrical/Dockerfile -t ros2_openvino_lyrical .
+  -f docker/ros2_lyrical/Dockerfile -t ros2_openvino_lyrical .
 ```
 
 ## Run the container
@@ -60,9 +60,9 @@ ros2 run openvino_node setup_models.sh
 ros2 launch openvino_node pipeline_image.launch.py
 ```
 
-Use `device:=GPU` or `device:=NPU` to select the OpenVINO device, for example `ros2 launch openvino_node pipeline_image.launch.py device:=GPU`. The device in use is printed at startup and drawn next to the FPS. See the [getting started guide](../../../doc/quick_start/getting_started_with_ros2_ov2.0.md) for all demos and launch arguments.
+Use `device:=GPU` or `device:=NPU` to select the OpenVINO device, for example `ros2 launch openvino_node pipeline_image.launch.py device:=GPU`. The device in use is printed at startup and drawn next to the FPS. See the [getting started guide](../../doc/quick_start/getting_started_with_ros2_ov2.0.md) for all demos and launch arguments.
 
-`setup_models.sh` downloads the pre-converted Intel models and converts `ssdlite_mobilenet_v2`, `deeplabv3` and YOLO26 detection; add `--sample <launch file>` for the models of one sample, or `--all` for every model including all YOLO26 tasks. See the [YOLO26 tutorial](../../../doc/quick_start/tutorial_for_yolo26.md) for the YOLO26 options.
+`setup_models.sh` downloads the pre-converted Intel models and converts `ssdlite_mobilenet_v2`, `deeplabv3` and YOLO26 detection; add `--sample <launch file>` for the models of one sample, or `--all` for every model including all YOLO26 tasks. See the [YOLO26 tutorial](../../doc/quick_start/tutorial_for_yolo26.md) for the YOLO26 options.
 
 ## Notes
 

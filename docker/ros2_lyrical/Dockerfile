@@ -1,7 +1,7 @@
 # ROS 2 OpenVINO Toolkit environment for ROS 2 Lyrical (Ubuntu 26.04) and OpenVINO 2026.5.0
 #
 # Build from the repository root so that the checked-out sources are used:
-#   docker build -f docker/ros2_ov2026/ros2_lyrical/Dockerfile -t ros2_openvino_lyrical .
+#   docker build -f docker/ros2_lyrical/Dockerfile -t ros2_openvino_lyrical .
 
 FROM osrf/ros:lyrical-desktop
 
