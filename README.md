@@ -116,16 +116,16 @@ The version of a release is the OpenVINO release that the packages are built aga
 <p><details><summary>Architecture Design</summary>
 From the view of hierarchical architecture design, the package is divided into different functional components, as shown in the picture below.
 
-![OpenVINO_Architecture](./data/images/design_arch.PNG "OpenVINO RunTime Architecture")
+![OpenVINO_Architecture](./doc/design/arch_design-hierarchical_components.svg "OpenVINO RunTime Architecture")
 
 <p>
 <details>
 <summary>Intel® OpenVINO™ toolkit</summary>
 
-- **Intel® OpenVINO™ toolkit** provides a ROS-adapted runtime framework of neural network which quickly deploys applications and solutions for vision inference. By leveraging Intel® OpenVINO™ toolkit and corresponding libraries, this ROS2 runtime framework extends workloads across Intel® hardware (including accelerators) and maximizes performance.
-  - Increase deep learning workload performance up to 19x1 with computer vision accelerators from Intel.
-  - Unleash convolutional neural network (CNN)-based deep learning inference using a common API.
-  - Speed development using optimized OpenCV\* and OpenVX\* functions.
+- **Intel® OpenVINO™ toolkit** provides a ROS-adapted runtime framework of neural network which quickly deploys applications and solutions for vision inference. By leveraging Intel® OpenVINO™ toolkit and corresponding libraries, this ROS2 runtime framework extends workloads across Intel® hardware and maximizes performance.
+  - Runs the same model on the Intel CPU, the integrated or discrete (Arc) GPU and the NPU of Intel Core Ultra processors through a common API.
+  - The `AUTO` and `HETERO` virtual devices select a device or split a model between devices.
+  - Pre- and post-processing use OpenCV\*.
 See the [OpenVINO repository](https://github.com/openvinotoolkit/openvino) for an introduction to Intel OpenVINO™.
 </details>
 </p>
@@ -399,7 +399,7 @@ ros2 launch openvino_node pipeline_segmentation.launch.py
 * Refer to the quick start document for [yaml configuration guidance](./doc/quick_start/yaml_configuration_guide.md) for detailed configuration guidance.
 
 ### Deploy in Docker
-* Refer to the [Jazzy docker instructions](./docker/ros2_ov2025/ros2_jazzy/docker_instructions.md). For Humble and Lyrical, see the `ros2_humble` and `ros2_lyrical` branches.
+* Refer to the [Jazzy docker instructions](./docker/ros2_jazzy/docker_instructions.md). For Humble and Lyrical, see the `ros2_humble` and `ros2_lyrical` branches.
 * Refer to the quick start document for [yaml configuration guidance](./doc/quick_start/yaml_configuration_guide.md) for detailed configuration guidance.
 
 ### Install from Debian Packages
@@ -458,7 +458,7 @@ ros2 launch openvino_node pipeline_image.launch.py device:=CPU
 |Target|Purpose|
 |-----------------------|--------------------------------|
 |`make bandit`|Scans the Python files with [Bandit](https://bandit.readthedocs.io/).|
-|`make trivy`|Scans the Docker image `ros2_openvino_image` (see the [Docker instructions](./docker/ros2_ov2025/ros2_jazzy/docker_instructions.md)) with [Trivy](https://trivy.dev/); select another image with `SCAN_IMAGE=<image>`. All `HIGH` and `CRITICAL` vulnerabilities are reported. The target fails on secrets and on vulnerabilities that have a fix.|
+|`make trivy`|Scans the Docker image `ros2_openvino_image` (see the [Docker instructions](./docker/ros2_jazzy/docker_instructions.md)) with [Trivy](https://trivy.dev/); select another image with `SCAN_IMAGE=<image>`. All `HIGH` and `CRITICAL` vulnerabilities are reported. The target fails on secrets and on vulnerabilities that have a fix.|
 
 ## Reference
 * Open_model_zoo: Refer to the OpenVINO document for [open_model_zoo](https://github.com/openvinotoolkit/open_model_zoo/tree/releases/2022/3) for detailed model structure and demo samples.

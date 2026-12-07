@@ -38,7 +38,7 @@ docker build --build-arg  "TOOLKIT_REPO=https://github.com/<user>/ros2_openvino_
 ```
 ## Download the Models
 Run the setup script inside the container (see [Running the Docker Container](#running-the-docker-container)). It stores the models in `$OPENVINO_TOOLKIT_DIR/models`, or in `~/.local/share/openvino_toolkit/models` when the variable is not set.
-It downloads the pre-converted Intel models and converts `ssdlite_mobilenet_v2`, `deeplabv3` and the YOLO26 models (see the [YOLO26 tutorial](../../../doc/quick_start/tutorial_for_yolo26.md)).
+It downloads the pre-converted Intel models and converts `ssdlite_mobilenet_v2`, `deeplabv3` and the YOLO26 models (see the [YOLO26 tutorial](../../doc/quick_start/tutorial_for_yolo26.md)).
 
 ```bash
 source /root/ros2_ws/install/setup.bash

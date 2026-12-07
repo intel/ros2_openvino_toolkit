@@ -26,7 +26,7 @@ OPENVINO_VERSION := 2026.5.0
 # Bandit 1.9.4; the image has no version tags.
 BANDIT_IMAGE := ghcr.io/pycqa/bandit/bandit@sha256:8df2cb576c1e1204aba6920de7a3566348229174a7c5eeaa3740c468e556fbc7
 TRIVY_IMAGE := aquasec/trivy:0.65.0
-# Docker image scanned by `make trivy`; build it as described in docker/ros2_ov2025/ros2_jazzy/docker_instructions.md.
+# Docker image scanned by `make trivy`; build it as described in docker/ros2_jazzy/docker_instructions.md.
 SCAN_IMAGE ?= ros2_openvino_image
 # The volume keeps the vulnerability databases between the scans.
 TRIVY_RUN := docker run --rm --platform linux/amd64 -e http_proxy -e https_proxy -e no_proxy \
