@@ -96,6 +96,16 @@ int main(int argc, char* argv[])
 }
 ```
 
+### Extending `PipelineManager` Without Modifying `openvino_wrapper_lib`
+
+Downstream packages (such as RGB-D or grasp perception pipelines) can register custom inputs, inferences, and outputs directly on a local (non-singleton) `PipelineManager` instance:
+
+- **Non-singleton instances:** Both `PipelineManager` and `Params::ParamManager` can be instantiated directly (while `getInstance()` remains available for legacy callers). Pass `&local_params.getCommon()` as the optional third argument to `createPipeline()`.
+- **Factory registries:** Register custom components with `registerInputFactory(type, fn)`, `registerInferenceFactory(type, fn)`, and `registerOutputFactory(type, fn)` before calling `createPipeline()`.
+- **Multi-modal `FramePacket` ([frame_packet.hpp](../openvino_wrapper_lib/include/openvino_wrapper_lib/frame_packet.hpp)):** Override `BaseInputDevice::readPacket(FramePacket&)`, `BaseInference::enqueuePacket(const FramePacket&, const cv::Rect&)`, and `Outputs::BaseOutput::feedPacket(const FramePacket&)` to pass synchronized `color`, `depth`, named `images`, `ov::Tensor` inputs, and typed `metadata` (e.g., `CameraInfo`) through `Pipeline::runOnce()`. Existing single-image components continue to work via default forwarding.
+- **Decoupled custom results & `model_inference_impl.hpp`:** Include `openvino_wrapper_lib/inferences/model_inference_impl.hpp` to instantiate `ModelInference<YourModel, YourResult>` for external result types. When `Outputs::BaseOutput` does not have a built-in `accept()` overload for `YourResult`, `ModelInference::observeOutput()` automatically dispatches via `BaseOutput::acceptAny(getName(), results_)`, which custom outputs handle via `registerResultHandler<std::vector<YourResult>>(...)`.
+- **Lazy ROS publishers:** `Outputs::RosTopicOutput` creates ROS 2 publishers lazily on first publish, so only topics actually produced by the active pipeline are advertised.
+
 ## Adding a New Model or Inference Task
 
 Prefer the modern `ov::preprocess::PrePostProcessor` + `ModelInference` pattern introduced with the YOLO26 models (see [yolo26_model.cpp](../openvino_wrapper_lib/src/models/yolo26_model.cpp) and [model_inference.hpp](../openvino_wrapper_lib/include/openvino_wrapper_lib/inferences/model_inference.hpp)) rather than manual pixel-loop preprocessing (`matU8ToBlob`):

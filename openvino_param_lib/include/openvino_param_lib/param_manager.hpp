@@ -38,9 +38,15 @@ namespace Params
  *      std::string topic = common.camera_topic;
  *      < further ops >
  */
-class ParamManager  // singleton
+class ParamManager
 {
 public:
+  ParamManager() = default;
+  ParamManager(const ParamManager&) = default;
+  ParamManager& operator=(const ParamManager&) = default;
+  ParamManager(ParamManager&&) = default;
+  ParamManager& operator=(ParamManager&&) = default;
+
   /**
    * @brief Get the singleton instance of ParamManager class.
    * The instance will be created when first call.
@@ -140,12 +146,6 @@ public:
   }
 
 private:
-  ParamManager()
-  {
-  }
-  ParamManager(ParamManager const&);
-  void operator=(ParamManager const&);
-
   std::vector<PipelineRawData> pipelines_;
   CommonRawData common_;
 };

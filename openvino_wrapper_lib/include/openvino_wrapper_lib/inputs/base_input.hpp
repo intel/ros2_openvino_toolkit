@@ -25,6 +25,7 @@
 #include <opencv2/videoio/videoio_c.h>
 #include <vector>
 #include <string>
+#include "openvino_wrapper_lib/frame_packet.hpp"
 #include "openvino_wrapper_lib/inputs/ros2_handler.hpp"
 
 /**
@@ -60,6 +61,20 @@ public:
    * @return Whether the next frame is successfully read.
    */
   virtual bool read(cv::Mat* frame) = 0;
+  /**
+   * @brief Read the next multi-modal FramePacket. Defaults to calling read(&packet.color)
+   * and populating packet.header from getHeader().
+   * @return Whether a packet was successfully read.
+   */
+  virtual bool readPacket(openvino_wrapper_lib::FramePacket& packet)
+  {
+    packet = openvino_wrapper_lib::FramePacket();
+    if (!read(&packet.color)) {
+      return false;
+    }
+    packet.header = getHeader();
+    return true;
+  }
   virtual bool readService(cv::Mat* frame, std::string config_path)
   {
     return true;

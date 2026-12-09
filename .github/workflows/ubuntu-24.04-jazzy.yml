@@ -51,7 +51,7 @@ jobs:
         source /opt/ros/jazzy/setup.bash
         source install/setup.bash
         colcon test --packages-select openvino_test \
-          --ctest-args -R '^unittest_phase1Runtime$' \
+          --ctest-args -R '^unittest_phase(1Runtime|2Extensibility)$' \
           --return-code-on-test-failure
         colcon test-result --verbose --test-result-base build/openvino_test
 

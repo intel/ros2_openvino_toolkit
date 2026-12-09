@@ -176,9 +176,10 @@ void Pipeline::runOnce()
 {
   initInferenceCounter();
 
-  if (!input_device_->read(&frame_)) {
-    return;  // do nothing if now frame read out
+  if (!input_device_->readPacket(packet_)) {
+    return;  // do nothing if no frame/packet read out
   }
+  frame_ = packet_.color;
   width_ = frame_.cols;
   height_ = frame_.rows;
   slog::debug << "DEBUG: in Pipeline run process..." << slog::endl;
@@ -187,14 +188,14 @@ void Pipeline::runOnce()
     std::string detection_name = pos.first->second;
     slog::debug << "DEBUG: Enqueue for detection: " << detection_name << slog::endl;
     auto detection_ptr = name_to_detection_map_[detection_name];
-    detection_ptr->enqueue(frame_, cv::Rect(width_ / 2, height_ / 2, width_, height_));
+    detection_ptr->enqueuePacket(packet_, cv::Rect(width_ / 2, height_ / 2, width_, height_));
     increaseInferenceCounter();
     slog::debug << "DEBUG: Submit Infer request for detection: " << detection_name << slog::endl;
     detection_ptr->submitRequest();
   }
 
   for (auto& pair : name_to_output_map_) {
-    pair.second->feedFrame(frame_);
+    pair.second->feedPacket(packet_);
   }
   countFPS();
 

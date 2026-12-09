@@ -165,6 +165,14 @@ public:
   void accept(const std::vector<openvino_wrapper_lib::HeadPoseResult>&) override;
 
 protected:
+  template <typename MsgT>
+  void ensurePublisher(typename rclcpp::Publisher<MsgT>::SharedPtr& pub, const std::string& suffix)
+  {
+    if (pub == nullptr) {
+      pub = node_->create_publisher<MsgT>("/openvino_toolkit/" + output_name_ + "/" + suffix, 16);
+    }
+  }
+
   const std::string topic_name_;
   std::shared_ptr<rclcpp::Node> node_;
   rclcpp::Publisher<object_msgs::msg::LicensePlateStamped>::SharedPtr pub_license_plate_;
