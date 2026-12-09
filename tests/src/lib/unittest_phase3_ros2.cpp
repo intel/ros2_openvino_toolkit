@@ -13,19 +13,27 @@
 // limitations under the License.
 
 #include <gtest/gtest.h>
+#include <ament_index_cpp/get_package_prefix.hpp>
+#include <class_loader/class_loader.hpp>
+#include <lifecycle_msgs/msg/state.hpp>
 #include <rclcpp/rclcpp.hpp>
+#include <rclcpp_components/node_factory.hpp>
+#include <rclcpp_lifecycle/lifecycle_node.hpp>
 #include <vision_msgs/msg/classification.hpp>
 #include <vision_msgs/msg/detection2_d_array.hpp>
 #include <openvino/openvino.hpp>
 #include <openvino/op/parameter.hpp>
 #include <openvino/op/relu.hpp>
 #include <openvino/op/result.hpp>
+#include <openvino_msgs/srv/pipeline_srv.hpp>
 #include <openvino_param_lib/param_manager.hpp>
 
 #include <atomic>
 #include <chrono>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
+#include <fstream>
 #include <memory>
 #include <string>
 #include <thread>
@@ -40,6 +48,7 @@
 #include "openvino_wrapper_lib/outputs/vision_msgs_output.hpp"
 #include "openvino_wrapper_lib/pipeline.hpp"
 #include "openvino_wrapper_lib/pipeline_manager.hpp"
+#include "openvino_wrapper_lib/services/pipeline_processing_server.hpp"
 #include "openvino_wrapper_lib/slog.hpp"
 #include "openvino_wrapper_lib/utils/path_resolver.hpp"
 
@@ -227,6 +236,109 @@ TEST(Phase3Ros2Test, VisionMsgsOutputPublishesDetectionsObbAndClassification)
   ASSERT_EQ(rx_cls->results.size(), 1u);
   EXPECT_EQ(rx_cls->results[0].class_id, "mug");
   EXPECT_NEAR(rx_cls->results[0].score, 0.99, 1e-5);
+}
+
+TEST(Phase3Ros2Test, ComposablePipelineLifecycleTransitions)
+{
+  const std::string lib_path = ament_index_cpp::get_package_prefix("openvino_node") + "/lib/libcomposable_pipeline.so";
+  class_loader::ClassLoader loader(lib_path);
+  const auto classes = loader.getAvailableClasses<rclcpp_components::NodeFactory>();
+  ASSERT_FALSE(classes.empty());
+
+  auto factory = loader.createInstance<rclcpp_components::NodeFactory>(classes.front());
+  ASSERT_NE(factory, nullptr);
+
+  // 1. Empty config_path must fail configure cleanly and stay UNCONFIGURED
+  {
+    auto wrapper = factory->create_node_instance(rclcpp::NodeOptions());
+    auto lifecycle_node = std::static_pointer_cast<rclcpp_lifecycle::LifecycleNode>(wrapper.get_node_instance());
+    ASSERT_NE(lifecycle_node, nullptr);
+    EXPECT_EQ(lifecycle_node->get_current_state().id(), lifecycle_msgs::msg::State::PRIMARY_STATE_UNCONFIGURED);
+    EXPECT_EQ(lifecycle_node->configure().id(), lifecycle_msgs::msg::State::PRIMARY_STATE_UNCONFIGURED);
+  }
+
+  // 2. Valid minimal YAML drives full configure -> activate -> deactivate -> cleanup cycle
+  const std::string yaml_path = "/tmp/test_composable_lifecycle.yaml";
+  {
+    std::ofstream out(yaml_path);
+    out << "Pipelines:\n"
+        << "- name: lc_pipe\n"
+        << "  inputs: [ImageTopic]\n"
+        << "  infers: []\n"
+        << "  outputs: [RosTopic, RViz]\n"
+        << "  connects: []\n"
+        << "OpenvinoCommon:\n"
+        << "  camera_topic: /lc_test/image_raw\n";
+  }
+
+  rclcpp::NodeOptions opts;
+  opts.parameter_overrides({
+      rclcpp::Parameter("config_path", yaml_path),
+      rclcpp::Parameter("device", "CPU"),
+      rclcpp::Parameter("headless", true),
+  });
+  {
+    auto wrapper = factory->create_node_instance(opts);
+    auto lifecycle_node = std::static_pointer_cast<rclcpp_lifecycle::LifecycleNode>(wrapper.get_node_instance());
+    ASSERT_NE(lifecycle_node, nullptr);
+
+    EXPECT_EQ(lifecycle_node->configure().id(), lifecycle_msgs::msg::State::PRIMARY_STATE_INACTIVE);
+    EXPECT_EQ(lifecycle_node->activate().id(), lifecycle_msgs::msg::State::PRIMARY_STATE_ACTIVE);
+    EXPECT_EQ(lifecycle_node->deactivate().id(), lifecycle_msgs::msg::State::PRIMARY_STATE_INACTIVE);
+    EXPECT_EQ(lifecycle_node->cleanup().id(), lifecycle_msgs::msg::State::PRIMARY_STATE_UNCONFIGURED);
+  }
+  std::remove(yaml_path.c_str());
+}
+
+TEST(Phase3Ros2Test, PipelineProcessingServerCommands)
+{
+  auto io_node = rclcpp::Node::make_shared("phase3_srv_io");
+  Params::ParamManager::PipelineRawData pipe_cfg;
+  pipe_cfg.name = "srv_test_pipe";
+  pipe_cfg.inputs = { "ImageTopic" };
+  pipe_cfg.outputs = { "RosTopic" };
+  ASSERT_NE(PipelineManager::getInstance().createPipeline(pipe_cfg, io_node), nullptr);
+
+  auto server_node =
+      std::make_shared<vino_service::PipelineProcessingServer<openvino_msgs::srv::PipelineSrv>>("phase3_pipe_srv");
+  auto client_node = rclcpp::Node::make_shared("phase3_pipe_client");
+  auto client = client_node->create_client<openvino_msgs::srv::PipelineSrv>("/openvino_toolkit/pipeline_service");
+
+  rclcpp::executors::SingleThreadedExecutor exec;
+  exec.add_node(server_node);
+  exec.add_node(client_node);
+
+  ASSERT_TRUE(client->wait_for_service(std::chrono::seconds(5)));
+
+  auto call_cmd = [&](const std::string& cmd, const std::string& val) {
+    auto req = std::make_shared<openvino_msgs::srv::PipelineSrv::Request>();
+    req->pipeline_request.cmd = cmd;
+    req->pipeline_request.value = val;
+    auto future = client->async_send_request(req);
+    EXPECT_EQ(exec.spin_until_future_complete(future, std::chrono::seconds(5)), rclcpp::FutureReturnCode::SUCCESS);
+    return future.get();
+  };
+
+  auto find_status = [](const openvino_msgs::srv::PipelineSrv::Response::SharedPtr& resp, const std::string& name) {
+    for (const auto& p : resp->pipelines) {
+      if (p.name == name) {
+        return p.running_status;
+      }
+    }
+    return std::string();
+  };
+
+  auto resp = call_cmd("PAUSE_PIPELINE", "srv_test_pipe");
+  EXPECT_EQ(find_status(resp, "srv_test_pipe"), std::to_string(PipelineManager::PipelineState_ThreadPasued));
+
+  resp = call_cmd("RUN_PIPELINE", "srv_test_pipe");
+  EXPECT_EQ(find_status(resp, "srv_test_pipe"), std::to_string(PipelineManager::PipelineState_ThreadRunning));
+
+  resp = call_cmd("STOP_PIPELINE", "srv_test_pipe");
+  EXPECT_EQ(find_status(resp, "srv_test_pipe"), std::to_string(PipelineManager::PipelineState_ThreadStopped));
+
+  resp = call_cmd("GET_PIPELINE", "");
+  EXPECT_EQ(find_status(resp, "srv_test_pipe"), std::to_string(PipelineManager::PipelineState_ThreadStopped));
 }
 
 int main(int argc, char* argv[])

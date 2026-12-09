@@ -236,7 +236,7 @@ Currently, the corresponding relation of supported inference features, models us
 ### ROS interfaces and outputs
 The inference results can be output in several types. One or more types can be enabled for any inference pipeline.
 #### Topic
-Specific topic(s) can be generated and published according to the given inference functionalities.
+Specific topic(s) can be generated and published according to the given inference functionalities. Publishers are created lazily so only topics produced by active inferences are advertised. In addition to `object_msgs` (`RosTopic`), standard ROS 2 `vision_msgs` output (`VisionMsgsTopic`) is supported for `Detection2DArray` (`vision_detections`, `vision_faces`, `vision_oriented_detections`) and `Classification` (`vision_classification`).
 
 <p>
 <details>
@@ -278,6 +278,9 @@ Several ROS2 Services are created, expecting to be used in client/server mode, e
 
 </details>
 </p>
+
+#### Composable Lifecycle Node
+`openvino_node` also provides `ComposablePipeline`, a `rclcpp_lifecycle::LifecycleNode` registered with `rclcpp_components` that accepts standard ROS 2 parameters (`config_path`, `device`, `cache_dir`, `camera_topic`, `headless`) and maps lifecycle transitions (`configure` → load/compile, `activate` → run, `deactivate` → stop, `cleanup` → release). See the [Developer Guide](./doc/developer_guide.md) for usage examples.
 
 #### RViz
 RViz display is also supported by the composited topic of original image frame with inference result.

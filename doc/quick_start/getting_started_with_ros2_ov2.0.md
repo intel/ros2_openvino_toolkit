@@ -17,7 +17,7 @@ To try the toolkit without a local ROS 2 installation, use the Debian packages i
 |Component|Install|
 |---|---|
 |ROS 2 Jazzy|[Install guide](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html)|
-|Build tools and ROS packages|`sudo apt install python3-colcon-common-extensions ros-jazzy-cv-bridge ros-jazzy-yaml-cpp-vendor ros-jazzy-rviz2 ros-jazzy-rqt-image-view libopencv-dev`|
+|Build tools and ROS packages|`sudo apt install python3-colcon-common-extensions ros-jazzy-cv-bridge ros-jazzy-vision-msgs ros-jazzy-rclcpp-lifecycle ros-jazzy-yaml-cpp-vendor ros-jazzy-rviz2 ros-jazzy-rqt-image-view libopencv-dev`|
 |OpenVINO 2026.5|Installed in step 2|
 
 Notes:

@@ -3,14 +3,14 @@
 The contents in .yaml config file should be well structured and follow the supported rules and entity names.
 
 ## Path placeholders
-Write model and data locations with these placeholders instead of absolute paths. The launch files replace them when the node starts.
+Write model and data locations with these placeholders or URIs instead of absolute paths. They are resolved automatically in C++ by `openvino_wrapper_lib` (for both `ros2 launch` and `ros2 run`, as well as `ComposablePipeline`):
 
-|Placeholder|Resolved to|
+|Placeholder / URI|Resolved to|
 |---|---|
-|`<OPENVINO_NODE_SHARE>`|Models directory root: `$OPENVINO_TOOLKIT_DIR`, else `~/.local/share/openvino_toolkit`, else `/opt/openvino_toolkit`|
+|`<OPENVINO_NODE_SHARE>`|Models directory root: `$OPENVINO_TOOLKIT_DIR`, else `$XDG_DATA_HOME/openvino_toolkit` (`~/.local/share/openvino_toolkit`), else `/opt/openvino_toolkit`|
 |`<OPENVINO_DATA>`|Labels and sample images installed with the package (`share/openvino_node/data`)|
-
-When you start the node directly with `ros2 run openvino_node pipeline_with_params -config <file>`, no placeholder is replaced, so use absolute paths in that case.
+|`package://<pkg>/<path>`|File inside the installed share directory of ROS 2 package `<pkg>`|
+|`${ENV_VAR}` / `~/`|Environment variable expansion and home directory expansion|
 
 ## Sample
 ### [pipeline_people.yaml](../../sample/param/pipeline_people.yaml)
@@ -160,7 +160,8 @@ Currently, the output options are:
 |Option|Description|Configuration|
 |--------------------|-----------------------------------------------------|---------------------------------------------|
 |ImageWindow| Window showing results|```outputs: [ImageWindow, RosTopic, RViz]```|
-|RosTopic| Output the topic|```outputs: [ImageWindow, RosTopic, RViz]```|
+|RosTopic| Publish `object_msgs` topics (created lazily for active inferences)|```outputs: [ImageWindow, RosTopic, RViz]```|
+|VisionMsgsTopic| Publish standard `vision_msgs` topics (`Detection2DArray`, `Classification`, created lazily)|```outputs: [VisionMsgsTopic]```|
 |RViz| Display the result in rviz|```outputs: [ImageWindow, RosTopic, RViz]```|
 
 ### Specify confidence_threshold

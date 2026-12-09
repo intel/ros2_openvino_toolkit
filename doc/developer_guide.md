@@ -111,6 +111,39 @@ Downstream packages (such as RGB-D or grasp perception pipelines) can register c
 - **ROS 2 `rcutils` logging:** `slog::debug`/`info`/`warn`/`err` route through ROS 2 `rcutils` under logger name `openvino_toolkit`, enabling runtime log-level control (e.g. `--ros-args --log-level openvino_toolkit:=debug`).
 - **Composable `LifecycleNode` (`ComposablePipeline`):** Registered with `rclcpp_components`, exposes `config_path`, `device`, `cache_dir`, `camera_topic`, and `headless` ROS 2 parameters, and maps `on_configure` → load/compile, `on_activate` → run, `on_deactivate` → stop/join, `on_cleanup` → release.
 
+#### Running `ComposablePipeline` via `rclcpp_components`
+
+```bash
+# Terminal 1: start a ROS 2 component container
+ros2 run rclcpp_components component_container
+
+# Terminal 2: load ComposablePipeline with native ROS 2 parameters
+ros2 component load /ComponentManager openvino_node ComposablePipeline \
+  -p config_path:=package://openvino_node/param/pipeline_image.yaml \
+  -p device:=CPU \
+  -p headless:=true
+
+# Drive lifecycle transitions
+ros2 lifecycle set /composable_pipeline configure
+ros2 lifecycle set /composable_pipeline activate
+ros2 lifecycle set /composable_pipeline deactivate
+ros2 lifecycle set /composable_pipeline cleanup
+```
+
+#### Using `Engine` Async Request Pooling in C++
+
+```cpp
+// Acquire an idle InferRequest slot from the pool (sized automatically in THROUGHPUT mode
+// or via ov_properties: { num_requests: N }).
+const size_t slot = engine->acquireRequestIndex();
+auto& req = engine->getRequest(slot);
+req.set_callback([engine, slot](std::exception_ptr) {
+  // Decode output tensor on slot...
+  engine->releaseRequestIndex(slot);
+});
+req.start_async();
+```
+
 ## Adding a New Model or Inference Task
 
 Prefer the modern `ov::preprocess::PrePostProcessor` + `ModelInference` pattern introduced with the YOLO26 models (see [yolo26_model.cpp](../openvino_wrapper_lib/src/models/yolo26_model.cpp) and [model_inference.hpp](../openvino_wrapper_lib/include/openvino_wrapper_lib/inferences/model_inference.hpp)) rather than manual pixel-loop preprocessing (`matU8ToBlob`):
