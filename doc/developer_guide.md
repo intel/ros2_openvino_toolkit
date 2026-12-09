@@ -217,6 +217,8 @@ clang-format --dry-run --Werror <files...>
 
 ## Release Notes & Debian Versioning
 
+See [.github/workflows/README.md](../.github/workflows/README.md) for the full CI workflow overview and step-by-step merge/backport/release runbook.
+
 Each release is published as an immutable tag `<distro>/<version>` (for example `jazzy/2026.5.0-3`):
 
 1. Bump the version in the relevant `*/debian/changelog` files (and matching `>=` pins in `*/debian/control`).
