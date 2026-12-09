@@ -103,6 +103,7 @@ The name of the inference engine needs to be specified here. Currently, the foll
 |OrientedObjectDetection| Object detection with rotated bounding boxes, based on YOLO26 OBB models.|
 |ImageClassification| Classification of the whole frame, based on YOLO26 classification models.|
 |DepthEstimation| Depth of each pixel of the frame, based on YOLO26 depth models.|
+|TextRecognition| Detection and recognition of the text lines in the frame or in upstream detections, based on PaddleOCR PP-OCRv6 models. See the [OCR tutorial](./tutorial_for_ocr.md).|
 
 * #### model_type
 The kind of model, for the inferences that support several kinds. Without it, `SSD` is used.
@@ -118,6 +119,14 @@ See the [YOLO26 tutorial](./tutorial_for_yolo26.md) for the `yolo26` models.
 * #### model
 The path of the model needs to be specified here. The scheme below illustrates the typical workflow for deploying a trained deep learning model.
 ![trained deep learning model](../../data/images/CVSDK_Flow.png "trained deep learning model")
+
+* #### detection_model
+The text detection model of `TextRecognition`; `model` is then the text recognition model. Without it, each input of `TextRecognition`, i.e. the frame or each upstream detection, is read as one text line.
+```yaml
+    - name: TextRecognition
+      model: <OPENVINO_NODE_SHARE>/models/ppocr/PP-OCRv6_small/FP16/PP-OCRv6_small_rec.xml
+      detection_model: <OPENVINO_NODE_SHARE>/models/ppocr/PP-OCRv6_small/FP16/PP-OCRv6_small_det.xml
+```
 
 * #### engine
 The OpenVINO device the model runs on. Any device name reported by OpenVINO is accepted:
@@ -136,10 +145,14 @@ The device actually used is printed at startup and drawn on the output image nex
 * #### label
 The file with the class names of the model, one per line, where line N (starting at 0) is the name of class id N. It is used by FaceDetection, ObjectDetection, EmotionRecognition, ObjectSegmentationInstance, KeypointDetection, OrientedObjectDetection and ImageClassification; the other inferences do not need it.
 
+For TextRecognition, it is the character list exported with the recognition model (`PP-OCRv6_<tier>_rec.labels`) and is required. A list that does not match the model is rejected at start-up.
+
 The file must match the model. For example, `ssdlite_mobilenet_v2` is trained on COCO and needs `coco_91cl_bkgr.labels`; with a Pascal VOC list a person is reported as `aeroplane`. A warning is printed at start-up when the file cannot be read, and at run time when the model reports a class id that the file does not cover.
 
 * #### batch
 Enable dynamic batch size for the inference engine net.
+
+For TextRecognition, it is the number of inputs read per frame: 1 when it reads the frame, more when it reads the boxes of an upstream detection, e.g. 16.
 
 ### Specify outputs
 **Note:** The output parameter can be one or more.</br>
@@ -150,9 +163,16 @@ Currently, the output options are:
 |ImageWindow| Window showing results|```outputs: [ImageWindow, RosTopic, RViz]```|
 |RosTopic| Output the topic|```outputs: [ImageWindow, RosTopic, RViz]```|
 |RViz| Display the result in rviz|```outputs: [ImageWindow, RosTopic, RViz]```|
+|RosService| Return the result as the response of the service node, e.g. of `image_text_server`|```outputs: [RosService]```|
 
 ### Specify confidence_threshold
 Set the threshold of detection probability.
 
 ### Specify connects
 The topology of a pipe can only have one value on the left and multiple values on the right. The value of the first left node should be the same as the specified **inputs**.
+
+A filter on the right passes only some detections of the left inference on, e.g. to read the text of the boxes of one class:
+```yaml
+    - left: ObjectDetection
+      right: [{TextRecognition: label == book}, RosTopic, RViz]
+```
