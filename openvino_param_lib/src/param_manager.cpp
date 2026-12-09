@@ -88,6 +88,7 @@ void operator>>(const YAML::Node& node, ParamManager::InferenceRawData& infer)
 {
   YAML_PARSE(node, "name", infer.name)
   YAML_PARSE(node, "model", infer.model)
+  YAML_PARSE(node, "detection_model", infer.detection_model)
   YAML_PARSE(node, "model_type", infer.model_type)
   YAML_PARSE(node, "engine", infer.engine)
   YAML_PARSE(node, "label", infer.label)
@@ -188,6 +189,9 @@ void ParamManager::print() const
     for (auto& infer : pipeline.infers) {
       slog::info << "\t\tName: " << infer.name << slog::endl;
       slog::info << "\t\tModel: " << infer.model << slog::endl;
+      if (!infer.detection_model.empty()) {
+        slog::info << "\t\tDetection model: " << infer.detection_model << slog::endl;
+      }
       slog::info << "\t\tModel-Type: " << infer.model_type << slog::endl;
       slog::info << "\t\tEngine: " << infer.engine << slog::endl;
       slog::info << "\t\tLabel: " << infer.label << slog::endl;
