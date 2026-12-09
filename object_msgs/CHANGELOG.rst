@@ -2,6 +2,11 @@
 Changelog for package object_msgs
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+0.6.0 (2026-12-09)
+------------------
+* Add Text and TextsStamped for recognized text lines (OCR)
+* Add the RecognizeText service, which reads the text of an image, optionally of some regions only
+
 0.5.0 (2026-11-22)
 ------------------
 * Add Keypoint, ObjectWithKeypoints and ObjectsWithKeypoints for objects with keypoints (pose estimation)

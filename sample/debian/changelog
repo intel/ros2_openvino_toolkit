@@ -1,3 +1,13 @@
+ros-jazzy-openvino-node (2026.5.0-2) noble; urgency=medium
+
+  * Add the text recognition (OCR) samples pipeline_ocr and pipeline_ocr_roi,
+    the image_text_server service and the ocr_label.png sample image.
+  * Add export_ppocr.sh for the PP-OCRv6 models; setup_models.sh provides
+    PP-OCRv6 small in its core set.
+  * Depend on the wrapper library release with the TextRecognition inference.
+
+ -- Jayabalaji Sathiyamoorthi <jayabalaji.sathiyamoorthi@intel.com>  Wed, 09 Dec 2026 00:00:00 +0000
+
 ros-jazzy-openvino-node (2026.5.0-1) noble; urgency=medium
 
   * Build against OpenVINO 2026.5.0. The version now follows the OpenVINO
