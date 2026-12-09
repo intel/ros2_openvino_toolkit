@@ -38,24 +38,34 @@ jobs:
           SKIP_DIFF_CHECK: ${{ contains(github.event.pull_request.labels.*.name, 'skip-changelog-check') }}
         run: |
           set -uo pipefail
+          out_file=$(mktemp)
           err_file=$(mktemp)
           failed=0
 
           if [[ "${EVENT_NAME}" == "pull_request" && "${SKIP_DIFF_CHECK}" != "true" ]]; then
-            if ! python3 script/packaging/extract_release_notes.py --check-pr-diff "origin/${BASE_REF}" 2>> "${err_file}"; then
+            if ! python3 script/packaging/extract_release_notes.py --check-pr-diff "origin/${BASE_REF}" \
+                >> "${out_file}" 2>> "${err_file}"; then
               failed=1
             fi
+          elif [[ "${EVENT_NAME}" == "pull_request" && "${SKIP_DIFF_CHECK}" == "true" ]]; then
+            echo "Skipped per-package debian/changelog diff check (skip-changelog-check label set)." >> "${out_file}"
           fi
 
-          if ! python3 script/packaging/extract_release_notes.py --check 2>> "${err_file}"; then
+          if ! python3 script/packaging/extract_release_notes.py --check \
+              >> "${out_file}" 2>> "${err_file}"; then
             failed=1
           fi
 
-          if [[ "${failed}" -ne 0 ]]; then
+          cat "${out_file}"
+          if [[ -s "${err_file}" ]]; then
             cat "${err_file}" >&2
-            if [[ "${EVENT_NAME}" == "pull_request" && -n "${PR_NUMBER}" ]]; then
-              comment_body=$(cat <<EOF
-          ### Missing Changelog Update
+          fi
+
+          marker="<!-- openvino-changelog-check -->"
+          if [[ "${failed}" -ne 0 ]]; then
+            comment_body=$(cat <<EOF
+          ${marker}
+          ### ❌ Missing Changelog Update
 
           \`\`\`text
           $(cat "${err_file}")
@@ -63,11 +73,33 @@ jobs:
 
           Please update the relevant \`*/debian/changelog\` file(s) and add a matching \`## [<version>] - YYYY-MM-DD\` entry to \`CHANGELOG.md\` (or apply the \`skip-changelog-check\` label if no package update is intended).
           EOF
-              )
+            )
+          else
+            comment_body=$(cat <<EOF
+          ${marker}
+          ### ✅ Changelog Check Passed
+
+          \`\`\`text
+          $(cat "${out_file}")
+          \`\`\`
+          EOF
+            )
+          fi
+
+          echo "${comment_body}" >> "${GITHUB_STEP_SUMMARY}"
+
+          if [[ "${EVENT_NAME}" == "pull_request" && -n "${PR_NUMBER}" ]]; then
+            comment_id=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" \
+              --jq ".[] | select(.body | contains(\"${marker}\")) | .id" | head -n 1 || true)
+            if [[ -n "${comment_id}" ]]; then
+              gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${comment_id}" \
+                -f body="${comment_body}" > /dev/null || true
+            else
               gh pr comment "${PR_NUMBER}" --repo "${GITHUB_REPOSITORY}" --body "${comment_body}" || true
             fi
-            exit 1
           fi
+
+          exit "${failed}"
 
       - name: Build Debian packages
         run: make package
