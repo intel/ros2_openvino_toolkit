@@ -192,11 +192,18 @@ jobs:
 
           Please review distro-specific files (\`*/debian/control\`, \`*/debian/changelog\`, \`Makefile\`, \`.github/workflows/\`) before merging."
 
+          gh label create "automated-backport" --repo "${GITHUB_REPOSITORY}" \
+            --color "0E8A16" --description "Automated distro backport PR" --force || true
+          gh label create "distro:${distro}" --repo "${GITHUB_REPOSITORY}" \
+            --color "1D76DB" --description "Run ROS 2 ${distro} integration tests" --force || true
+
           if ! gh pr view "${backport_branch}" --repo "${GITHUB_REPOSITORY}" > /dev/null 2>&1; then
             gh pr create \
               --repo "${GITHUB_REPOSITORY}" \
               --base "${TARGET_BRANCH}" \
               --head "${backport_branch}" \
               --title "[${TARGET_BRANCH}] ${PR_TITLE}" \
-              --body "${pr_body}"
+              --body "${pr_body}" \
+              --label "automated-backport" \
+              --label "distro:${distro}"
           fi
