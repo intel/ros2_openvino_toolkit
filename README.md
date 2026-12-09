@@ -51,6 +51,7 @@ The version of a release is the OpenVINO release that the packages are built aga
 * [x] Person Re-Identification
 * [x] Vehicle Attribute Detection
 * [x] Vehicle License Plate Detection
+* [x] Text Detection and Recognition (OCR)
 * [x] **Intel NPU (Neural Processing Unit) Support** - Hardware acceleration for Intel Core Ultra processors
 
 ## Prerequisite
@@ -179,6 +180,7 @@ Currently, the corresponding relation of supported inference features, models us
 |Image Classification| Classification of the whole image.|[pipeline_yolo26_classification.yaml](./sample/param/pipeline_yolo26_classification.yaml)|[yolo26-cls](./doc/quick_start/tutorial_for_yolo26.md)|
 |Depth Estimation| Estimation of the depth of each pixel of an image.|[pipeline_yolo26_depth.yaml](./sample/param/pipeline_yolo26_depth.yaml)|[yolo26-depth](./doc/quick_start/tutorial_for_yolo26.md)|
 |Person Attributes| Person attributes based on object detection.|[pipeline_person_attributes.yaml](./sample/param/pipeline_person_attributes.yaml)|[person-attributes-recognition-crossroad-0230](https://github.com/openvinotoolkit/open_model_zoo/tree/releases/2022/3/models/intel/person-attributes-recognition-crossroad-0230)<br>[person-detection-retail-0013](https://github.com/openvinotoolkit/open_model_zoo/tree/releases/2022/3/models/intel/person-detection-retail-0013)|
+|Text Recognition (OCR)| Detection and recognition of the text lines in the frame or in detected objects.|[pipeline_ocr.yaml](./sample/param/pipeline_ocr.yaml)<br>[pipeline_ocr_roi.yaml](./sample/param/pipeline_ocr_roi.yaml)<br>[image_text_server.yaml](./sample/param/image_text_server.yaml)|[PP-OCRv6](./doc/quick_start/tutorial_for_ocr.md)|
 |Person Reidentification|Person reidentification based on object detection.|[pipeline_reidentification.yaml](./sample/param/pipeline_reidentification.yaml)|[person-detection-retail-0013](https://github.com/openvinotoolkit/open_model_zoo/tree/releases/2022/3/models/intel/person-detection-retail-0013)<br>[person-reidentification-retail-0277](https://github.com/openvinotoolkit/open_model_zoo/tree/releases/2022/3/models/intel/person-reidentification-retail-0277)|
 
 </details>
@@ -208,6 +210,7 @@ Specific topic(s) can be generated and published according to the given inferenc
 |Person Reidentification|```/ros2_openvino_toolkit/reidentified_persons```([object_msgs::msg::ReidentificationStamped](./object_msgs/msg/ReidentificationStamped.msg))|
 |Vehicle Detection|```/ros2_openvino_toolkit/detected_vehicles_attribs```([object_msgs::msg::VehicleAttribsStamped](./object_msgs/msg/VehicleAttribsStamped.msg))|
 |Vehicle License Detection|```/ros2_openvino_toolkit/detected_license_plates```([object_msgs::msg::LicensePlateStamped](./object_msgs/msg/LicensePlateStamped.msg))|
+|Text Recognition (OCR)|```/ros2_openvino_toolkit/recognized_texts```([object_msgs::msg::TextsStamped](./object_msgs/msg/TextsStamped.msg))|
 
 </details>
 </p>
@@ -226,6 +229,7 @@ Several ROS2 Services are created, expecting to be used in client/server mode, e
 |Age Gender Detection Service|```/detect_age_gender```([object_msgs::srv::AgeGender](./object_msgs/srv/AgeGenderSrv.srv))|
 |Headpose Detection Service|```/detect_head_pose```([object_msgs::srv::HeadPose](./object_msgs/srv/HeadPoseSrv.srv))|
 |Emotion Detection Service|```/detect_emotion```([object_msgs::srv::Emotion](./object_msgs/srv/EmotionSrv.srv))|
+|Text Recognition Service (`image_text_server.launch.py`)|```/openvino_toolkit/service```([object_msgs::srv::RecognizeText](./object_msgs/srv/RecognizeText.srv))|
 
 </details>
 </p>
@@ -284,7 +288,7 @@ One command fetches the models: it downloads the pre-converted Intel models and 
 
 |Command|Result|
 |---|---|
-|`ros2 run openvino_node setup_models.sh`|Core set: all pre-converted Intel models, SSD object detection, DeepLabv3 segmentation, YOLO26 detection|
+|`ros2 run openvino_node setup_models.sh`|Core set: all pre-converted Intel models, SSD object detection, DeepLabv3 segmentation, YOLO26 detection, PP-OCRv6 small text recognition|
 |`ros2 run openvino_node setup_models.sh --sample pipeline_segmentation`|Only the models of one sample (launch file or YAML name)|
 |`ros2 run openvino_node setup_models.sh --all`|Every model that the scripts provide, including all YOLO26 tasks|
 |`ros2 run openvino_node setup_models.sh --list`|The models of all samples and whether they are present|
@@ -295,7 +299,7 @@ A launch file that misses a model prints the command that fetches it. Add `fetch
 ros2 launch openvino_node pipeline_segmentation.launch.py fetch_models:=true
 ```
 
-The first conversion or export creates a Python environment, which takes a few minutes (about 2 GB for YOLO26). The individual scripts `download_models.sh`, `export_yolo26.sh`, `export_ssdlite_mobilenet_v2.sh` and `export_deeplabv3.sh` remain available for finer control, see `--help` of each script.
+The first conversion or export creates a Python environment, which takes a few minutes (about 2 GB for YOLO26). The individual scripts `download_models.sh`, `export_yolo26.sh`, `export_ssdlite_mobilenet_v2.sh`, `export_deeplabv3.sh` and `export_ppocr.sh` remain available for finer control, see `--help` of each script.
 
 #### Choose the inference device
 Every sample launch file accepts a `device` argument that overrides the `engine:` value of all models in the YAML file. Without it, the YAML values are used.
@@ -346,6 +350,19 @@ ros2 run openvino_node setup_models.sh --sample pipeline_segmentation
 ros2 launch openvino_node pipeline_segmentation.launch.py
 ```
 
+#### Text recognition (OCR) pipelines
+The `TextRecognition` inference finds and reads the lines of text in the frame, or only inside the boxes of a detector, with the [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) PP-OCRv6 models.
+The models are converted on your machine by `export_ppocr.sh` (tiers `tiny`, `small` and `medium`). They are licensed by PaddlePaddle under Apache-2.0 and are not part of this repository.
+The text lines are published in reading order on `/ros2_openvino_toolkit/recognized_texts`, and `image_text_server.launch.py` reads the text of an image on request.
+
+```bash
+ros2 run openvino_node setup_models.sh --sample pipeline_ocr --sample pipeline_ocr_roi
+ros2 launch openvino_node pipeline_ocr.launch.py
+ros2 launch openvino_node pipeline_ocr_roi.launch.py device:=GPU
+```
+
+See the [OCR tutorial](./doc/quick_start/tutorial_for_ocr.md) for the models, messages, service and options.
+
 ### Deploy in Local Environment
 * Refer to the quick start document for [getting_started_with_ros2](./doc/quick_start/getting_started_with_ros2_ov2.0.md) for detailed installation & launching instructions.
 * Refer to the quick start document for [yaml configuration guidance](./doc/quick_start/yaml_configuration_guide.md) for detailed configuration guidance.
@@ -384,7 +401,7 @@ source /opt/ros/jazzy/setup.bash
 
 |Target|Purpose|
 |-----------------------|--------------------------------|
-|`make test-functional`|Runs the CI pipelines (`sample/launch/*_ci_test.py`) of the downloadable models on the sample images, and those of the YOLO26 models that are in `.models/` (see the [YOLO26 tutorial](./doc/quick_start/tutorial_for_yolo26.md#4-test)). A pipeline passes when it is created, reports no error and publishes on its topics. The OpenVINO device is `CPU`; select others with, for example, `make test-functional DEVICE="CPU GPU NPU AUTO"`. `JOBS` pipelines run at once, each in its own ROS domain (default 4 on `CPU`, 1 on other devices).|
+|`make test-functional`|Runs the CI pipelines (`sample/launch/*_ci_test.py`) of the downloadable models on the sample images, and those of the YOLO26 and PP-OCRv6 models that are in `.models/` (see the [YOLO26](./doc/quick_start/tutorial_for_yolo26.md#4-test) and [OCR](./doc/quick_start/tutorial_for_ocr.md#5-test) tutorials). A pipeline passes when it is created, reports no error and publishes on its topics. The OpenVINO device is `CPU`; select others with, for example, `make test-functional DEVICE="CPU GPU NPU AUTO"`. `JOBS` pipelines run at once, each in its own ROS domain (default 4 on `CPU`, 1 on other devices).|
 |`make shell`|Opens a shell for manual tests. The X11 display, the GPU (`/dev/dri`) and the NPU (`/dev/accel`) of the host are passed to the container, and `intel-opencl-icd` and `rqt_image_view` are installed in addition (variable `SHELL_PACKAGES`).|
 
 ```bash
@@ -420,6 +437,7 @@ ros2 launch openvino_node pipeline_image.launch.py device:=CPU
 
 ## FAQ
 * How to get and run the [YOLO26](./doc/quick_start/tutorial_for_yolo26.md) models?
+* How to read text with the [OCR](./doc/quick_start/tutorial_for_ocr.md) pipelines?
 * [How to build OpenVINO by source?](https://github.com/openvinotoolkit/openvino/wiki#how-to-build)
 * [How to build RealSense by source?](https://github.com/IntelRealSense/librealsense/blob/master/doc/installation.md)
 * [What is the basic command of Docker CLI?](https://docs.docker.com/engine/reference/commandline/docker/)
