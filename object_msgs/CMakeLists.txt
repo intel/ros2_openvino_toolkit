@@ -51,6 +51,8 @@ set(msg_files
   msg/PersonsStamped.msg
   msg/Reidentification.msg
   msg/ReidentificationStamped.msg
+  msg/Text.msg
+  msg/TextsStamped.msg
   msg/VehicleAttribs.msg
   msg/VehicleAttribsStamped.msg
 )
@@ -62,6 +64,7 @@ set(srv_files
   srv/EmotionSrv.srv
   srv/HeadPoseSrv.srv
   srv/People.srv
+  srv/RecognizeText.srv
 
 )
 
