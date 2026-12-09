@@ -177,6 +177,7 @@ add_library(${PROJECT_NAME} SHARED
         src/inferences/person_attribs_detection.cpp
         src/inferences/vehicle_attribs_detection.cpp
         src/inferences/license_plate_detection.cpp
+        src/inferences/text_recognition.cpp
         src/inputs/image_topic.cpp
         src/inputs/standard_camera.cpp
         src/inputs/ip_camera.cpp
@@ -205,6 +206,8 @@ add_library(${PROJECT_NAME} SHARED
         src/models/oriented_object_detection_yolo26_model.cpp
         src/models/image_classification_yolo26_model.cpp
         src/models/depth_estimation_yolo26_model.cpp
+        src/models/text_detection_model.cpp
+        src/models/text_recognition_model.cpp
         src/outputs/image_window_output.cpp
         src/outputs/ros_topic_output.cpp
         src/outputs/rviz_output.cpp
