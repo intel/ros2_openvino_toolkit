@@ -40,6 +40,9 @@ YOLO26_PIPELINES=(
   "pipeline_yolo26_semantic_ci_test.py yolo26n-sem /ros2_openvino_toolkit/segmented_objects"
   "pipeline_yolo26_depth_ci_test.py yolo26n-depth /ros2_openvino_toolkit/depth_image"
 )
+# Run when export_ppocr.sh has put PP-OCRv6 small into the model cache.
+OCR_PIPELINE="pipeline_ocr_ci_test.py /ros2_openvino_toolkit/recognized_texts"
+OCR_MODEL="models/ppocr/PP-OCRv6_small/FP16/PP-OCRv6_small_rec.xml"
 
 if [[ "${SKIP_INSTALL:-0}" == 1 ]]; then
   toolkit_dir="${OPENVINO_TOOLKIT_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/openvino_toolkit}"
@@ -177,6 +180,11 @@ for device in $DEVICE; do
     fi
     runs+=("${fields[0]} ${fields[*]:2}")
   done
+  if [[ -s "$toolkit_dir/$OCR_MODEL" ]]; then
+    runs+=("$OCR_PIPELINE")
+  else
+    echo "== ${OCR_PIPELINE%% *} skipped: PP-OCRv6 small is not exported, see export_ppocr.sh"
+  fi
 
   echo "== $device: ${#runs[@]} pipelines, $jobs_max at a time"
   for index in "${!runs[@]}"; do
