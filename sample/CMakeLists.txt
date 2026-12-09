@@ -199,6 +199,26 @@ ament_target_dependencies(image_people_server
   "OpenCV"
 )
 
+add_executable(image_text_server
+  src/image_text_server.cpp
+)
+target_link_libraries(image_text_server
+  dl
+  )
+ament_target_dependencies(image_text_server
+  "rclcpp"
+  "rmw_implementation"
+  "std_msgs"
+  "object_msgs"
+  "ament_index_cpp"
+  "class_loader"
+  "openvino_wrapper_lib"
+  "OpenVINO"
+  "openvino_msgs"
+  "openvino_param_lib"
+  "OpenCV"
+)
+
 add_executable(image_object_client
   src/image_object_client.cpp
 )
@@ -251,6 +271,9 @@ install(TARGETS image_object_server
 install(TARGETS image_people_server
   DESTINATION lib/${PROJECT_NAME})
 
+install(TARGETS image_text_server
+  DESTINATION lib/${PROJECT_NAME})
+
 install(TARGETS image_object_client
   DESTINATION lib/${PROJECT_NAME})
 
@@ -258,7 +281,7 @@ install(TARGETS image_people_client
   DESTINATION lib/${PROJECT_NAME})
 
 install(PROGRAMS ../script/download_models.sh ../script/export_yolo26.sh ../script/export_ssdlite_mobilenet_v2.sh
-  ../script/export_deeplabv3.sh ../script/setup_models.sh
+  ../script/export_deeplabv3.sh ../script/export_ppocr.sh ../script/setup_models.sh
   DESTINATION lib/${PROJECT_NAME})
 
 install(TARGETS composable_pipeline
