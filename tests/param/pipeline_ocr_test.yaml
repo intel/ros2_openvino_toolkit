@@ -1,0 +1,36 @@
+Pipelines:
+- name: ocr_test
+  inputs: [Image]
+  input_path: <OPENVINO_DATA>/images/ocr_label.png
+  infers:
+    - name: TextRecognition
+      model: <OPENVINO_NODE_SHARE>/models/ppocr/PP-OCRv6_small/FP16/PP-OCRv6_small_rec.xml
+      detection_model: <OPENVINO_NODE_SHARE>/models/ppocr/PP-OCRv6_small/FP16/PP-OCRv6_small_det.xml
+      label: <OPENVINO_NODE_SHARE>/models/ppocr/PP-OCRv6_small/FP16/PP-OCRv6_small_rec.labels
+      engine: CPU
+      batch: 16
+      confidence_threshold: 0.5
+  outputs: [RosService]
+  connects:
+    - left: Image
+      right: [TextRecognition]
+    - left: TextRecognition
+      right: [RosService]
+- name: ocr_line_test
+  inputs: [Image]
+  input_path: <OPENVINO_DATA>/images/ocr_label.png
+  infers:
+    - name: TextRecognition
+      model: <OPENVINO_NODE_SHARE>/models/ppocr/PP-OCRv6_small/FP16/PP-OCRv6_small_rec.xml
+      label: <OPENVINO_NODE_SHARE>/models/ppocr/PP-OCRv6_small/FP16/PP-OCRv6_small_rec.labels
+      engine: CPU
+      batch: 16
+      confidence_threshold: 0.5
+  outputs: [RosService]
+  connects:
+    - left: Image
+      right: [TextRecognition]
+    - left: TextRecognition
+      right: [RosService]
+
+Common:

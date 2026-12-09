@@ -285,6 +285,19 @@ void Outputs::ImageWindowOutput::accept(const std::vector<openvino_wrapper_lib::
   }
 }
 
+void Outputs::ImageWindowOutput::accept(const std::vector<openvino_wrapper_lib::TextRecognitionResult>& results)
+{
+  for (const auto& result : results) {
+    OutputData& output = outputs_[findOutput(result.getLocation())];
+    output.rect = result.getLocation();
+    output.scalar = cv::Scalar(0, 160, 0);
+    // The Hershey fonts of OpenCV draw characters outside ASCII as '?'.
+    output.desc += "[" + result.getText() + "]";
+    const auto& polygon = result.getPolygon();
+    output.polygon.assign(polygon.begin(), polygon.end());
+  }
+}
+
 void Outputs::ImageWindowOutput::accept(const std::vector<openvino_wrapper_lib::EmotionsResult>& results)
 {
   for (unsigned i = 0; i < results.size(); i++) {

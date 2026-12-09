@@ -191,6 +191,13 @@ std::shared_ptr<Engines::Engine> Engines::EngineManager::createEngine(const std:
 {
   logAvailableDevices();
 
+  // OpenVINO fails with "Unexpected node type found in model" when HETERO lists no devices.
+  if (device == "HETERO") {
+    throw std::logic_error(
+        "The HETERO device needs the devices to split the model between, in order of priority, "
+        "e.g. HETERO:GPU,CPU or HETERO:NPU,CPU");
+  }
+
   if (!isDeviceAvailable(device)) {
     const auto available = getAvailableDevices();
     std::string available_str;

@@ -47,6 +47,7 @@ Outputs::RosTopicOutput::RosTopicOutput(std::string output_name, const rclcpp::N
   oriented_objects_topic_ = nullptr;
   classified_objects_topic_ = nullptr;
   depth_image_topic_ = nullptr;
+  texts_topic_ = nullptr;
 }
 
 void Outputs::RosTopicOutput::feedFrame(const cv::Mat& frame)
@@ -214,6 +215,31 @@ void Outputs::RosTopicOutput::accept(const std::vector<openvino_wrapper_lib::Dep
 {
   for (auto& r : results) {
     depth_image_topic_ = cv_bridge::CvImage(std_msgs::msg::Header(), "32FC1", r.getDepth()).toImageMsg();
+  }
+}
+
+void Outputs::RosTopicOutput::accept(const std::vector<openvino_wrapper_lib::TextRecognitionResult>& results)
+{
+  texts_topic_ = std::make_shared<object_msgs::msg::TextsStamped>();
+  for (const auto& r : results) {
+    object_msgs::msg::Text text;
+    text.text = r.getText();
+    text.confidence = r.getConfidence();
+    const cv::Rect loc = r.getLocation();
+    text.roi.x_offset = loc.x;
+    text.roi.y_offset = loc.y;
+    text.roi.width = loc.width;
+    text.roi.height = loc.height;
+    for (size_t i = 0; i < text.polygon.size(); i++) {
+      text.polygon[i].x = r.getPolygon()[i].x;
+      text.polygon[i].y = r.getPolygon()[i].y;
+    }
+    const cv::Rect& source = r.getSourceRegion();
+    text.source_roi.x_offset = source.x;
+    text.source_roi.y_offset = source.y;
+    text.source_roi.width = source.width;
+    text.source_roi.height = source.height;
+    texts_topic_->texts.push_back(text);
   }
 }
 
@@ -395,5 +421,11 @@ void Outputs::RosTopicOutput::handleOutput()
     depth_image_topic_->header = header;
     pub_depth_image_->publish(*depth_image_topic_);
     depth_image_topic_ = nullptr;
+  }
+  if (texts_topic_ != nullptr) {
+    ensurePublisher<object_msgs::msg::TextsStamped>(pub_texts_, "recognized_texts");
+    texts_topic_->header = header;
+    pub_texts_->publish(*texts_topic_);
+    texts_topic_ = nullptr;
   }
 }

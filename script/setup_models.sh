@@ -2,7 +2,7 @@
 # Get the OpenVINO models of the samples with one command.
 #
 # Usage:
-#   setup_models.sh                                 # core set: all Intel models, SSD object detection, DeepLabv3, YOLO26 detection
+#   setup_models.sh                                 # core set: all Intel models, SSD object detection, DeepLabv3, YOLO26 detection, PP-OCRv6 small
 #   setup_models.sh --all                           # every model that the scripts provide, incl. all YOLO26 tasks
 #   setup_models.sh --sample pipeline_segmentation  # models of one sample (launch file or YAML name, repeatable)
 #   setup_models.sh --model <path> [<path>...]      # specific model files, e.g. as printed by a launch file
@@ -10,7 +10,7 @@
 #   setup_models.sh --size s --precision INT8       # YOLO26 size and precision of the core set or --all
 #
 # Present models are skipped. It runs download_models.sh, export_yolo26.sh,
-# export_ssdlite_mobilenet_v2.sh and export_deeplabv3.sh, which can also be used directly.
+# export_ssdlite_mobilenet_v2.sh, export_deeplabv3.sh and export_ppocr.sh, which can also be used directly.
 # Target directory: $OPENVINO_TOOLKIT_DIR, else $XDG_DATA_HOME/openvino_toolkit
 # (default ~/.local/share/openvino_toolkit).
 set -uo pipefail
@@ -37,7 +37,7 @@ share_dir() {
 
 # Model paths of a YAML file, with <OPENVINO_NODE_SHARE> resolved.
 yaml_models() {
-  sed -n 's/^[[:space:]]*model:[[:space:]]*\([^[:space:]#]*\).*/\1/p' "$1" |
+  sed -n 's/^[[:space:]]*\(detection_\)\{0,1\}model:[[:space:]]*\([^[:space:]#]*\).*/\2/p' "$1" |
     sed "s|<OPENVINO_NODE_SHARE>|$TOOLKIT_DIR|"
 }
 
@@ -64,7 +64,7 @@ sample_yaml() {
   return 1
 }
 
-# Sets KIND (intel, yolo26, ssdlite, deeplabv3, manual) and ARG for a model path.
+# Sets KIND (intel, yolo26, ssdlite, deeplabv3, ppocr, manual) and ARG for a model path.
 classify() {
   local path="$1"
   KIND=manual
@@ -88,6 +88,9 @@ classify() {
     KIND=ssdlite
   elif [[ "$path" == */models/convert/public/deeplabv3/* ]]; then
     KIND=deeplabv3
+  elif [[ "$path" =~ /models/ppocr/PP-OCRv6_([a-z]+)/(FP[0-9]+)/ ]]; then
+    KIND=ppocr
+    ARG="${BASH_REMATCH[1]} ${BASH_REMATCH[2]}"
   elif [[ "$path" =~ /models/intel/([^/]+)/([^/]+)/ ]]; then
     KIND=intel
     ARG="${BASH_REMATCH[1]}/${BASH_REMATCH[2]}"
@@ -96,6 +99,7 @@ classify() {
 
 intel=()
 declare -A yolo=()
+ppocr=()
 ssdlite=0
 deeplabv3=0
 manual=()
@@ -113,6 +117,7 @@ plan_model() {
       ;;
     ssdlite) ssdlite=1 ;;
     deeplabv3) deeplabv3=1 ;;
+    ppocr) [[ " ${ppocr[*]} " == *" $ARG "* ]] || ppocr+=("$ARG") ;;
     *) manual+=("$1") ;;
   esac
 }
@@ -148,6 +153,10 @@ run_plan() {
   if [[ "$deeplabv3" -eq 1 ]]; then
     run_step "deeplabv3" "$SCRIPT_DIR/export_deeplabv3.sh"
   fi
+  for key in "${ppocr[@]}"; do
+    read -r tier precision <<< "$key"
+    run_step "PP-OCRv6 $tier $precision" "$SCRIPT_DIR/export_ppocr.sh" --tier "$tier" --precision "$precision"
+  done
 }
 
 list_models() {
@@ -217,12 +226,14 @@ case "$mode" in
     run_step "ssdlite_mobilenet_v2" "$SCRIPT_DIR/export_ssdlite_mobilenet_v2.sh"
     run_step "deeplabv3" "$SCRIPT_DIR/export_deeplabv3.sh"
     run_step "YOLO26 detection" "$SCRIPT_DIR/export_yolo26.sh" "${yolo_opts[@]}"
+    run_step "PP-OCRv6 small" "$SCRIPT_DIR/export_ppocr.sh"
     ;;
   all)
     run_step "Intel models (all)" "$SCRIPT_DIR/download_models.sh" --all
     run_step "ssdlite_mobilenet_v2" "$SCRIPT_DIR/export_ssdlite_mobilenet_v2.sh"
     run_step "deeplabv3" "$SCRIPT_DIR/export_deeplabv3.sh"
     run_step "YOLO26 (all tasks)" "$SCRIPT_DIR/export_yolo26.sh" --tasks all "${yolo_opts[@]}"
+    run_step "PP-OCRv6 small" "$SCRIPT_DIR/export_ppocr.sh"
     ;;
   selected)
     for sample in "${samples[@]}"; do

@@ -111,6 +111,12 @@ public:
   void accept(const std::vector<openvino_wrapper_lib::DepthEstimationResult>&) override;
   /**
    * @brief Generate rviz output content according to
+   * the text recognition (OCR) result.
+   * @param[in] results The recognized text lines.
+   */
+  void accept(const std::vector<openvino_wrapper_lib::TextRecognitionResult>&) override;
+  /**
+   * @brief Generate rviz output content according to
    * the emotion detection result.
    * @param[in] An emotion detection result object.
    */

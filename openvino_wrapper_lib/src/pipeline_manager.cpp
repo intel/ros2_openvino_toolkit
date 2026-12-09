@@ -31,6 +31,7 @@
 #include "openvino_wrapper_lib/inferences/license_plate_detection.hpp"
 #include "openvino_wrapper_lib/inferences/person_reidentification.hpp"
 #include "openvino_wrapper_lib/inferences/person_attribs_detection.hpp"
+#include "openvino_wrapper_lib/inferences/text_recognition.hpp"
 #include "openvino_wrapper_lib/inferences/face_detection.hpp"
 #include "openvino_wrapper_lib/models/face_detection_model.hpp"
 #include "openvino_wrapper_lib/inferences/age_gender_detection.hpp"
@@ -219,6 +220,10 @@ void PipelineManager::registerBuiltins()
       kInferType_LicensePlateDetection,
       [this](const Params::ParamManager::InferenceRawData& infer, Engines::EngineManager&,
              const Params::ParamManager::CommonRawData& common) { return createLicensePlateDetection(infer, common); });
+  registerInferenceFactory(
+      kInferType_TextRecognition,
+      [this](const Params::ParamManager::InferenceRawData& infer, Engines::EngineManager&,
+             const Params::ParamManager::CommonRawData& common) { return createTextRecognition(infer, common); });
   registerInferenceFactory(kInferType_KeypointDetection, [this](const Params::ParamManager::InferenceRawData& infer,
                                                                 Engines::EngineManager&,
                                                                 const Params::ParamManager::CommonRawData& common) {
@@ -261,6 +266,7 @@ std::shared_ptr<Pipeline> PipelineManager::createPipeline(const Params::ParamMan
   resolved_params.input_meta = openvino_wrapper_lib::resolvePath(resolved_params.input_meta);
   for (auto& infer : resolved_params.infers) {
     infer.model = openvino_wrapper_lib::resolvePath(infer.model);
+    infer.detection_model = openvino_wrapper_lib::resolvePath(infer.detection_model);
     infer.label = openvino_wrapper_lib::resolvePath(infer.label);
     infer.cache_dir = openvino_wrapper_lib::resolvePath(infer.cache_dir);
   }
@@ -597,6 +603,25 @@ std::shared_ptr<openvino_wrapper_lib::BaseInference> PipelineManager::createLice
   license_plate_ptr->loadEngine(engine);
 
   return license_plate_ptr;
+}
+
+std::shared_ptr<openvino_wrapper_lib::BaseInference> PipelineManager::createTextRecognition(
+    const Params::ParamManager::InferenceRawData& infer, const Params::ParamManager::CommonRawData& common)
+{
+  if (infer.model.empty()) {
+    return nullptr;
+  }
+  auto model = std::make_shared<Models::TextRecognitionModel>(infer.label, infer.model, infer.batch);
+  auto engine = createEngineForInference(infer, model, common);
+  auto text_recognition_ptr = std::make_shared<openvino_wrapper_lib::TextRecognition>(infer.confidence_threshold);
+  text_recognition_ptr->loadNetwork(model);
+  text_recognition_ptr->loadEngine(engine);
+  if (!infer.detection_model.empty()) {
+    auto detection_model = std::make_shared<Models::TextDetectionModel>(infer.detection_model);
+    text_recognition_ptr->loadDetection(detection_model, createEngineForInference(infer, detection_model, common));
+  }
+
+  return text_recognition_ptr;
 }
 
 std::shared_ptr<openvino_wrapper_lib::BaseInference> PipelineManager::createPersonAttribsDetection(

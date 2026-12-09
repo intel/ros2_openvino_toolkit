@@ -69,6 +69,7 @@ public:
     std::string name;
     std::string engine;
     std::string model;
+    std::string detection_model;  // text detection model of TextRecognition, empty reads each input as one line
     std::string model_type;
     std::string label;
     int batch = 1;
