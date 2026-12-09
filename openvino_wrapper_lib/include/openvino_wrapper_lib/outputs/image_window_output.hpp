@@ -112,6 +112,12 @@ public:
   void accept(const std::vector<openvino_wrapper_lib::DepthEstimationResult>&) override;
   /**
    * @brief Generate image window output content according to
+   * the text recognition (OCR) result.
+   * @param[in] results The recognized text lines.
+   */
+  void accept(const std::vector<openvino_wrapper_lib::TextRecognitionResult>&) override;
+  /**
+   * @brief Generate image window output content according to
    * the face detection result.
    * @param[in] A face detection result object.
    */
