@@ -113,7 +113,7 @@ See the [OpenVINO repository](https://github.com/openvinotoolkit/openvino) for a
 <p><details><summary> Logic Flow</summary>
 From the view of logic implementation, the package introduces the definitions of parameter manager, pipeline and pipeline manager. The following picture depicts how these entities co-work together when the corresponding program is launched.
 
-![Logic_Flow](./data/images/impletation_logic.PNG "OpenVINO RunTime Logic Flow")
+![Logic_Flow](./data/images/implementation_logic.PNG "OpenVINO RunTime Logic Flow")
 
 Once a corresponding program is launched with a specified .yaml config file passed in the .launch file or via command line, _**parameter manager**_ analyzes the configurations about pipeline and the whole framework, then shares the parsed configuration information with pipeline procedure.
 A _**pipeline instance**_ is created by following the configuration info and is added into _**pipeline manager**_ for lifecycle control and inference action triggering.
