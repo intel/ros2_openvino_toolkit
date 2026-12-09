@@ -1,0 +1,202 @@
+# Copyright (C) 2026 Intel Corporation
+#
+# SPDX-License-Identifier: Apache-2.0
+
+---
+name: Backport_to_Distros
+
+on:
+  pull_request:
+    types: [closed]
+    branches: ["main"]
+  workflow_dispatch:
+    inputs:
+      commit_sha:
+        description: "Commit or merge SHA on main to backport (defaults to main HEAD)"
+        required: false
+        default: ""
+        type: string
+      pr_number:
+        description: "Optional PR number for title/link reference"
+        required: false
+        default: ""
+        type: string
+      branches:
+        description: "Comma-separated target distro branches"
+        required: false
+        default: "ros2_jazzy,ros2_humble,ros2_lyrical"
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  plan:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.merged == true && (
+        contains(github.event.pull_request.labels.*.name, 'backport') ||
+        contains(github.event.pull_request.labels.*.name, 'backport:jazzy') ||
+        contains(github.event.pull_request.labels.*.name, 'backport:humble') ||
+        contains(github.event.pull_request.labels.*.name, 'backport:lyrical')
+      ))
+    runs-on: ubuntu-latest
+    outputs:
+      branches: ${{ steps.resolve.outputs.branches }}
+      commit_sha: ${{ steps.resolve.outputs.commit_sha }}
+      pr_number: ${{ steps.resolve.outputs.pr_number }}
+      pr_title: ${{ steps.resolve.outputs.pr_title }}
+
+    steps:
+      - name: Resolve backport targets
+        id: resolve
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_BRANCHES: ${{ inputs.branches }}
+          INPUT_SHA: ${{ inputs.commit_sha }}
+          INPUT_PR: ${{ inputs.pr_number }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+          DEFAULT_SHA: ${{ github.sha }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+
+          event = os.environ["EVENT_NAME"]
+          if event == "workflow_dispatch":
+              raw = os.environ.get("INPUT_BRANCHES", "ros2_jazzy,ros2_humble,ros2_lyrical")
+              branches = [b.strip() for b in raw.split(",") if b.strip()]
+              sha = os.environ.get("INPUT_SHA", "").strip() or os.environ["DEFAULT_SHA"]
+              pr_num = os.environ.get("INPUT_PR", "").strip()
+              pr_title = f"Backport {sha[:8]}" if not pr_num else f"Backport #{pr_num}"
+          else:
+              labels = set(json.loads(os.environ.get("PR_LABELS", "[]")))
+              branches = []
+              if "backport" in labels:
+                  branches = ["ros2_jazzy", "ros2_humble", "ros2_lyrical"]
+              else:
+                  mapping = [
+                      ("backport:jazzy", "ros2_jazzy"),
+                      ("backport:humble", "ros2_humble"),
+                      ("backport:lyrical", "ros2_lyrical"),
+                  ]
+                  branches = [branch for label, branch in mapping if label in labels]
+              sha = os.environ["PR_MERGE_SHA"]
+              pr_num = os.environ["PR_NUMBER"]
+              pr_title = os.environ["PR_TITLE"]
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"branches={json.dumps(branches)}\n")
+              out.write(f"commit_sha={sha}\n")
+              out.write(f"pr_number={pr_num}\n")
+              out.write(f"pr_title={pr_title}\n")
+          PY
+
+  backport:
+    needs: plan
+    if: needs.plan.outputs.branches != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target_branch: ${{ fromJson(needs.plan.outputs.branches) }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.BACKPORT_TOKEN || github.token }}
+
+      - name: Cherry-pick and open backport PR
+        env:
+          GH_TOKEN: ${{ secrets.BACKPORT_TOKEN || github.token }}
+          TARGET_BRANCH: ${{ matrix.target_branch }}
+          COMMIT_SHA: ${{ needs.plan.outputs.commit_sha }}
+          PR_NUMBER: ${{ needs.plan.outputs.pr_number }}
+          PR_TITLE: ${{ needs.plan.outputs.pr_title }}
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          suffix="${PR_NUMBER:-${COMMIT_SHA:0:8}}"
+          backport_branch="backport/${TARGET_BRANCH}/${suffix}"
+
+          git checkout -B "${backport_branch}" "origin/${TARGET_BRANCH}"
+
+          parent_count=$(git rev-list --parents -n 1 "${COMMIT_SHA}" | awk '{print NF - 1}')
+          cherry_args=(-x)
+          if [[ "${parent_count}" -gt 1 ]]; then
+            cherry_args=(-m 1 -x)
+          fi
+
+          if ! git cherry-pick --no-commit "${cherry_args[@]}" "${COMMIT_SHA}"; then
+            git cherry-pick --abort || true
+            msg=$(cat <<EOF
+          Automated backport to \`${TARGET_BRANCH}\` hit merge conflicts. Resolve locally with:
+
+          \`\`\`bash
+          git fetch origin
+          git checkout -b ${backport_branch} origin/${TARGET_BRANCH}
+          git cherry-pick ${cherry_args[*]} ${COMMIT_SHA}
+          # resolve conflicts, then:
+          git cherry-pick --continue
+          git push -u origin ${backport_branch}
+          \`\`\`
+          EOF
+            )
+            echo "${msg}" >> "${GITHUB_STEP_SUMMARY}"
+            if [[ -n "${PR_NUMBER}" ]]; then
+              gh pr comment "${PR_NUMBER}" --repo "${GITHUB_REPOSITORY}" --body "${msg}"
+            fi
+            exit 1
+          fi
+
+          # Adapt Debian distro prefix and Ubuntu suite when porting off Jazzy (noble)
+          distro="${TARGET_BRANCH#ros2_}"
+          suite="noble"
+          case "${distro}" in
+            humble)  suite="jammy" ;;
+            jazzy)   suite="noble" ;;
+            lyrical) suite="resolute" ;;
+          esac
+
+          if [[ "${distro}" != "jazzy" ]]; then
+            mapfile -t deb_files < <(git diff --cached --name-only -- '*/debian/control' '*/debian/changelog')
+            for f in "${deb_files[@]}"; do
+              if [[ -f "${f}" ]]; then
+                sed -i "s/ros-jazzy-/ros-${distro}-/g; s/) noble;/) ${suite};/g" "${f}"
+                git add "${f}"
+              fi
+            done
+          fi
+
+          commit_msg="Backport (${TARGET_BRANCH}): ${PR_TITLE}"
+          if [[ -n "${PR_NUMBER}" ]]; then
+            commit_msg="${commit_msg} (#${PR_NUMBER})"
+          fi
+          git commit -m "${commit_msg}" -m "(cherry picked from commit ${COMMIT_SHA})"
+          git push --force-with-lease -u origin "${backport_branch}"
+
+          pr_body="Automated backport of ${COMMIT_SHA}"
+          if [[ -n "${PR_NUMBER}" ]]; then
+            pr_body="Automated backport of #${PR_NUMBER} (${COMMIT_SHA}) to \`${TARGET_BRANCH}\`."
+          fi
+          pr_body="${pr_body}
+
+          Please review distro-specific files (\`*/debian/control\`, \`*/debian/changelog\`, \`Makefile\`, \`.github/workflows/\`) before merging."
+
+          if ! gh pr view "${backport_branch}" --repo "${GITHUB_REPOSITORY}" > /dev/null 2>&1; then
+            gh pr create \
+              --repo "${GITHUB_REPOSITORY}" \
+              --base "${TARGET_BRANCH}" \
+              --head "${backport_branch}" \
+              --title "[${TARGET_BRANCH}] ${PR_TITLE}" \
+              --body "${pr_body}"
+          fi
