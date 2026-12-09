@@ -113,6 +113,14 @@ public:
     return next_;
   }
   /**
+   * @brief Get an inference of the pipeline by its name, or nullptr.
+   */
+  std::shared_ptr<openvino_wrapper_lib::BaseInference> getInference(const std::string& name) const
+  {
+    auto it = name_to_detection_map_.find(name);
+    return it == name_to_detection_map_.end() ? nullptr : it->second;
+  }
+  /**
    * @brief Get real time FPS (frames per second).
    */
   int getFPS() const
