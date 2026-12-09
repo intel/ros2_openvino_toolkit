@@ -92,6 +92,11 @@ void Outputs::RvizOutput::accept(const std::vector<openvino_wrapper_lib::DepthEs
   image_window_output_->accept(results);
 }
 
+void Outputs::RvizOutput::accept(const std::vector<openvino_wrapper_lib::TextRecognitionResult>& results)
+{
+  image_window_output_->accept(results);
+}
+
 void Outputs::RvizOutput::accept(const std::vector<openvino_wrapper_lib::EmotionsResult>& results)
 {
   image_window_output_->accept(results);

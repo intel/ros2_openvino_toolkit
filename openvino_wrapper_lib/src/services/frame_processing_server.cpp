@@ -15,6 +15,7 @@
 #include "openvino_wrapper_lib/services/frame_processing_server.hpp"
 #include <object_msgs/srv/people.hpp>
 #include <object_msgs/srv/detect_object.hpp>
+#include <object_msgs/srv/recognize_text.hpp>
 
 #include <ament_index_cpp/get_resource.hpp>
 #include <openvino_param_lib/param_manager.hpp>
@@ -24,7 +25,10 @@
 #include <map>
 #include <chrono>
 #include <thread>
+#include <vector>
 
+#include "openvino_wrapper_lib/inferences/text_recognition.hpp"
+#include "openvino_wrapper_lib/pipeline_params.hpp"
 #include "openvino_wrapper_lib/pipeline_manager.hpp"
 #include "openvino_wrapper_lib/pipeline.hpp"
 #include "openvino_wrapper_lib/inputs/base_input.hpp"
@@ -84,6 +88,39 @@ void FrameProcessingServer<T>::cbService(const std::shared_ptr<typename T::Reque
   slog::info << "[FrameProcessingServer] Callback finished!" << slog::endl;
 }
 
+template <>
+void FrameProcessingServer<object_msgs::srv::RecognizeText>::cbService(
+    const std::shared_ptr<object_msgs::srv::RecognizeText::Request> request,
+    std::shared_ptr<object_msgs::srv::RecognizeText::Response> response)
+{
+  std::vector<cv::Rect> regions;
+  for (const auto& roi : request->regions) {
+    regions.emplace_back(roi.x_offset, roi.y_offset, roi.width, roi.height);
+  }
+  for (auto& pair : PipelineManager::getInstance().getPipelines()) {
+    auto pipeline = pair.second.pipeline;
+    auto ocr = std::dynamic_pointer_cast<openvino_wrapper_lib::TextRecognition>(
+        pipeline->getInference(kInferType_TextRecognition));
+    if (ocr == nullptr) {
+      slog::err << "[FrameProcessingServer] The pipeline has no " << kInferType_TextRecognition << slog::endl;
+      return;
+    }
+    ocr->setRegions(regions);
+    Input::Config config;
+    config.path = request->image_path;
+    pipeline->getInputDevice()->config(config);
+    pipeline->runOnce();
+    for (auto& output : pipeline->getOutputHandle()) {
+      if (!output.first.compare(kOutputType_RosService)) {
+        output.second->setServiceResponse(response);
+        output.second->clearData();
+        return;
+      }
+    }
+  }
+}
+
 template class FrameProcessingServer<object_msgs::srv::DetectObject>;
 template class FrameProcessingServer<object_msgs::srv::People>;
+template class FrameProcessingServer<object_msgs::srv::RecognizeText>;
 }  // namespace vino_service
