@@ -76,7 +76,7 @@ From the view of hierarchical architecture design, the package is divided into d
 
 - **Intel® OpenVINO™ toolkit** provides a ROS-adapted runtime framework of neural network which quickly deploys applications and solutions for vision inference. By leveraging Intel® OpenVINO™ toolkit and corresponding libraries, this ROS2 runtime framework extends workloads across Intel® hardware and maximizes performance.
   - Runs the same model on the Intel CPU, the integrated or discrete (Arc) GPU and the NPU of Intel Core Ultra processors through a common API.
-  - The `AUTO` and `HETERO` virtual devices select a device or split a model between devices.
+  - The `AUTO` and `HETERO` virtual devices select a device or split a model between devices, e.g. `AUTO` or `HETERO:GPU,CPU` (`HETERO` needs its device list).
   - Pre- and post-processing use OpenCV\*.
 See the [OpenVINO repository](https://github.com/openvinotoolkit/openvino) for an introduction to Intel OpenVINO™.
 </details>
