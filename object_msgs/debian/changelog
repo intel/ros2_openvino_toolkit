@@ -1,3 +1,10 @@
+ros-humble-object-msgs (0.6.0-1) jammy; urgency=medium
+
+  * Add the Text and TextsStamped messages and the RecognizeText service for
+    text recognition (OCR).
+
+ -- Jayabalaji Sathiyamoorthi <jayabalaji.sathiyamoorthi@intel.com>  Wed, 09 Dec 2026 00:00:00 +0000
+
 ros-humble-object-msgs (0.5.0-1) jammy; urgency=medium
 
   * Add the Keypoint, ObjectWithKeypoints and ObjectsWithKeypoints messages.

@@ -1,3 +1,10 @@
+ros-humble-openvino-param-lib (2026.5.0-2) jammy; urgency=medium
+
+  * Add the detection_model inference parameter, the text detection model of
+    the TextRecognition inference.
+
+ -- Jayabalaji Sathiyamoorthi <jayabalaji.sathiyamoorthi@intel.com>  Wed, 09 Dec 2026 00:00:00 +0000
+
 ros-humble-openvino-param-lib (2026.5.0-1) jammy; urgency=medium
 
   * Release 2026.5.0. The version now follows the OpenVINO release.
