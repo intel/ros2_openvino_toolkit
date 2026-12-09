@@ -86,7 +86,7 @@ See the [OpenVINO repository](https://github.com/openvinotoolkit/openvino) for a
 <details>
 <summary>ROS OpenVINO Runtime Framework</summary>
 
-- **ROS OpenVINO Runtime Framework** is the main body of this repo. It provides key logic implementation for pipeline lifecycle management, resource management and ROS system adapter, which extends Intel OpenVINO toolkit and libraries. Furthermore, this runtime framework provides ways to simplify launching, configuration, data analysis and re-use.
+- **ROS OpenVINO Runtime Framework** is the main body of this repo. It provides key logic implementation for pipeline lifecycle management, resource management and ROS system adapter, which extends Intel OpenVINO toolkit and libraries. Furthermore, this runtime framework provides ways to simplify launching, configuration, data analysis and reuse.
 </details>
 </p>
 
@@ -393,7 +393,9 @@ make shell
 ros2 run openvino_node setup_models.sh --sample pipeline_image
 ros2 launch openvino_node pipeline_image.launch.py device:=CPU
 ```
-* With `GPU` or `NPU` in `DEVICE`, `make test-functional` installs the user-space drivers in the container with [install_drivers.sh](./script/packaging/install_drivers.sh): the GPU compute runtime, the Level Zero loader and the [Intel NPU driver](https://github.com/intel/linux-npu-driver) release that match the Ubuntu release of the container. A device whose node (`/dev/dri`, `/dev/accel`) or driver is missing is reported and its pipelines are not run.
+* With `GPU` or `NPU` in `DEVICE`, `make test-functional` installs the user-space drivers in the container with [install_drivers.sh](./script/packaging/install_drivers.sh):
+  the GPU compute runtime, the Level Zero loader and the [Intel NPU driver](https://github.com/intel/linux-npu-driver) release that match the Ubuntu release of the container.
+  A device whose node (`/dev/dri`, `/dev/accel`) or driver is missing is reported and its pipelines are not run.
 
   |Ubuntu (ROS 2)|GPU runtime and Level Zero loader|NPU driver|
   |---|---|---|
