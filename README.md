@@ -14,6 +14,7 @@
 **[Quick Start](#quick-start)** &nbsp;&middot;&nbsp;
 **[Supported Features](#inference-features-supported)** &nbsp;&middot;&nbsp;
 **[YOLO26](./doc/quick_start/tutorial_for_yolo26.md)** &nbsp;&middot;&nbsp;
+**[OCR](./doc/quick_start/tutorial_for_ocr.md)** &nbsp;&middot;&nbsp;
 **[Debian Packages](#install-from-debian-packages)** &nbsp;&middot;&nbsp;
 **[Docker](#deploy-in-docker)** &nbsp;&middot;&nbsp;
 **[Releases](https://github.com/intel/ros2_openvino_toolkit/releases)**

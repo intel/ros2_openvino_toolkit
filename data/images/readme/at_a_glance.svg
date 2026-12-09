@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="560" viewBox="0 0 1280 560" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="620" viewBox="0 0 1280 620" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" role="img" aria-labelledby="title desc">
   <title id="title">ROS 2 OpenVINO Toolkit at a glance</title>
-  <desc id="desc">Supported tasks: object detection, instance and semantic segmentation, pose estimation, oriented bounding boxes, classification, depth estimation, and face, person and vehicle analytics. Benefits at the edge: on-device latency, no extra GPU needed, NPU offload. Deployment: Debian packages per distribution, one-command model setup, functional tests on CPU, GPU and NPU.</desc>
+  <desc id="desc">Supported tasks: object detection, instance and semantic segmentation, pose estimation, oriented bounding boxes, classification, depth estimation, text recognition (OCR), and face, person and vehicle analytics. Benefits at the edge: on-device latency, no extra GPU needed, NPU offload. Deployment: Debian packages per distribution, one-command model setup, functional tests on CPU, GPU and NPU.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#0B1F3A"/>
@@ -8,54 +8,56 @@
     </linearGradient>
   </defs>
 
-  <rect width="1280" height="560" rx="18" fill="url(#bg)"/>
+  <rect width="1280" height="620" rx="18" fill="url(#bg)"/>
 
   <!-- Capabilities -->
   <text x="60" y="58" font-size="16" font-weight="700" letter-spacing="3" fill="#7FB2E5">WHAT RUNS OUT OF THE BOX</text>
   <g font-size="18" text-anchor="middle" fill="#FFFFFF">
-    <rect x="60" y="76" width="275" height="48" rx="24" fill="#13294A" stroke="#2C4670"/>
-    <text x="197" y="106">Object detection</text>
-    <rect x="355" y="76" width="275" height="48" rx="24" fill="#13294A" stroke="#2C4670"/>
-    <text x="492" y="106">Instance segmentation</text>
-    <rect x="650" y="76" width="275" height="48" rx="24" fill="#13294A" stroke="#2C4670"/>
-    <text x="787" y="106">Semantic segmentation</text>
-    <rect x="945" y="76" width="275" height="48" rx="24" fill="#13294A" stroke="#2C4670"/>
-    <text x="1082" y="106">Pose estimation</text>
-    <rect x="60" y="136" width="275" height="48" rx="24" fill="#13294A" stroke="#2C4670"/>
-    <text x="197" y="166">Oriented bounding boxes</text>
-    <rect x="355" y="136" width="275" height="48" rx="24" fill="#13294A" stroke="#2C4670"/>
-    <text x="492" y="166">Image classification</text>
-    <rect x="650" y="136" width="275" height="48" rx="24" fill="#13294A" stroke="#2C4670"/>
-    <text x="787" y="166">Depth estimation</text>
-    <rect x="945" y="136" width="275" height="48" rx="24" fill="#13294A" stroke="#2C4670"/>
-    <text x="1082" y="166">Face, person, vehicle</text>
+    <rect x="60" y="76" width="373" height="48" rx="24" fill="#13294A" stroke="#2C4670"/>
+    <text x="246" y="106">Object detection</text>
+    <rect x="453" y="76" width="374" height="48" rx="24" fill="#13294A" stroke="#2C4670"/>
+    <text x="640" y="106">Instance segmentation</text>
+    <rect x="847" y="76" width="373" height="48" rx="24" fill="#13294A" stroke="#2C4670"/>
+    <text x="1033" y="106">Semantic segmentation</text>
+    <rect x="60" y="136" width="373" height="48" rx="24" fill="#13294A" stroke="#2C4670"/>
+    <text x="246" y="166">Pose estimation</text>
+    <rect x="453" y="136" width="374" height="48" rx="24" fill="#13294A" stroke="#2C4670"/>
+    <text x="640" y="166">Oriented bounding boxes</text>
+    <rect x="847" y="136" width="373" height="48" rx="24" fill="#13294A" stroke="#2C4670"/>
+    <text x="1033" y="166">Image classification</text>
+    <rect x="60" y="196" width="373" height="48" rx="24" fill="#13294A" stroke="#2C4670"/>
+    <text x="246" y="226">Depth estimation</text>
+    <rect x="453" y="196" width="374" height="48" rx="24" fill="#13294A" stroke="#2C4670"/>
+    <text x="640" y="226">Text recognition (OCR)</text>
+    <rect x="847" y="196" width="373" height="48" rx="24" fill="#13294A" stroke="#2C4670"/>
+    <text x="1033" y="226">Face, person, vehicle</text>
   </g>
-  <text x="640" y="218" font-size="17" text-anchor="middle" fill="#9FB3CC">Intel pre-trained models, SSD, DeepLabv3 and the latest YOLO26 models, exported on your machine</text>
+  <text x="640" y="278" font-size="17" text-anchor="middle" fill="#9FB3CC">Intel pre-trained models, SSD, DeepLabv3, PaddleOCR PP-OCRv6 and the latest YOLO26 models, converted on your machine</text>
 
   <!-- Why it matters -->
-  <text x="60" y="274" font-size="16" font-weight="700" letter-spacing="3" fill="#7FB2E5">WHY IT MATTERS AT THE EDGE</text>
+  <text x="60" y="334" font-size="16" font-weight="700" letter-spacing="3" fill="#7FB2E5">WHY IT MATTERS AT THE EDGE</text>
 
-  <rect x="60" y="292" width="373" height="150" rx="14" fill="#13294A" stroke="#2C4670"/>
-  <rect x="60" y="292" width="6" height="150" fill="#00C7FD"/>
-  <text x="88" y="330" font-size="21" font-weight="700" fill="#FFFFFF">On-device latency</text>
-  <text x="88" y="364" font-size="17" fill="#C9D6E8">No round trip to the cloud.</text>
-  <text x="88" y="390" font-size="17" fill="#C9D6E8">Camera data stays on the robot.</text>
+  <rect x="60" y="352" width="373" height="150" rx="14" fill="#13294A" stroke="#2C4670"/>
+  <rect x="60" y="352" width="6" height="150" fill="#00C7FD"/>
+  <text x="88" y="390" font-size="21" font-weight="700" fill="#FFFFFF">On-device latency</text>
+  <text x="88" y="424" font-size="17" fill="#C9D6E8">No round trip to the cloud.</text>
+  <text x="88" y="450" font-size="17" fill="#C9D6E8">Camera data stays on the robot.</text>
 
-  <rect x="453" y="292" width="374" height="150" rx="14" fill="#13294A" stroke="#2C4670"/>
-  <rect x="453" y="292" width="6" height="150" fill="#0068B5"/>
-  <text x="481" y="330" font-size="21" font-weight="700" fill="#FFFFFF">No extra GPU needed</text>
-  <text x="481" y="364" font-size="17" fill="#C9D6E8">Use the CPU, GPU and NPU</text>
-  <text x="481" y="390" font-size="17" fill="#C9D6E8">already in the system.</text>
-  <text x="481" y="416" font-size="17" fill="#C9D6E8">Lower power, heat and cost.</text>
+  <rect x="453" y="352" width="374" height="150" rx="14" fill="#13294A" stroke="#2C4670"/>
+  <rect x="453" y="352" width="6" height="150" fill="#0068B5"/>
+  <text x="481" y="390" font-size="21" font-weight="700" fill="#FFFFFF">No extra GPU needed</text>
+  <text x="481" y="424" font-size="17" fill="#C9D6E8">Use the CPU, GPU and NPU</text>
+  <text x="481" y="450" font-size="17" fill="#C9D6E8">already in the system.</text>
+  <text x="481" y="476" font-size="17" fill="#C9D6E8">Lower power, heat and cost.</text>
 
-  <rect x="847" y="292" width="373" height="150" rx="14" fill="#13294A" stroke="#2C4670"/>
-  <rect x="847" y="292" width="6" height="150" fill="#6E2C91"/>
-  <text x="875" y="330" font-size="21" font-weight="700" fill="#FFFFFF">NPU offload</text>
-  <text x="875" y="364" font-size="17" fill="#C9D6E8">Perception on the NPU leaves</text>
-  <text x="875" y="390" font-size="17" fill="#C9D6E8">the CPU and GPU free for</text>
-  <text x="875" y="416" font-size="17" fill="#C9D6E8">navigation and planning.</text>
+  <rect x="847" y="352" width="373" height="150" rx="14" fill="#13294A" stroke="#2C4670"/>
+  <rect x="847" y="352" width="6" height="150" fill="#6E2C91"/>
+  <text x="875" y="390" font-size="21" font-weight="700" fill="#FFFFFF">NPU offload</text>
+  <text x="875" y="424" font-size="17" fill="#C9D6E8">Perception on the NPU leaves</text>
+  <text x="875" y="450" font-size="17" fill="#C9D6E8">the CPU and GPU free for</text>
+  <text x="875" y="476" font-size="17" fill="#C9D6E8">navigation and planning.</text>
 
   <!-- Deployment -->
-  <rect x="60" y="470" width="1160" height="58" rx="12" fill="#0068B5"/>
-  <text x="640" y="506" font-size="19" text-anchor="middle" fill="#FFFFFF">Debian packages per distribution   |   One-command model setup   |   Functional tests on CPU, GPU and NPU</text>
+  <rect x="60" y="530" width="1160" height="58" rx="12" fill="#0068B5"/>
+  <text x="640" y="566" font-size="19" text-anchor="middle" fill="#FFFFFF">Debian packages per distribution   |   One-command model setup   |   Functional tests on CPU, GPU and NPU</text>
 </svg>
