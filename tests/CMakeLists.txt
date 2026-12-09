@@ -159,6 +159,9 @@ if(BUILD_TESTING)
   custom_gtest(unittest_createPipelineCheck
     "src/lib/unittest_createPipelineCheck.cpp"
     TIMEOUT 300)
+  custom_gtest(unittest_textRecognition
+    "src/lib/unittest_textRecognition.cpp"
+    TIMEOUT 100)
   custom_gtest(unittest_faceDetection
     "src/topic/unittest_faceDetectionCheck.cpp"
     TIMEOUT 100)
