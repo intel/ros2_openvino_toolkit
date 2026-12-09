@@ -117,6 +117,8 @@ private:
   createVehicleAttribsDetection(const Params::ParamManager::InferenceRawData& infer);
   std::shared_ptr<openvino_wrapper_lib::BaseInference>
   createLicensePlateDetection(const Params::ParamManager::InferenceRawData& infer);
+  std::shared_ptr<openvino_wrapper_lib::BaseInference>
+  createTextRecognition(const Params::ParamManager::InferenceRawData& infer);
   /**
    * @brief Create an inference of type InferenceT (a ModelInference) with a model of type ModelT.
    */

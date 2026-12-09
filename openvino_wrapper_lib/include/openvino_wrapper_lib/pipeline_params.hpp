@@ -67,6 +67,7 @@ const char kInferType_PersonReidentification[] = "PersonReidentification";
 const char kInferType_PersonAttribsDetection[] = "PersonAttribsDetection";
 const char kInferType_VehicleAttribsDetection[] = "VehicleAttribsDetection";
 const char kInferType_LicensePlateDetection[] = "LicensePlateDetection";
+const char kInferType_TextRecognition[] = "TextRecognition";
 
 /**
  * @class PipelineParams

@@ -21,6 +21,7 @@
 #include <string>
 #include <memory>
 #include "openvino_wrapper_lib/outputs/ros_service_output.hpp"
+#include "openvino_wrapper_lib/pipeline.hpp"
 #include "cv_bridge/cv_bridge.h"
 
 void Outputs::RosServiceOutput::setServiceResponse(std::shared_ptr<object_msgs::srv::DetectObject::Response> response)
@@ -78,6 +79,14 @@ void Outputs::RosServiceOutput::setServiceResponse(std::shared_ptr<object_msgs::
   slog::info << "DONE!" << slog::endl;
 }
 
+void Outputs::RosServiceOutput::setServiceResponse(std::shared_ptr<object_msgs::srv::RecognizeText::Response> response)
+{
+  if (texts_topic_ != nullptr) {
+    response->texts = *texts_topic_;
+    response->texts.header = getPipeline()->getInputDevice()->getHeader();
+  }
+}
+
 void Outputs::RosServiceOutput::clearData()
 {
   faces_topic_ = nullptr;
@@ -85,4 +94,5 @@ void Outputs::RosServiceOutput::clearData()
   age_gender_topic_ = nullptr;
   emotions_topic_ = nullptr;
   headpose_topic_ = nullptr;
+  texts_topic_ = nullptr;
 }
