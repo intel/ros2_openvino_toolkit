@@ -1,3 +1,18 @@
+ros-humble-openvino-wrapper-lib (2026.5.0-2) jammy; urgency=medium
+
+  * Add the TextRecognition (OCR) inference for the PaddleOCR PP-OCRv6 text
+    detection and recognition models. It reads whole frames, the boxes of an
+    upstream detector or requested regions, and publishes the text lines on
+    the recognized_texts topic and through the RecognizeText service.
+  * Pass the frame location (0, 0, width, height) to the inferences connected
+    to the input, instead of a location offset by half the frame.
+  * Report that the HETERO device needs its devices, e.g. HETERO:GPU,CPU,
+    instead of the OpenVINO error for a bare HETERO.
+  * Depend on the object_msgs and openvino_param_lib releases with the new
+    messages and parameters.
+
+ -- Jayabalaji Sathiyamoorthi <jayabalaji.sathiyamoorthi@intel.com>  Wed, 09 Dec 2026 00:00:00 +0000
+
 ros-humble-openvino-wrapper-lib (2026.5.0-1) jammy; urgency=medium
 
   * Build against OpenVINO 2026.5.0. The version now follows the OpenVINO
