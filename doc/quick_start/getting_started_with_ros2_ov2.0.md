@@ -51,7 +51,7 @@ source install/setup.bash
 ros2 run openvino_node setup_models.sh
 ```
 
-This gets the core set of models to `~/.local/share/openvino_toolkit/models/`: the pre-converted Intel models (face / people, person, vehicle and segmentation samples), `ssdlite_mobilenet_v2` (SSD object detection), `deeplabv3` (semantic segmentation) and YOLO26 detection.
+This gets the core set of models to `~/.local/share/openvino_toolkit/models/`: the pre-converted Intel models (face / people, person, vehicle and segmentation samples), `ssdlite_mobilenet_v2` (SSD object detection), `deeplabv3` (semantic segmentation), YOLO26 detection and PP-OCRv6 small (text recognition).
 Models that are already present are skipped. The first conversion or export creates a Python virtual environment in `~/.local/share/openvino_toolkit/venv/`, which takes a few minutes (about 2 GB for YOLO26).
 
 |Command|Result|
@@ -67,7 +67,7 @@ To store the models somewhere else, set `OPENVINO_TOOLKIT_DIR` before downloadin
 export OPENVINO_TOOLKIT_DIR=/data/openvino_toolkit
 ```
 
-`setup_models.sh` runs four scripts, which can also be used directly:
+`setup_models.sh` runs five scripts, which can also be used directly:
 
 |Script|Models|
 |---|---|
@@ -75,6 +75,7 @@ export OPENVINO_TOOLKIT_DIR=/data/openvino_toolkit
 |`export_yolo26.sh [--tasks ...] [--size ...] [--precision ...]`|YOLO26, see the [YOLO26 tutorial](./tutorial_for_yolo26.md)|
 |`export_ssdlite_mobilenet_v2.sh`|`ssdlite_mobilenet_v2`, converted from TensorFlow|
 |`export_deeplabv3.sh`|`deeplabv3`, converted from TensorFlow|
+|`export_ppocr.sh [--tier ...] [--precision ...]`|PP-OCRv6 text detection and recognition, converted from ONNX, see the [OCR tutorial](./tutorial_for_ocr.md)|
 
 ## 5. Run a demo
 
@@ -104,6 +105,8 @@ The device each model actually runs on is printed at startup (`Engine created: r
 |Vehicle detection|`ros2 launch openvino_node pipeline_vehicle_detection.launch.py`|
 |Person attributes|`ros2 launch openvino_node pipeline_person_attributes.launch.py`|
 |YOLO26: detection, instance and semantic segmentation, keypoints, oriented boxes, classification, depth|`ros2 launch openvino_node pipeline_yolo26_detection.launch.py`, see the [YOLO26 tutorial](./tutorial_for_yolo26.md)|
+|Text recognition (OCR) in the frame or in detected objects, camera input|`ros2 launch openvino_node pipeline_ocr.launch.py` or `pipeline_ocr_roi.launch.py`, see the [OCR tutorial](./tutorial_for_ocr.md)|
+|Text recognition (OCR) service|`ros2 launch openvino_node image_text_server.launch.py`, see the [OCR tutorial](./tutorial_for_ocr.md#3-read-the-text-of-an-image-with-the-service)|
 
 Each demo needs its own models. If one is missing, the launch prints `WARNING: model not found: <path>` with the exact location it expects. See the [YAML configuration guide](./yaml_configuration_guide.md) to adapt a pipeline.
 
