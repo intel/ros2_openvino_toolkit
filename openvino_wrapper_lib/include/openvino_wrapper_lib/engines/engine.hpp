@@ -60,6 +60,14 @@ public:
     return request_;
   }
   /**
+   * @brief Get the compiled model this instance holds.
+   * @return The compiled model this instance holds.
+   */
+  inline const ov::CompiledModel& getCompiledModel() const
+  {
+    return compiled_model_;
+  }
+  /**
    * @brief Set a callback function for the infer request.
    * @param[in] callbackToSet A lambda function as callback function.
    * The callback function will be called when request is finished.

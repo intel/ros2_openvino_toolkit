@@ -71,7 +71,30 @@ public:
     rclcpp::Node::SharedPtr parent_node = nullptr;
     std::vector<std::shared_ptr<rclcpp::Node>> spin_nodes;
     std::shared_ptr<std::thread> thread;
-    PipelineState state;
+    std::atomic<PipelineState> state{ PipelineState_ThreadNotCreated };
+
+    PipelineData() = default;
+    PipelineData(const PipelineData& other)
+      : params(other.params)
+      , pipeline(other.pipeline)
+      , parent_node(other.parent_node)
+      , spin_nodes(other.spin_nodes)
+      , thread(other.thread)
+      , state(other.state.load())
+    {
+    }
+    PipelineData& operator=(const PipelineData& other)
+    {
+      if (this != &other) {
+        params = other.params;
+        pipeline = other.pipeline;
+        parent_node = other.parent_node;
+        spin_nodes = other.spin_nodes;
+        thread = other.thread;
+        state.store(other.state.load());
+      }
+      return *this;
+    }
   };
 
   std::map<std::string, PipelineData> getPipelines()
@@ -84,13 +107,20 @@ public:
     return &pipelines_;
   }
 
+  Engines::EngineManager& getEngineManager()
+  {
+    return engine_manager_;
+  }
+
 private:
   PipelineManager()
   {
   }
   PipelineManager(PipelineManager const&);
   void operator=(PipelineManager const&);
-  void threadPipeline(const char* name);
+  void threadPipeline(const std::string& name);
+  std::shared_ptr<Engines::Engine> createEngineForInference(const Params::ParamManager::InferenceRawData& infer,
+                                                            const std::shared_ptr<Models::BaseModel>& model);
   std::map<std::string, std::shared_ptr<Input::BaseInputDevice>> parseInputDevice(const PipelineData& params);
   std::map<std::string, std::shared_ptr<Outputs::BaseOutput>> parseOutput(const PipelineData& pdata);
   std::map<std::string, std::shared_ptr<openvino_wrapper_lib::BaseInference>>

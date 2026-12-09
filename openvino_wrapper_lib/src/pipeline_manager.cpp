@@ -246,6 +246,15 @@ PipelineManager::parseInference(const Params::ParamManager::PipelineRawData& par
   return inferences;
 }
 
+std::shared_ptr<Engines::Engine> PipelineManager::createEngineForInference(
+    const Params::ParamManager::InferenceRawData& infer, const std::shared_ptr<Models::BaseModel>& model)
+{
+  model->modelInit(engine_manager_.getCore());
+  const ov::AnyMap properties =
+      Engines::EngineManager::buildCompileProperties(Params::ParamManager::getInstance().getCommon(), infer);
+  return engine_manager_.createEngine(infer.engine, model, properties);
+}
+
 std::shared_ptr<openvino_wrapper_lib::BaseInference>
 PipelineManager::createFaceDetection(const Params::ParamManager::InferenceRawData& infer)
 {
@@ -256,8 +265,7 @@ std::shared_ptr<openvino_wrapper_lib::BaseInference>
 PipelineManager::createAgeGenderRecognition(const Params::ParamManager::InferenceRawData& param)
 {
   auto model = std::make_shared<Models::AgeGenderDetectionModel>(param.label, param.model, param.batch);
-  model->modelInit();
-  auto engine = engine_manager_.createEngine(param.engine, model);
+  auto engine = createEngineForInference(param, model);
   auto infer = std::make_shared<openvino_wrapper_lib::AgeGenderDetection>();
   infer->loadNetwork(model);
   infer->loadEngine(engine);
@@ -269,8 +277,7 @@ std::shared_ptr<openvino_wrapper_lib::BaseInference>
 PipelineManager::createEmotionRecognition(const Params::ParamManager::InferenceRawData& param)
 {
   auto model = std::make_shared<Models::EmotionDetectionModel>(param.label, param.model, param.batch);
-  model->modelInit();
-  auto engine = engine_manager_.createEngine(param.engine, model);
+  auto engine = createEngineForInference(param, model);
   auto infer = std::make_shared<openvino_wrapper_lib::EmotionsDetection>();
   infer->loadNetwork(model);
   infer->loadEngine(engine);
@@ -282,8 +289,7 @@ std::shared_ptr<openvino_wrapper_lib::BaseInference>
 PipelineManager::createHeadPoseEstimation(const Params::ParamManager::InferenceRawData& param)
 {
   auto model = std::make_shared<Models::HeadPoseDetectionModel>(param.label, param.model, param.batch);
-  model->modelInit();
-  auto engine = engine_manager_.createEngine(param.engine, model);
+  auto engine = createEngineForInference(param, model);
   auto infer = std::make_shared<openvino_wrapper_lib::HeadPoseDetection>();
   infer->loadNetwork(model);
   infer->loadEngine(engine);
@@ -316,8 +322,7 @@ PipelineManager::createObjectDetection(const Params::ParamManager::InferenceRawD
   object_inference_ptr = std::make_shared<openvino_wrapper_lib::ObjectDetection>(
       infer.enable_roi_constraint, infer.confidence_threshold);  // To-do threshold configuration
   slog::debug << "for test in createObjectDetection(), before modelInit()" << slog::endl;
-  object_detection_model->modelInit();
-  auto object_detection_engine = engine_manager_.createEngine(infer.engine, object_detection_model);
+  auto object_detection_engine = createEngineForInference(infer, object_detection_model);
   slog::debug << "for test in createObjectDetection(), before loadNetwork" << slog::endl;
   object_inference_ptr->loadNetwork(object_detection_model);
   object_inference_ptr->loadEngine(object_detection_engine);
@@ -334,9 +339,7 @@ PipelineManager::createObjectSegmentation(const Params::ParamManager::InferenceR
   } else {
     model = std::make_shared<Models::ObjectSegmentationModel>(infer.label, infer.model, infer.batch);
   }
-  model->modelInit();
-  slog::info << "Segmentation model initialized." << slog::endl;
-  auto engine = engine_manager_.createEngine(infer.engine, model);
+  auto engine = createEngineForInference(infer, model);
   slog::info << "Segmentation Engine initialized." << slog::endl;
   auto segmentation_inference_ptr =
       std::make_shared<openvino_wrapper_lib::ObjectSegmentation>(infer.confidence_threshold);
@@ -358,9 +361,7 @@ PipelineManager::createObjectSegmentationInstance(const Params::ParamManager::In
     slog::info << "Model Type: kInferType_ObjectSegmentationTypeYolo" << slog::endl;
     model = std::make_shared<Models::ObjectSegmentationInstanceModel>(infer);
   }
-  model->modelInit();
-  slog::info << "Instance Segmentation model initialized." << slog::endl;
-  auto engine = engine_manager_.createEngine(infer.engine, model);
+  auto engine = createEngineForInference(infer, model);
   slog::info << "Engine initialized for Instance Segmentation." << slog::endl;
   auto segmentation_inference_ptr =
       std::make_shared<openvino_wrapper_lib::ObjectSegmentationInstance>(infer.confidence_threshold);
@@ -379,9 +380,8 @@ PipelineManager::createPersonReidentification(const Params::ParamManager::Infere
   slog::debug << "for test in createPersonReidentification()" << slog::endl;
   person_reidentification_model =
       std::make_shared<Models::PersonReidentificationModel>(infer.label, infer.model, infer.batch);
-  person_reidentification_model->modelInit();
+  auto person_reidentification_engine = createEngineForInference(infer, person_reidentification_model);
   slog::info << "Reidentification model initialized" << slog::endl;
-  auto person_reidentification_engine = engine_manager_.createEngine(infer.engine, person_reidentification_model);
   reidentification_inference_ptr =
       std::make_shared<openvino_wrapper_lib::PersonReidentification>(infer.confidence_threshold);
   slog::debug << "for test in createPersonReidentification(), before loadNetwork" << slog::endl;
@@ -396,8 +396,7 @@ std::shared_ptr<openvino_wrapper_lib::BaseInference>
 PipelineManager::createVehicleAttribsDetection(const Params::ParamManager::InferenceRawData& infer)
 {
   auto model = std::make_shared<Models::VehicleAttribsDetectionModel>(infer.label, infer.model, infer.batch);
-  model->modelInit();
-  auto engine = engine_manager_.createEngine(infer.engine, model);
+  auto engine = createEngineForInference(infer, model);
   auto vehicle_attribs_ptr = std::make_shared<openvino_wrapper_lib::VehicleAttribsDetection>();
   vehicle_attribs_ptr->loadNetwork(model);
   vehicle_attribs_ptr->loadEngine(engine);
@@ -409,8 +408,7 @@ std::shared_ptr<openvino_wrapper_lib::BaseInference>
 PipelineManager::createLicensePlateDetection(const Params::ParamManager::InferenceRawData& infer)
 {
   auto model = std::make_shared<Models::LicensePlateDetectionModel>(infer.label, infer.model, infer.batch);
-  model->modelInit();
-  auto engine = engine_manager_.createEngine(infer.engine, model);
+  auto engine = createEngineForInference(infer, model);
   auto license_plate_ptr = std::make_shared<openvino_wrapper_lib::LicensePlateDetection>();
   license_plate_ptr->loadNetwork(model);
   license_plate_ptr->loadEngine(engine);
@@ -423,8 +421,7 @@ PipelineManager::createPersonAttribsDetection(const Params::ParamManager::Infere
 {
   auto model = std::make_shared<Models::PersonAttribsDetectionModel>(infer.label, infer.model, infer.batch);
   slog::debug << "for test in createPersonAttributesDetection()" << slog::endl;
-  model->modelInit();
-  auto engine = engine_manager_.createEngine(infer.engine, model);
+  auto engine = createEngineForInference(infer, model);
   auto attribs_inference_ptr =
       std::make_shared<openvino_wrapper_lib::PersonAttribsDetection>(infer.confidence_threshold);
   attribs_inference_ptr->loadNetwork(model);
@@ -438,8 +435,7 @@ std::shared_ptr<openvino_wrapper_lib::BaseInference>
 PipelineManager::createModelInference(const Params::ParamManager::InferenceRawData& infer)
 {
   auto model = std::make_shared<ModelT>(infer);
-  model->modelInit();
-  auto engine = engine_manager_.createEngine(infer.engine, model);
+  auto engine = createEngineForInference(infer, model);
   auto inference = std::make_shared<InferenceT>(infer.confidence_threshold);
   inference->loadNetwork(model);
   inference->loadEngine(engine);
@@ -447,26 +443,26 @@ PipelineManager::createModelInference(const Params::ParamManager::InferenceRawDa
   return inference;
 }
 
-void PipelineManager::threadPipeline(const char* name)
+void PipelineManager::threadPipeline(const std::string& name)
 {
   PipelineData& p = pipelines_[name];
-  while (p.state != PipelineState_ThreadStopped && p.pipeline != nullptr) {
-    if (p.state == PipelineState_ThreadRunning) {
+  while (p.state.load() != PipelineState_ThreadStopped && p.pipeline != nullptr) {
+    if (p.state.load() == PipelineState_ThreadRunning) {
       p.pipeline->runOnce();
+    } else {
+      std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
-    std::this_thread::sleep_for(std::chrono::microseconds(1));
   }
 }
 
 void PipelineManager::runAll()
 {
   for (auto it = pipelines_.begin(); it != pipelines_.end(); ++it) {
-    if (it->second.state != PipelineState_ThreadRunning) {
-      it->second.state = PipelineState_ThreadRunning;
+    if (it->second.state.load() != PipelineState_ThreadRunning) {
+      it->second.state.store(PipelineState_ThreadRunning);
     }
     if (it->second.thread == nullptr) {
-      it->second.thread =
-          std::make_shared<std::thread>(&PipelineManager::threadPipeline, this, it->second.params.name.c_str());
+      it->second.thread = std::make_shared<std::thread>(&PipelineManager::threadPipeline, this, it->first);
     }
     // Consider of saving CPU loads, the spin thread is moved out from pipeline manager,
     // which is supposed to be handled by the upper-level applications.
@@ -477,8 +473,12 @@ void PipelineManager::runAll()
 void PipelineManager::stopAll()
 {
   for (auto it = pipelines_.begin(); it != pipelines_.end(); ++it) {
-    if (it->second.state == PipelineState_ThreadRunning) {
-      it->second.state = PipelineState_ThreadStopped;
+    it->second.state.store(PipelineState_ThreadStopped);
+    if (it->second.pipeline != nullptr) {
+      auto image_topic = std::dynamic_pointer_cast<Input::ImageTopic>(it->second.pipeline->getInputDevice());
+      if (image_topic != nullptr) {
+        image_topic->stop();
+      }
     }
   }
 }
@@ -486,8 +486,9 @@ void PipelineManager::stopAll()
 void PipelineManager::joinAll()
 {
   for (auto it = pipelines_.begin(); it != pipelines_.end(); ++it) {
-    if (it->second.thread != nullptr && it->second.state == PipelineState_ThreadRunning) {
+    if (it->second.thread != nullptr && it->second.thread->joinable()) {
       it->second.thread->join();
+      it->second.thread.reset();
     }
   }
 }

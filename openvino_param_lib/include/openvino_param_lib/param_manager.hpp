@@ -69,6 +69,8 @@ public:
     float confidence_threshold = 0.5;
     bool enable_roi_constraint = false;
     float nms_threshold = 0.45;
+    std::string cache_dir;
+    std::map<std::string, std::string> ov_properties;
   };
 
   struct FilterRawData
@@ -93,6 +95,8 @@ public:
   {
     bool enable_performance_count = false;
     std::string camera_topic;
+    std::string cache_dir;
+    std::map<std::string, std::string> ov_properties;
   };
 
   /**

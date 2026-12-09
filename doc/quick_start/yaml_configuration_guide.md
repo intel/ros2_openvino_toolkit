@@ -141,6 +141,18 @@ The file must match the model. For example, `ssdlite_mobilenet_v2` is trained on
 * #### batch
 Enable dynamic batch size for the inference engine net.
 
+* #### cache_dir (optional)
+Directory for OpenVINO compiled-model caching (`ov::cache_dir`), which avoids recompiling GPU/NPU kernels on subsequent startups. Can also be set globally under `OpenvinoCommon` / `Common` and overridden per inference.
+
+* #### ov_properties (optional)
+Key-value map of OpenVINO runtime compile properties passed to `ov::Core::compile_model` (can be set globally under `OpenvinoCommon` / `Common` and overridden per inference). Common aliases include `performance_mode` (`LATENCY`, `THROUGHPUT`, `CUMULATIVE_THROUGHPUT`), `execution_mode` (`PERFORMANCE`, `ACCURACY`), `inference_precision` (e.g. `f16`, `f32`), `num_streams` (`AUTO`, `NUMA`, or integer), `inference_num_threads`, `num_requests`, `enable_profiling`, and `cache_dir`. Any other key is forwarded directly to OpenVINO as a raw property.
+
+```yaml
+ov_properties:
+  performance_mode: LATENCY
+  inference_num_threads: 4
+```
+
 ### Specify outputs
 **Note:** The output parameter can be one or more.</br>
 Currently, the output options are:

@@ -23,28 +23,36 @@
 #include <rclcpp/rclcpp.hpp>
 #include <opencv2/opencv.hpp>
 #include <sensor_msgs/msg/image.hpp>
+#include <condition_variable>
 #include <memory>
-#include "openvino_wrapper_lib/utils/mutex_counter.hpp"
+#include <mutex>
+#include <string>
 #include "openvino_wrapper_lib/inputs/base_input.hpp"
 
 namespace Input
 {
 /**
  * @class ImageTopic
- * @brief Class for receiving a realsense camera topic as input.
+ * @brief Class for receiving a camera image topic as input.
  */
 class ImageTopic : public BaseInputDevice
 {
 public:
-  ImageTopic(rclcpp::Node::SharedPtr node = nullptr);
+  ImageTopic(rclcpp::Node::SharedPtr node = nullptr, const std::string& topic_name = "");
+  ~ImageTopic() override;
   bool initialize() override;
   bool initialize(size_t width, size_t height) override;
   bool read(cv::Mat* frame) override;
+  void stop();
 
 private:
   rclcpp::Subscription<sensor_msgs::msg::Image>::SharedPtr sub_;
   cv::Mat image_;
-  MutexCounter image_count_;
+  bool has_new_frame_ = false;
+  bool stopped_ = false;
+  std::mutex image_mutex_;
+  std::condition_variable image_cv_;
+  std::string topic_name_;
   rclcpp::Node::SharedPtr node_ = nullptr;
 
   void cb(const sensor_msgs::msg::Image::SharedPtr image_msg);
