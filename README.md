@@ -14,6 +14,7 @@
 **[Quick Start](#quick-start)** &nbsp;&middot;&nbsp;
 **[Supported Features](#inference-features-supported)** &nbsp;&middot;&nbsp;
 **[YOLO26](./doc/quick_start/tutorial_for_yolo26.md)** &nbsp;&middot;&nbsp;
+**[Developer Guide](./doc/developer_guide.md)** &nbsp;&middot;&nbsp;
 **[Debian Packages](#install-from-debian-packages)** &nbsp;&middot;&nbsp;
 **[Docker](#deploy-in-docker)** &nbsp;&middot;&nbsp;
 **[Releases](https://github.com/intel/ros2_openvino_toolkit/releases)**
@@ -134,7 +135,7 @@ See the [OpenVINO repository](https://github.com/openvinotoolkit/openvino) for a
 <details>
 <summary>ROS OpenVINO Runtime Framework</summary>
 
-- **ROS OpenVINO Runtime Framework** is the main body of this repo. It provides key logic implementation for pipeline lifecycle management, resource management and ROS system adapter, which extends Intel OpenVINO toolkit and libraries. Furthermore, this runtime framework provides ways to simplify launching, configuration, data analysis and re-use.
+- **ROS OpenVINO Runtime Framework** is the main body of this repo. It provides pipeline lifecycle management, a shared `ov::Core` managed by `EngineManager` (with device probing/reporting and `ov::AnyMap` runtime property configuration such as `cache_dir` and `performance_mode`), and ROS 2 adapters. See the [Developer Guide](./doc/developer_guide.md) for C++ integration, CMake target usage, and adding new models.
 </details>
 </p>
 

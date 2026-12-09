@@ -168,3 +168,22 @@ Set the threshold of detection probability.
 
 ### Specify connects
 The topology of a pipe can only have one value on the left and multiple values on the right. The value of the first left node should be the same as the specified **inputs**.
+
+### Specify OpenvinoCommon (or Common)
+Global settings shared across pipelines can be placed under `OpenvinoCommon:` (or `Common:`). Per-inference `cache_dir` and `ov_properties` values override the global defaults.
+
+|Field|Type|Description|
+|---|---|---|
+|`camera_topic`|string|Input image topic for `ImageTopic` / `RealSenseCameraTopic` (defaults to `/openvino_toolkit/image_raw` when omitted).|
+|`enable_performance_count`|bool|When `true`, enables OpenVINO profiling (`ov::enable_profiling`).|
+|`cache_dir`|string|Default directory for OpenVINO compiled-model caching (`ov::cache_dir`).|
+|`ov_properties`|map|Default OpenVINO compile properties passed to `ov::Core::compile_model`.|
+
+```yaml
+OpenvinoCommon:
+  camera_topic: /camera/color/image_raw
+  enable_performance_count: false
+  cache_dir: /tmp/ov_cache
+  ov_properties:
+    performance_mode: LATENCY
+```
