@@ -42,6 +42,7 @@
 #include <object_msgs/msg/objects.hpp>
 #include <object_msgs/msg/objects_in_oriented_boxes.hpp>
 #include <object_msgs/msg/objects_with_keypoints.hpp>
+#include <object_msgs/msg/texts_stamped.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <sensor_msgs/msg/image.hpp>
 #include <std_msgs/msg/header.hpp>
@@ -135,6 +136,12 @@ public:
   void accept(const std::vector<openvino_wrapper_lib::DepthEstimationResult>&) override;
   /**
    * @brief Generate ros topic information according to
+   * the text recognition (OCR) result.
+   * @param[in] results the recognized text lines.
+   */
+  void accept(const std::vector<openvino_wrapper_lib::TextRecognitionResult>&) override;
+  /**
+   * @brief Generate ros topic information according to
    * the object detection result.
    * @param[in] results a bundle of object detection results.
    */
@@ -195,6 +202,8 @@ protected:
   std::shared_ptr<object_msgs::msg::Objects> classified_objects_topic_;
   rclcpp::Publisher<sensor_msgs::msg::Image>::SharedPtr pub_depth_image_;
   std::shared_ptr<sensor_msgs::msg::Image> depth_image_topic_;
+  rclcpp::Publisher<object_msgs::msg::TextsStamped>::SharedPtr pub_texts_;
+  std::shared_ptr<object_msgs::msg::TextsStamped> texts_topic_;
 };
 }  // namespace Outputs
 #endif  // OPENVINO_WRAPPER_LIB__OUTPUTS__ROS_TOPIC_OUTPUT_HPP_

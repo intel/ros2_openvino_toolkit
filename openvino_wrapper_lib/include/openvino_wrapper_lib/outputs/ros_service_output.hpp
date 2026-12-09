@@ -66,6 +66,7 @@ public:
   void setServiceResponse(std::shared_ptr<object_msgs::srv::EmotionSrv::Response> response);
   void setServiceResponse(std::shared_ptr<object_msgs::srv::HeadPoseSrv::Response> response);
   void setServiceResponse(std::shared_ptr<object_msgs::srv::People::Response> response);
+  void setServiceResponse(std::shared_ptr<object_msgs::srv::RecognizeText::Response> response);
 
 private:
   const std::string service_name_;
