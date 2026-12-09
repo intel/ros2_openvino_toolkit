@@ -214,3 +214,12 @@ clang-format --dry-run --Werror <files...>
 ```
 
 > **Note for SELinux hosts (Fedora / RHEL):** If Docker reports `Permission denied` on bind-mounted `/src` files, pass `--security-opt label=disable` to `docker run` so the container can access the workspace without relabeling host files.
+
+## Release Notes & Debian Versioning
+
+Each release is published as an immutable tag `<distro>/<version>` (for example `jazzy/2026.5.0-3`):
+
+1. Bump the version in the relevant `*/debian/changelog` files (and matching `>=` pins in `*/debian/control`).
+2. Add a matching `## [<version>] - YYYY-MM-DD` section to the top-level [CHANGELOG.md](../CHANGELOG.md).
+3. CI (`Debian_Package`) verifies that `CHANGELOG.md` covers the current `debian/changelog` versions via `script/packaging/extract_release_notes.py --check`.
+4. When a `<distro>/<version>` tag is pushed, the workflow extracts that section from `CHANGELOG.md` as the GitHub Release notes and uploads the `.tar.gz` bundle together with its `.sha256` checksum.

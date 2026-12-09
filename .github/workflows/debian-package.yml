@@ -7,10 +7,10 @@ name: Debian_Package
 
 on:
   push:
-    branches: ["ros2_jazzy"]
+    branches: ["main", "ros2_jazzy"]
     tags: ["jazzy/*"]
   pull_request:
-    branches: ["ros2_jazzy"]
+    branches: ["main", "ros2_jazzy"]
   workflow_dispatch:
 
 permissions:
@@ -25,6 +25,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+
+      - name: Verify CHANGELOG.md matches Debian package versions
+        run: python3 script/packaging/extract_release_notes.py --check
 
       - name: Build Debian packages
         run: make package
@@ -48,6 +51,9 @@ jobs:
       contents: write
 
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
       - name: Download Debian packages
         uses: actions/download-artifact@v8
         with:
@@ -55,14 +61,24 @@ jobs:
           path: dist
 
       - name: Publish release archive
-        working-directory: dist
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          archive="ros-jazzy-openvino-toolkit_${GITHUB_REF_NAME#jazzy/}_amd64.tar.gz"
+          version="${GITHUB_REF_NAME#jazzy/}"
+          notes_file="dist/release_notes.md"
+          python3 script/packaging/extract_release_notes.py \
+            --version "${version}" \
+            --output "${notes_file}"
+          cd dist
+          archive="ros-jazzy-openvino-toolkit_${version}_amd64.tar.gz"
           tar -czf "${archive}" -- *.deb
+          sha256sum "${archive}" > "${archive}.sha256"
           if ! gh release view "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" > /dev/null 2>&1; then
             gh release create "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" \
-              --title "${GITHUB_REF_NAME}" --notes "Debian packages for ROS 2 Jazzy."
+              --title "${GITHUB_REF_NAME}" --notes-file "release_notes.md"
+          else
+            gh release edit "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" \
+              --notes-file "release_notes.md"
           fi
-          gh release upload "${GITHUB_REF_NAME}" "${archive}" --repo "${GITHUB_REPOSITORY}" --clobber
+          gh release upload "${GITHUB_REF_NAME}" "${archive}" "${archive}.sha256" \
+            --repo "${GITHUB_REPOSITORY}" --clobber
