@@ -173,7 +173,8 @@ def resolve_yaml_paths(yaml_filename, package_name='openvino_node'):
         f.write(yaml_content)
 
     # Report or fetch missing model files instead of failing inside the node.
-    missing = [model for model in re.findall(r'^\s*model:\s*(\S+)', yaml_content, re.MULTILINE)
+    missing = [model for model in re.findall(r'^\s*(?:detection_)?model:\s*(\S+)', yaml_content,
+                                             re.MULTILINE)
                if not os.path.isfile(model)]
     if missing:
         fetch_missing_models(missing, yaml_filename, package_name, toolkit_dir)

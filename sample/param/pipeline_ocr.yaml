@@ -1,0 +1,20 @@
+Pipelines:
+- name: ocr
+  inputs: [StandardCamera]
+  infers:
+    - name: TextRecognition
+      # PaddleOCR PP-OCRv6, tiers tiny, small (default) and medium: ros2 run openvino_node export_ppocr.sh --tier small
+      model: <OPENVINO_NODE_SHARE>/models/ppocr/PP-OCRv6_small/FP16/PP-OCRv6_small_rec.xml
+      detection_model: <OPENVINO_NODE_SHARE>/models/ppocr/PP-OCRv6_small/FP16/PP-OCRv6_small_det.xml
+      label: <OPENVINO_NODE_SHARE>/models/ppocr/PP-OCRv6_small/FP16/PP-OCRv6_small_rec.labels
+      engine: CPU #GPU #NPU
+      batch: 1
+      confidence_threshold: 0.5
+  outputs: [RosTopic, RViz]
+  connects:
+    - left: StandardCamera
+      right: [TextRecognition]
+    - left: TextRecognition
+      right: [RosTopic, RViz]
+
+Common:
