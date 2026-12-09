@@ -187,7 +187,7 @@ void Pipeline::runOnce()
     std::string detection_name = pos.first->second;
     slog::debug << "DEBUG: Enqueue for detection: " << detection_name << slog::endl;
     auto detection_ptr = name_to_detection_map_[detection_name];
-    detection_ptr->enqueue(frame_, cv::Rect(width_ / 2, height_ / 2, width_, height_));
+    detection_ptr->enqueue(frame_, cv::Rect(0, 0, width_, height_));
     increaseInferenceCounter();
     slog::debug << "DEBUG: Submit Infer request for detection: " << detection_name << slog::endl;
     detection_ptr->submitRequest();
