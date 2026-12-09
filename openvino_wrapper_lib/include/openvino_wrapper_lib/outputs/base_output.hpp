@@ -33,6 +33,7 @@
 #include <object_msgs/srv/people.hpp>
 #include <object_msgs/srv/head_pose_srv.hpp>
 #include <object_msgs/srv/detect_object.hpp>
+#include <object_msgs/srv/recognize_text.hpp>
 #include <string>
 #include <vector>
 #include <memory>
@@ -53,6 +54,7 @@
 #include "openvino_wrapper_lib/inferences/oriented_object_detection.hpp"
 #include "openvino_wrapper_lib/inferences/image_classification.hpp"
 #include "openvino_wrapper_lib/inferences/depth_estimation.hpp"
+#include "openvino_wrapper_lib/inferences/text_recognition.hpp"
 #include "opencv2/opencv.hpp"
 
 class Pipeline;
@@ -131,6 +133,12 @@ public:
   {
   }
   /**
+   * @brief Generate output content according to the text recognition (OCR) result.
+   */
+  virtual void accept(const std::vector<openvino_wrapper_lib::TextRecognitionResult>&)
+  {
+  }
+  /**
    * @brief Generate output content according to the object detection result.
    */
   virtual void accept(const std::vector<openvino_wrapper_lib::ObjectDetectionResult>&)
@@ -187,6 +195,9 @@ public:
   {
   }
   virtual void setServiceResponse(std::shared_ptr<object_msgs::srv::People::Response> response)
+  {
+  }
+  virtual void setServiceResponse(std::shared_ptr<object_msgs::srv::RecognizeText::Response> response)
   {
   }
   Pipeline* getPipeline() const;
