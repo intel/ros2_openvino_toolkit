@@ -26,6 +26,12 @@
 std::shared_ptr<Engines::Engine> Engines::EngineManager::createEngine(const std::string& device,
                                                                       const std::shared_ptr<Models::BaseModel>& model)
 {
+  // OpenVINO fails with "Unexpected node type found in model" when HETERO lists no devices.
+  if (device == "HETERO") {
+    throw std::logic_error(
+        "The HETERO device needs the devices to split the model between, in order of priority, "
+        "e.g. HETERO:GPU,CPU or HETERO:NPU,CPU");
+  }
   ov::Core core;
   const std::string compile_device = model->prepareForDevice(device);
   ov::CompiledModel executable_network = core.compile_model(model->getModel(), compile_device);
