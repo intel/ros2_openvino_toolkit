@@ -20,6 +20,7 @@ This directory contains the CI, packaging, backport, and release workflows for `
 | `backport:jazzy` / `backport:humble` / `backport:lyrical` | `Backport_to_Distros` | On merge to `main`, creates a backport PR only for the named distro branch(es). |
 | `automated-backport` | `Backport_to_Distros` | Applied automatically to generated backport PRs for easy filtering. |
 | `distro:jazzy` / `distro:humble` / `distro:lyrical` | `Distro_Integration_Test` | Applied automatically to generated backport PRs (or manually to any PR) to trigger that distro's OS-specific integration suite. |
+| `skip-changelog-check` | `Debian_Package` | Opts a PR out of the per-package `debian/changelog` modification check when modifying package files without cutting a Debian revision. |
 
 **Optional repository secret `BACKPORT_TOKEN`:**
 GitHub suppresses workflow triggers from PRs/labels created with the default `GITHUB_TOKEN` to prevent recursion. Configure a fine-grained PAT or GitHub App token with `contents: write` and `pull-requests: write` as secret `BACKPORT_TOKEN` so that backport PRs created by `Backport_to_Distros` automatically trigger `Distro_Integration_Test` and `Debian_Package` immediately upon creation. Without `BACKPORT_TOKEN`, trigger CI on a generated backport PR by re-applying its `distro:<distro>` label or running `Distro_Integration_Test` via `workflow_dispatch`.

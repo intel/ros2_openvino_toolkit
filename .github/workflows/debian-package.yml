@@ -25,6 +25,16 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Verify modified packages updated debian/changelog
+        if: >-
+          github.event_name == 'pull_request' &&
+          !contains(github.event.pull_request.labels.*.name, 'skip-changelog-check')
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: python3 script/packaging/extract_release_notes.py --check-pr-diff "origin/${BASE_REF}"
 
       - name: Verify CHANGELOG.md matches Debian package versions
         run: python3 script/packaging/extract_release_notes.py --check
