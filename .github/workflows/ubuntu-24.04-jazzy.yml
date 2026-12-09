@@ -35,6 +35,8 @@ jobs:
           ros-jazzy-ament-lint-auto \
           ros-jazzy-ament-lint-common \
           ros-jazzy-cv-bridge \
+          ros-jazzy-rclcpp-lifecycle \
+          ros-jazzy-vision-msgs \
           ros-jazzy-yaml-cpp-vendor
 
     - name: build ros2 openvino toolkit
@@ -51,7 +53,7 @@ jobs:
         source /opt/ros/jazzy/setup.bash
         source install/setup.bash
         colcon test --packages-select openvino_test \
-          --ctest-args -R '^unittest_phase(1Runtime|2Extensibility)$' \
+          --ctest-args -R '^unittest_phase(1Runtime|2Extensibility|3Ros2)$' \
           --return-code-on-test-failure
         colcon test-result --verbose --test-result-base build/openvino_test
 

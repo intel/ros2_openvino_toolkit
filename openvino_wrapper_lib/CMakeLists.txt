@@ -50,10 +50,11 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(ament_index_cpp REQUIRED)
 find_package(rclcpp REQUIRED)
-find_package(rcutils)
+find_package(rcutils REQUIRED)
 find_package(rmw REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
+find_package(vision_msgs REQUIRED)
 find_package(object_msgs REQUIRED)
 find_package(openvino_msgs REQUIRED)
 find_package(class_loader REQUIRED)
@@ -165,6 +166,8 @@ add_library(${PROJECT_NAME} SHARED
         src/outputs/rviz_output.cpp
         src/outputs/base_output.cpp
         src/outputs/ros_service_output.cpp
+        src/outputs/vision_msgs_output.cpp
+        src/utils/path_resolver.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PUBLIC
@@ -178,9 +181,11 @@ target_link_libraries(${PROJECT_NAME} ${DEPENDENCIES})
 
 ament_target_dependencies(${PROJECT_NAME}
   "rclcpp"
+  "rcutils"
   "rmw_implementation"
   "std_msgs"
   "sensor_msgs"
+  "vision_msgs"
   "object_msgs"
   "openvino_msgs"
   "ament_index_cpp"
@@ -201,9 +206,11 @@ ament_export_dependencies(
   OpenVINO
   OpenCV
   rclcpp
+  rcutils
   rmw_implementation
   std_msgs
   sensor_msgs
+  vision_msgs
   object_msgs
   openvino_msgs
   ament_index_cpp

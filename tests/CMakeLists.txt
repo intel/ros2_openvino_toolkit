@@ -165,6 +165,9 @@ if(BUILD_TESTING)
   custom_gtest(unittest_phase2Extensibility
     "src/lib/unittest_phase2_extensibility.cpp"
     TIMEOUT 60)
+  custom_gtest(unittest_phase3Ros2
+    "src/lib/unittest_phase3_ros2.cpp"
+    TIMEOUT 60)
   custom_gtest(unittest_faceDetection
     "src/topic/unittest_faceDetectionCheck.cpp"
     TIMEOUT 100)

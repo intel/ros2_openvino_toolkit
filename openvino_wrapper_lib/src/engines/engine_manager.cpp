@@ -203,10 +203,33 @@ std::shared_ptr<Engines::Engine> Engines::EngineManager::createEngine(const std:
 
   const std::string compile_device = model->prepareForDevice(device);
   ov::CompiledModel executable_network = core_.compile_model(model->getModel(), compile_device, properties);
-  ov::InferRequest infer_request = executable_network.create_infer_request();
 
-  auto engine = std::make_shared<Engines::Engine>(infer_request, executable_network, device);
+  size_t pool_size = 1;
+  auto mode_it = properties.find(ov::hint::performance_mode.name());
+  if (mode_it != properties.end()) {
+    try {
+      const auto mode = mode_it->second.as<ov::hint::PerformanceMode>();
+      if (mode == ov::hint::PerformanceMode::THROUGHPUT || mode == ov::hint::PerformanceMode::CUMULATIVE_THROUGHPUT) {
+        pool_size = executable_network.get_property(ov::optimal_number_of_infer_requests);
+      }
+    } catch (const std::exception&) {
+      // Keep default pool size of 1.
+    }
+  }
+  auto req_it = properties.find(ov::hint::num_requests.name());
+  if (req_it != properties.end()) {
+    try {
+      const uint32_t requested = req_it->second.as<uint32_t>();
+      if (requested > 0) {
+        pool_size = requested;
+      }
+    } catch (const std::exception&) {
+      // Keep previously computed pool size.
+    }
+  }
+
+  auto engine = std::make_shared<Engines::Engine>(executable_network, device, pool_size);
   slog::info << "Engine created: requested device=" << device << ", executing on=" << engine->getDeviceName()
-             << slog::endl;
+             << ", request_pool_size=" << engine->getPoolSize() << slog::endl;
   return engine;
 }

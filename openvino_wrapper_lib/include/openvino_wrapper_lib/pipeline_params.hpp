@@ -46,6 +46,7 @@ const char kOutputType_RViz[] = "RViz";
 const char kOutputType_ImageWindow[] = "ImageWindow";
 const char kOutputType_RosTopic[] = "RosTopic";
 const char kOutputType_RosService[] = "RosService";
+const char kOutputType_VisionMsgs[] = "VisionMsgsTopic";
 
 const char kInferType_FaceDetection[] = "FaceDetection";
 const char kInferType_AgeGenderRecognition[] = "AgeGenderRecognition";

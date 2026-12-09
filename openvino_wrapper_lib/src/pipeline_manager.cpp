@@ -63,11 +63,13 @@
 #include "openvino_wrapper_lib/outputs/ros_topic_output.hpp"
 #include "openvino_wrapper_lib/outputs/rviz_output.hpp"
 #include "openvino_wrapper_lib/outputs/ros_service_output.hpp"
+#include "openvino_wrapper_lib/outputs/vision_msgs_output.hpp"
 #include "openvino_wrapper_lib/pipeline.hpp"
 #include "openvino_wrapper_lib/pipeline_manager.hpp"
 #include "openvino_wrapper_lib/pipeline_params.hpp"
 #include "openvino_wrapper_lib/services/pipeline_processing_server.hpp"
 #include "openvino_wrapper_lib/engines/engine_manager.hpp"
+#include "openvino_wrapper_lib/utils/path_resolver.hpp"
 PipelineManager::PipelineManager()
 {
   registerBuiltins();
@@ -165,6 +167,9 @@ void PipelineManager::registerBuiltins()
   registerOutputFactory(kOutputType_RosService, [](const PipelineData& pdata) {
     return std::make_shared<Outputs::RosServiceOutput>(pdata.params.name);
   });
+  registerOutputFactory(kOutputType_VisionMsgs, [](const PipelineData& pdata) {
+    return std::make_shared<Outputs::VisionMsgsOutput>(pdata.params.name, pdata.parent_node);
+  });
 
   registerInferenceFactory(
       kInferType_FaceDetection,
@@ -248,16 +253,25 @@ std::shared_ptr<Pipeline> PipelineManager::createPipeline(const Params::ParamMan
     throw std::logic_error("The name of pipeline won't be empty!");
   }
 
-  const Params::ParamManager::CommonRawData effective_common =
+  Params::ParamManager::CommonRawData effective_common =
       (common != nullptr) ? *common : Params::ParamManager::getInstance().getCommon();
+  effective_common.cache_dir = openvino_wrapper_lib::resolvePath(effective_common.cache_dir);
 
-  std::shared_ptr<Pipeline> pipeline = std::make_shared<Pipeline>(params.name);
-  pipeline->getParameters()->update(params);
+  Params::ParamManager::PipelineRawData resolved_params = params;
+  resolved_params.input_meta = openvino_wrapper_lib::resolvePath(resolved_params.input_meta);
+  for (auto& infer : resolved_params.infers) {
+    infer.model = openvino_wrapper_lib::resolvePath(infer.model);
+    infer.label = openvino_wrapper_lib::resolvePath(infer.label);
+    infer.cache_dir = openvino_wrapper_lib::resolvePath(infer.cache_dir);
+  }
+
+  std::shared_ptr<Pipeline> pipeline = std::make_shared<Pipeline>(resolved_params.name);
+  pipeline->getParameters()->update(resolved_params);
 
   PipelineData data;
   data.parent_node = node;
   data.pipeline = pipeline;
-  data.params = params;
+  data.params = resolved_params;
   data.state = PipelineState_ThreadNotCreated;
 
   auto inputs = parseInputDevice(data);
@@ -278,17 +292,17 @@ std::shared_ptr<Pipeline> PipelineManager::createPipeline(const Params::ParamMan
     pipeline->add(it->first, it->second);
   }
 
-  auto infers = parseInference(params, effective_common);
+  auto infers = parseInference(resolved_params, effective_common);
   for (auto it = infers.begin(); it != infers.end(); ++it) {
     pipeline->add(it->first, it->second);
   }
 
   slog::info << "Updating connections ..." << slog::endl;
-  for (auto it = params.connects.begin(); it != params.connects.end(); ++it) {
+  for (auto it = resolved_params.connects.begin(); it != resolved_params.connects.end(); ++it) {
     pipeline->add(it->first, it->second);
   }
 
-  pipelines_.insert({ params.name, data });
+  pipelines_.insert({ resolved_params.name, data });
 
   pipeline->setCallback();
   slog::info << "One Pipeline Created!" << slog::endl;

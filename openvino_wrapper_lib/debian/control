@@ -20,6 +20,7 @@ Build-Depends: debhelper-compat (= 13),
                ros-jazzy-rosidl-default-generators,
                ros-jazzy-sensor-msgs,
                ros-jazzy-std-msgs,
+               ros-jazzy-vision-msgs,
                ros-jazzy-yaml-cpp-vendor
 Standards-Version: 4.7.2
 Homepage: https://github.com/intel/ros2_openvino_toolkit
@@ -44,6 +45,7 @@ Depends: ${misc:Depends},
          ros-jazzy-rosidl-default-runtime,
          ros-jazzy-sensor-msgs,
          ros-jazzy-std-msgs,
+         ros-jazzy-vision-msgs,
          ros-jazzy-yaml-cpp-vendor
 Description: ROS 2 wrapper library for Intel OpenVINO
  Library that builds OpenVINO inference pipelines from camera, video, image
