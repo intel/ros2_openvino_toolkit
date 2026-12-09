@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: write
 
 jobs:
   package:
@@ -28,16 +29,45 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Verify modified packages updated debian/changelog
-        if: >-
-          github.event_name == 'pull_request' &&
-          !contains(github.event.pull_request.labels.*.name, 'skip-changelog-check')
+      - name: Verify Debian changelogs and CHANGELOG.md
         env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
           BASE_REF: ${{ github.base_ref }}
-        run: python3 script/packaging/extract_release_notes.py --check-pr-diff "origin/${BASE_REF}"
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          SKIP_DIFF_CHECK: ${{ contains(github.event.pull_request.labels.*.name, 'skip-changelog-check') }}
+        run: |
+          set -uo pipefail
+          err_file=$(mktemp)
+          failed=0
 
-      - name: Verify CHANGELOG.md matches Debian package versions
-        run: python3 script/packaging/extract_release_notes.py --check
+          if [[ "${EVENT_NAME}" == "pull_request" && "${SKIP_DIFF_CHECK}" != "true" ]]; then
+            if ! python3 script/packaging/extract_release_notes.py --check-pr-diff "origin/${BASE_REF}" 2>> "${err_file}"; then
+              failed=1
+            fi
+          fi
+
+          if ! python3 script/packaging/extract_release_notes.py --check 2>> "${err_file}"; then
+            failed=1
+          fi
+
+          if [[ "${failed}" -ne 0 ]]; then
+            cat "${err_file}" >&2
+            if [[ "${EVENT_NAME}" == "pull_request" && -n "${PR_NUMBER}" ]]; then
+              comment_body=$(cat <<EOF
+          ### Missing Changelog Update
+
+          \`\`\`text
+          $(cat "${err_file}")
+          \`\`\`
+
+          Please update the relevant \`*/debian/changelog\` file(s) and add a matching \`## [<version>] - YYYY-MM-DD\` entry to \`CHANGELOG.md\` (or apply the \`skip-changelog-check\` label if no package update is intended).
+          EOF
+              )
+              gh pr comment "${PR_NUMBER}" --repo "${GITHUB_REPOSITORY}" --body "${comment_body}" || true
+            fi
+            exit 1
+          fi
 
       - name: Build Debian packages
         run: make package
