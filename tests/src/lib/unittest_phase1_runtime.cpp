@@ -17,10 +17,16 @@
 #include <sensor_msgs/msg/image.hpp>
 #include <cv_bridge/cv_bridge.hpp>
 #include <openvino/openvino.hpp>
+#include <openvino/op/constant.hpp>
+#include <openvino/op/parameter.hpp>
+#include <openvino/op/relu.hpp>
+#include <openvino/op/result.hpp>
+#include <openvino/op/topk.hpp>
 #include <openvino_param_lib/param_manager.hpp>
 
 #include <chrono>
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <memory>
 #include <string>
@@ -28,9 +34,11 @@
 #include <vector>
 
 #include "openvino_wrapper_lib/engines/engine_manager.hpp"
+#include "openvino_wrapper_lib/inferences/object_detection.hpp"
 #include "openvino_wrapper_lib/inputs/image_topic.hpp"
 #include "openvino_wrapper_lib/models/attributes/base_attribute.hpp"
 #include "openvino_wrapper_lib/models/base_model.hpp"
+#include "openvino_wrapper_lib/models/object_detection_yolo26_model.hpp"
 #include "openvino_wrapper_lib/pipeline_manager.hpp"
 
 namespace
@@ -54,10 +62,30 @@ public:
     return extendFrameToInputRatio(input);
   }
 
+  void setOvModel(std::shared_ptr<ov::Model> ov_model)
+  {
+    model_ = std::move(ov_model);
+  }
+
 protected:
   bool updateLayerProperty(std::shared_ptr<ov::Model>&) override
   {
     return true;
+  }
+};
+
+class SyntheticYolo26Model : public Models::ObjectDetectionYolo26Model
+{
+public:
+  SyntheticYolo26Model(const std::string& label_path, std::shared_ptr<ov::Model> ov_model, cv::Size frame_size,
+                       float rx, float ry)
+    : ObjectDetectionYolo26Model(label_path, "synthetic_yolo26.xml", 1)
+  {
+    model_ = std::move(ov_model);
+    loadLabelsFromFile(label_path);
+    setFrameSize(frame_size.width, frame_size.height);
+    setFrameResizeeRatioWidth(rx);
+    setFrameResizeeRatioHeight(ry);
   }
 };
 }  // namespace
@@ -207,6 +235,149 @@ TEST(Phase1RuntimeTest, ImageTopicThreadSafeReadAndStop)
   EXPECT_TRUE(got_frame);
   EXPECT_EQ(received.rows, 32);
   EXPECT_EQ(received.cols, 48);
+}
+
+TEST(Phase1RuntimeTest, EngineManagerCompileAndInferInMemoryModel)
+{
+  auto param = std::make_shared<ov::op::v0::Parameter>(ov::element::f32, ov::Shape{ 1, 4 });
+  auto relu = std::make_shared<ov::op::v0::Relu>(param);
+  auto result = std::make_shared<ov::op::v0::Result>(relu);
+  auto ov_model = std::make_shared<ov::Model>(ov::ResultVector{ result }, ov::ParameterVector{ param }, "relu_test");
+
+  auto model = std::make_shared<AspectRatioTestModel>(4, 1);
+  model->setOvModel(ov_model);
+
+  const std::filesystem::path cache_dir = std::filesystem::temp_directory_path() / "ov_phase1_cache_test";
+  std::filesystem::remove_all(cache_dir);
+
+  Params::ParamManager::CommonRawData common;
+  common.enable_performance_count = true;
+  common.cache_dir = cache_dir.string();
+  Params::ParamManager::InferenceRawData infer;
+  infer.ov_properties["performance_mode"] = "LATENCY";
+
+  const ov::AnyMap props = Engines::EngineManager::buildCompileProperties(common, infer);
+  Engines::EngineManager manager;
+  auto engine = manager.createEngine("CPU", model, props);
+  ASSERT_NE(engine, nullptr);
+  EXPECT_EQ(engine->getDeviceName(), "CPU");
+  EXPECT_TRUE(engine->getCompiledModel().get_property(ov::enable_profiling));
+
+  auto& req = engine->getRequest();
+  ov::Tensor in_tensor = req.get_input_tensor();
+  float* in_data = in_tensor.data<float>();
+  in_data[0] = -2.5f;
+  in_data[1] = 0.0f;
+  in_data[2] = 1.5f;
+  in_data[3] = 4.0f;
+  req.infer();
+
+  const float* out_data = req.get_output_tensor().data<float>();
+  EXPECT_FLOAT_EQ(out_data[0], 0.0f);
+  EXPECT_FLOAT_EQ(out_data[1], 0.0f);
+  EXPECT_FLOAT_EQ(out_data[2], 1.5f);
+  EXPECT_FLOAT_EQ(out_data[3], 4.0f);
+
+  std::filesystem::remove_all(cache_dir);
+}
+
+TEST(Phase1RuntimeTest, PrepareForDeviceNpuTopKSplitInMemory)
+{
+  auto param = std::make_shared<ov::op::v0::Parameter>(ov::element::f32, ov::Shape{ 1, 8 });
+  auto relu = std::make_shared<ov::op::v0::Relu>(param);
+  auto k = ov::op::v0::Constant::create(ov::element::i32, ov::Shape{}, { 2 });
+  auto topk = std::make_shared<ov::op::v11::TopK>(relu, k, 1, ov::op::v11::TopK::Mode::MAX,
+                                                  ov::op::v11::TopK::SortType::SORT_VALUES);
+  auto result = std::make_shared<ov::op::v0::Result>(topk->output(0));
+  auto ov_model = std::make_shared<ov::Model>(ov::ResultVector{ result }, ov::ParameterVector{ param }, "topk_test");
+
+  auto model = std::make_shared<AspectRatioTestModel>(8, 1);
+  model->setOvModel(ov_model);
+
+  EXPECT_EQ(model->prepareForDevice("CPU"), "CPU");
+  EXPECT_EQ(model->prepareForDevice("HETERO:NPU,CPU"), "HETERO:NPU,CPU");
+  EXPECT_EQ(model->prepareForDevice("NPU"), "HETERO:NPU,CPU");
+
+  EXPECT_EQ(param->get_rt_info().at("affinity").as<std::string>(), "NPU");
+  EXPECT_EQ(relu->get_rt_info().at("affinity").as<std::string>(), "NPU");
+  EXPECT_EQ(topk->get_rt_info().at("affinity").as<std::string>(), "CPU");
+  EXPECT_EQ(result->get_rt_info().at("affinity").as<std::string>(), "CPU");
+}
+
+TEST(Phase1RuntimeTest, Yolo26DetectionFetchResultsSyntheticTensor)
+{
+  const std::string label_path = "/tmp/test_yolo26_labels.txt";
+  {
+    std::ofstream out(label_path);
+    out << "person\ncar\nbicycle\n";
+  }
+
+  // Output shape [1, 3, 6]: x1, y1, x2, y2, confidence, class_id
+  const std::vector<float> det_values = {
+    10.0f,  20.0f,  50.0f,  80.0f,  0.90f, 0.0f,  // person, above threshold
+    5.0f,   5.0f,   15.0f,  15.0f,  0.20f, 1.0f,  // car, below threshold -> filtered out
+    -10.0f, 100.0f, 300.0f, 250.0f, 0.75f, 2.0f,  // bicycle, out-of-bounds -> clamped
+  };
+  auto param = std::make_shared<ov::op::v0::Parameter>(ov::element::f32, ov::Shape{ 1, 1 });
+  auto dets = ov::op::v0::Constant::create(ov::element::f32, ov::Shape{ 1, 3, 6 }, det_values);
+  auto result = std::make_shared<ov::op::v0::Result>(dets);
+  auto ov_model = std::make_shared<ov::Model>(ov::ResultVector{ result }, ov::ParameterVector{ param }, "yolo26_synth");
+
+  auto model = std::make_shared<SyntheticYolo26Model>(label_path, ov_model, cv::Size(200, 150), 2.0f, 1.0f);
+  std::remove(label_path.c_str());
+
+  Engines::EngineManager manager;
+  auto engine = manager.createEngine("CPU", model);
+  engine->getRequest().infer();
+
+  std::vector<openvino_wrapper_lib::ObjectDetectionResult> results;
+  ASSERT_TRUE(model->fetchResults(engine, results, 0.5f, true));
+  ASSERT_EQ(results.size(), 2u);
+
+  EXPECT_EQ(results[0].getLabel(), "person");
+  EXPECT_FLOAT_EQ(results[0].getConfidence(), 0.90f);
+  EXPECT_EQ(results[0].getLocation(), cv::Rect(20, 20, 80, 60));
+
+  EXPECT_EQ(results[1].getLabel(), "bicycle");
+  EXPECT_FLOAT_EQ(results[1].getConfidence(), 0.75f);
+  EXPECT_EQ(results[1].getLocation(), cv::Rect(0, 100, 200, 50));
+}
+
+TEST(Phase1RuntimeTest, ObjectDetectionResultFilterExpressions)
+{
+  using Result = openvino_wrapper_lib::ObjectDetectionResult;
+  Result r1(cv::Rect(0, 0, 10, 10));
+  r1.setLabel("person");
+  r1.setConfidence(0.85f);
+
+  Result r2(cv::Rect(10, 10, 20, 20));
+  r2.setLabel("person");
+  r2.setConfidence(0.30f);
+
+  Result r3(cv::Rect(20, 20, 30, 30));
+  r3.setLabel("car");
+  r3.setConfidence(0.95f);
+
+  std::vector<Result> inputs = { r1, r2, r3 };
+
+  openvino_wrapper_lib::ObjectDetectionResultFilter filter;
+  filter.init();
+  filter.acceptResults(inputs);
+
+  filter.acceptFilterConditions("label==person&&confidence>0.5");
+  auto rois = filter.getFilteredLocations();
+  ASSERT_EQ(rois.size(), 1u);
+  EXPECT_EQ(rois[0], cv::Rect(0, 0, 10, 10));
+
+  filter.acceptFilterConditions("label==car||confidence<0.4");
+  rois = filter.getFilteredLocations();
+  ASSERT_EQ(rois.size(), 2u);
+  EXPECT_EQ(rois[0], cv::Rect(10, 10, 20, 20));
+  EXPECT_EQ(rois[1], cv::Rect(20, 20, 30, 30));
+
+  filter.acceptFilterConditions("");
+  rois = filter.getFilteredLocations();
+  EXPECT_EQ(rois.size(), 3u);
 }
 
 int main(int argc, char* argv[])

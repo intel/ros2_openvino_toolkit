@@ -201,10 +201,13 @@ ament_export_dependencies(
   OpenVINO
   OpenCV
   rclcpp
+  rmw_implementation
   std_msgs
   sensor_msgs
   object_msgs
   openvino_msgs
+  ament_index_cpp
+  class_loader
   cv_bridge
   openvino_param_lib
   yaml_cpp_vendor

@@ -93,6 +93,7 @@ int main(int argc, char* argv[])
     exec.add_node(service_node);
     exec.spin();
     PipelineManager::getInstance().stopAll();
+    PipelineManager::getInstance().joinAll();
     rclcpp::shutdown();
 
   } catch (const std::exception& error) {
