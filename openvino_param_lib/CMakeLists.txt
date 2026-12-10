@@ -17,18 +17,25 @@ project(openvino_param_lib)
 
 find_package(ament_cmake REQUIRED)
 find_package(yaml_cpp_vendor REQUIRED)
-
-include_directories(include
-  ${yaml_cpp_vendor_DIR}/../../../opt/yaml_cpp_vendor/include)
+find_package(yaml-cpp REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED
   src/param_manager.cpp
 )
 
+target_include_directories(${PROJECT_NAME} PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>
+)
+
 ament_target_dependencies(${PROJECT_NAME}
   "yaml_cpp_vendor"
 )
-target_link_libraries(${PROJECT_NAME} /usr/lib/x86_64-linux-gnu/libyaml-cpp.so)
+if(TARGET yaml-cpp::yaml-cpp)
+  target_link_libraries(${PROJECT_NAME} yaml-cpp::yaml-cpp)
+else()
+  target_link_libraries(${PROJECT_NAME} yaml-cpp)
+endif()
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
@@ -78,8 +85,9 @@ if(UNIX OR APPLE)
   set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -pie")
 endif()
 
-# Install nodelet library
+# Install library and export CMake targets
 install(TARGETS ${PROJECT_NAME}
+  EXPORT export_${PROJECT_NAME}
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION bin)
@@ -88,7 +96,8 @@ install(TARGETS ${PROJECT_NAME}
 install(DIRECTORY include/
   DESTINATION include)
 
+ament_export_targets(export_${PROJECT_NAME} HAS_LIBRARY_TARGET)
 ament_export_include_directories(include)
-ament_export_libraries(${PROJECT_NAME})
+ament_export_dependencies(yaml_cpp_vendor yaml-cpp)
 
 ament_package()

@@ -21,6 +21,7 @@ RUN apt-get update && \
     apt-get install -y --no-install-recommends \
     curl wget gnupg2 lsb-release nano software-properties-common \
     apt-transport-https libyaml-cpp-dev ros-jazzy-libyaml-vendor ros-jazzy-cv-bridge \
+    ros-jazzy-vision-msgs ros-jazzy-rclcpp-lifecycle \
     ros-jazzy-realsense2-camera python3-venv \
     libgtk-3-dev git cmake build-essential nano && \
     # Add OpenVINO GPG key and repository

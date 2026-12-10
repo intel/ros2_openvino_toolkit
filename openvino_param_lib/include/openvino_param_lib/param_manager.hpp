@@ -38,9 +38,15 @@ namespace Params
  *      std::string topic = common.camera_topic;
  *      < further ops >
  */
-class ParamManager  // singleton
+class ParamManager
 {
 public:
+  ParamManager() = default;
+  ParamManager(const ParamManager&) = default;
+  ParamManager& operator=(const ParamManager&) = default;
+  ParamManager(ParamManager&&) = default;
+  ParamManager& operator=(ParamManager&&) = default;
+
   /**
    * @brief Get the singleton instance of ParamManager class.
    * The instance will be created when first call.
@@ -70,6 +76,8 @@ public:
     float confidence_threshold = 0.5;
     bool enable_roi_constraint = false;
     float nms_threshold = 0.45;
+    std::string cache_dir;
+    std::map<std::string, std::string> ov_properties;
   };
 
   struct FilterRawData
@@ -94,6 +102,8 @@ public:
   {
     bool enable_performance_count = false;
     std::string camera_topic;
+    std::string cache_dir;
+    std::map<std::string, std::string> ov_properties;
   };
 
   /**
@@ -137,12 +147,6 @@ public:
   }
 
 private:
-  ParamManager()
-  {
-  }
-  ParamManager(ParamManager const&);
-  void operator=(ParamManager const&);
-
   std::vector<PipelineRawData> pipelines_;
   CommonRawData common_;
 };

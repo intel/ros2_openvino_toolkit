@@ -33,6 +33,7 @@ bool openvino_wrapper_lib::BaseFilter::isValidFilterConditions(const std::string
 
 void openvino_wrapper_lib::BaseFilter::acceptFilterConditions(const std::string& filter_conditions)
 {
+  suffix_conditons_.clear();
   striped_conditions_ = strip(filter_conditions);
   std::vector<std::string> infix_conditions = split(striped_conditions_);
   infixToSuffix(infix_conditions);

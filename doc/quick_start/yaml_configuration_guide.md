@@ -3,14 +3,14 @@
 The contents in .yaml config file should be well structured and follow the supported rules and entity names.
 
 ## Path placeholders
-Write model and data locations with these placeholders instead of absolute paths. The launch files replace them when the node starts.
+Write model and data locations with these placeholders or URIs instead of absolute paths. They are resolved automatically in C++ by `openvino_wrapper_lib` (for both `ros2 launch` and `ros2 run`, as well as `ComposablePipeline`):
 
-|Placeholder|Resolved to|
+|Placeholder / URI|Resolved to|
 |---|---|
-|`<OPENVINO_NODE_SHARE>`|Models directory root: `$OPENVINO_TOOLKIT_DIR`, else `~/.local/share/openvino_toolkit`, else `/opt/openvino_toolkit`|
+|`<OPENVINO_NODE_SHARE>`|Models directory root: `$OPENVINO_TOOLKIT_DIR`, else `$XDG_DATA_HOME/openvino_toolkit` (`~/.local/share/openvino_toolkit`), else `/opt/openvino_toolkit`|
 |`<OPENVINO_DATA>`|Labels and sample images installed with the package (`share/openvino_node/data`)|
-
-When you start the node directly with `ros2 run openvino_node pipeline_with_params -config <file>`, no placeholder is replaced, so use absolute paths in that case.
+|`package://<pkg>/<path>`|File inside the installed share directory of ROS 2 package `<pkg>`|
+|`${ENV_VAR}` / `~/`|Environment variable expansion and home directory expansion|
 
 ## Sample
 ### [pipeline_people.yaml](../../sample/param/pipeline_people.yaml)
@@ -154,6 +154,18 @@ Enable dynamic batch size for the inference engine net.
 
 For TextRecognition, it is the number of inputs read per frame: 1 when it reads the frame, more when it reads the boxes of an upstream detection, e.g. 16.
 
+* #### cache_dir (optional)
+Directory for OpenVINO compiled-model caching (`ov::cache_dir`), which avoids recompiling GPU/NPU kernels on subsequent startups. Can also be set globally under `OpenvinoCommon` / `Common` and overridden per inference.
+
+* #### ov_properties (optional)
+Key-value map of OpenVINO runtime compile properties passed to `ov::Core::compile_model` (can be set globally under `OpenvinoCommon` / `Common` and overridden per inference). Common aliases include `performance_mode` (`LATENCY`, `THROUGHPUT`, `CUMULATIVE_THROUGHPUT`), `execution_mode` (`PERFORMANCE`, `ACCURACY`), `inference_precision` (e.g. `f16`, `f32`), `num_streams` (`AUTO`, `NUMA`, or integer), `inference_num_threads`, `num_requests`, `enable_profiling`, and `cache_dir`. Any other key is forwarded directly to OpenVINO as a raw property.
+
+```yaml
+ov_properties:
+  performance_mode: LATENCY
+  inference_num_threads: 4
+```
+
 ### Specify outputs
 **Note:** The output parameter can be one or more.</br>
 Currently, the output options are:
@@ -161,7 +173,8 @@ Currently, the output options are:
 |Option|Description|Configuration|
 |--------------------|-----------------------------------------------------|---------------------------------------------|
 |ImageWindow| Window showing results|```outputs: [ImageWindow, RosTopic, RViz]```|
-|RosTopic| Output the topic|```outputs: [ImageWindow, RosTopic, RViz]```|
+|RosTopic| Publish `object_msgs` topics (created lazily for active inferences)|```outputs: [ImageWindow, RosTopic, RViz]```|
+|VisionMsgsTopic| Publish standard `vision_msgs` topics (`Detection2DArray`, `Classification`, created lazily)|```outputs: [VisionMsgsTopic]```|
 |RViz| Display the result in rviz|```outputs: [ImageWindow, RosTopic, RViz]```|
 |RosService| Return the result as the response of the service node, e.g. of `image_text_server`|```outputs: [RosService]```|
 
@@ -175,4 +188,23 @@ A filter on the right passes only some detections of the left inference on, e.g.
 ```yaml
     - left: ObjectDetection
       right: [{TextRecognition: label == book}, RosTopic, RViz]
+```
+
+### Specify OpenvinoCommon (or Common)
+Global settings shared across pipelines can be placed under `OpenvinoCommon:` (or `Common:`). Per-inference `cache_dir` and `ov_properties` values override the global defaults.
+
+|Field|Type|Description|
+|---|---|---|
+|`camera_topic`|string|Input image topic for `ImageTopic` / `RealSenseCameraTopic` (defaults to `/openvino_toolkit/image_raw` when omitted).|
+|`enable_performance_count`|bool|When `true`, enables OpenVINO profiling (`ov::enable_profiling`).|
+|`cache_dir`|string|Default directory for OpenVINO compiled-model caching (`ov::cache_dir`).|
+|`ov_properties`|map|Default OpenVINO compile properties passed to `ov::Core::compile_model`.|
+
+```yaml
+OpenvinoCommon:
+  camera_topic: /camera/color/image_raw
+  enable_performance_count: false
+  cache_dir: /tmp/ov_cache
+  ov_properties:
+    performance_mode: LATENCY
 ```

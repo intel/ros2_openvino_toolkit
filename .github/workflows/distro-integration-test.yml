@@ -1,0 +1,169 @@
+# Copyright (C) 2026 Intel Corporation
+#
+# SPDX-License-Identifier: Apache-2.0
+
+---
+name: Distro_Integration_Test
+
+on:
+  pull_request:
+    types: [labeled, synchronize, reopened]
+    branches: ["main", "ros2_jazzy", "ros2_humble", "ros2_lyrical"]
+  workflow_dispatch:
+    inputs:
+      distro:
+        description: "ROS 2 distro to test (humble, jazzy, lyrical, or all)"
+        required: true
+        default: "jazzy"
+        type: choice
+        options:
+          - jazzy
+          - humble
+          - lyrical
+          - all
+      run_functional:
+        description: "Run CPU functional pipeline tests (test_functional.sh)"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      contains(github.event.pull_request.labels.*.name, 'distro:humble') ||
+      contains(github.event.pull_request.labels.*.name, 'distro:jazzy') ||
+      contains(github.event.pull_request.labels.*.name, 'distro:lyrical')
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.resolve.outputs.matrix }}
+      run_functional: ${{ steps.resolve.outputs.run_functional }}
+
+    steps:
+      - name: Resolve OS/distro test matrix
+        id: resolve
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_DISTRO: ${{ inputs.distro }}
+          INPUT_FUNCTIONAL: ${{ inputs.run_functional }}
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+
+          CATALOG = {
+              "humble": {"distro": "humble", "docker_image": "ros:humble-ros-base", "runner": "ubuntu-22.04"},
+              "jazzy": {"distro": "jazzy", "docker_image": "ros:jazzy-ros-base", "runner": "ubuntu-24.04"},
+              "lyrical": {"distro": "lyrical", "docker_image": "ros:lyrical-ros-base", "runner": "ubuntu-24.04"},
+          }
+
+          event = os.environ["EVENT_NAME"]
+          if event == "workflow_dispatch":
+              choice = os.environ.get("INPUT_DISTRO", "jazzy")
+              distros = ["humble", "jazzy", "lyrical"] if choice == "all" else [choice]
+              run_functional = os.environ.get("INPUT_FUNCTIONAL", "true").lower() == "true"
+          else:
+              labels = set(json.loads(os.environ.get("PR_LABELS", "[]")))
+              distros = [d for d in ("humble", "jazzy", "lyrical") if f"distro:{d}" in labels]
+              run_functional = True
+
+          matrix = [CATALOG[d] for d in distros]
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"matrix={json.dumps(matrix)}\n")
+              out.write(f"run_functional={'true' if run_functional else 'false'}\n")
+          PY
+
+  integration:
+    needs: plan
+    if: needs.plan.outputs.matrix != '[]'
+    runs-on: ${{ matrix.target.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJson(needs.plan.outputs.matrix) }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Verify CHANGELOG.md matches Debian package versions
+        run: python3 script/packaging/extract_release_notes.py --check
+
+      - name: Build, run model-free gtests, and verify downstream CMake consumer
+        env:
+          ROS_DISTRO_TARGET: ${{ matrix.target.distro }}
+          DOCKER_IMAGE: ${{ matrix.target.docker_image }}
+        run: |
+          mkdir -p .ccache
+          docker run --rm --platform linux/amd64 \
+            -e DEBIAN_FRONTEND=noninteractive \
+            -v "${GITHUB_WORKSPACE}:/src" \
+            -v "${GITHUB_WORKSPACE}/.ccache:/ccache" \
+            -e CCACHE_DIR=/ccache \
+            "${DOCKER_IMAGE}" bash -c "set -eo pipefail; \
+              /src/script/packaging/setup_openvino_apt.sh && \
+              apt-get -qq install -y --no-install-recommends \
+                ccache libopencv-dev libyaml-cpp-dev openvino-libraries-dev-2026.5.0 \
+                ros-${ROS_DISTRO_TARGET}-ament-cmake-gtest \
+                ros-${ROS_DISTRO_TARGET}-ament-lint-auto \
+                ros-${ROS_DISTRO_TARGET}-ament-lint-common \
+                ros-${ROS_DISTRO_TARGET}-cv-bridge \
+                ros-${ROS_DISTRO_TARGET}-rclcpp-components \
+                ros-${ROS_DISTRO_TARGET}-rclcpp-lifecycle \
+                ros-${ROS_DISTRO_TARGET}-vision-msgs \
+                ros-${ROS_DISTRO_TARGET}-yaml-cpp-vendor && \
+              cd /src && . /opt/ros/${ROS_DISTRO_TARGET}/setup.sh && \
+              colcon build --build-base .colcon-ci/build --install-base .colcon-ci/install \
+                --executor parallel --cmake-args -DCMAKE_BUILD_TYPE=Release \
+                -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache && \
+              . .colcon-ci/install/setup.sh && \
+              colcon test --build-base .colcon-ci/build --install-base .colcon-ci/install \
+                --packages-select openvino_test \
+                --ctest-args -R '^unittest_phase(1Runtime|2Extensibility|3Ros2)$' \
+                --return-code-on-test-failure && \
+              colcon test-result --verbose --test-result-base .colcon-ci/build/openvino_test && \
+              mkdir -p /tmp/ov_consumer/build && \
+              printf 'cmake_minimum_required(VERSION 3.10)\nproject(ov_downstream_consumer)\nset(CMAKE_CXX_STANDARD 17)\nfind_package(openvino_wrapper_lib REQUIRED)\nfind_package(openvino_param_lib REQUIRED)\nadd_executable(consumer main.cpp)\ntarget_link_libraries(consumer openvino_wrapper_lib::openvino_wrapper_lib openvino_param_lib::openvino_param_lib)\n' > /tmp/ov_consumer/CMakeLists.txt && \
+              printf '#include <openvino_wrapper_lib/engines/engine_manager.hpp>\nint main() { Engines::EngineManager mgr; return mgr.getAvailableDevices().empty() ? 1 : 0; }\n' > /tmp/ov_consumer/main.cpp && \
+              cmake -S /tmp/ov_consumer -B /tmp/ov_consumer/build && \
+              cmake --build /tmp/ov_consumer/build && \
+              /tmp/ov_consumer/build/consumer"
+
+      - name: Build and verify Debian packages
+        env:
+          DOCKER_IMAGE: ${{ matrix.target.docker_image }}
+        run: |
+          mkdir -p dist
+          docker run --rm --platform linux/amd64 \
+            -e DEBIAN_FRONTEND=noninteractive \
+            -v "${GITHUB_WORKSPACE}:/src:ro" \
+            -v "${GITHUB_WORKSPACE}/dist:/out" \
+            -e DEB_BUILD_OPTIONS="nocheck parallel=$(nproc)" \
+            -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
+            "${DOCKER_IMAGE}" /src/script/packaging/build_debs.sh
+          docker run --rm --platform linux/amd64 \
+            -e DEBIAN_FRONTEND=noninteractive \
+            -v "${GITHUB_WORKSPACE}:/src:ro" \
+            -v "${GITHUB_WORKSPACE}/dist:/dist:ro" \
+            "${DOCKER_IMAGE}" /src/script/packaging/test_debs.sh
+
+      - name: Run CPU functional pipeline integration tests
+        if: needs.plan.outputs.run_functional == 'true'
+        env:
+          DOCKER_IMAGE: ${{ matrix.target.docker_image }}
+        run: |
+          mkdir -p .models
+          docker run --rm --platform linux/amd64 \
+            -e DEBIAN_FRONTEND=noninteractive \
+            -v "${GITHUB_WORKSPACE}:/src:ro" \
+            -v "${GITHUB_WORKSPACE}/dist:/dist:ro" \
+            -v "${GITHUB_WORKSPACE}/.models:/opt/openvino_toolkit" \
+            -e OPENVINO_TOOLKIT_DIR=/opt/openvino_toolkit \
+            -e DEVICE=CPU \
+            -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
+            "${DOCKER_IMAGE}" /src/script/packaging/test_functional.sh
