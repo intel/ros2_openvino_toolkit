@@ -41,10 +41,14 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(ament_index_cpp REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(rclcpp_components REQUIRED)
+find_package(rclcpp_lifecycle REQUIRED)
+find_package(lifecycle_msgs REQUIRED)
 find_package(rcutils)
 find_package(rmw REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
+find_package(vision_msgs REQUIRED)
 find_package(object_msgs REQUIRED)
 find_package(openvino_msgs REQUIRED)
 find_package(class_loader REQUIRED)
@@ -144,9 +148,13 @@ if(BUILD_TESTING)
         openvino::runtime)
       ament_target_dependencies(${target}
         "rclcpp"
+        "rclcpp_components"
+        "rclcpp_lifecycle"
+        "lifecycle_msgs"
         "openvino_param_lib"
         "object_msgs"
         "openvino_msgs"
+        "vision_msgs"
 	      "OpenVINO"
 	      "OpenCV"
         "ament_index_cpp"
@@ -162,6 +170,15 @@ if(BUILD_TESTING)
   custom_gtest(unittest_textRecognition
     "src/lib/unittest_textRecognition.cpp"
     TIMEOUT 100)
+  custom_gtest(unittest_phase1Runtime
+    "src/lib/unittest_phase1_runtime.cpp"
+    TIMEOUT 60)
+  custom_gtest(unittest_phase2Extensibility
+    "src/lib/unittest_phase2_extensibility.cpp"
+    TIMEOUT 60)
+  custom_gtest(unittest_phase3Ros2
+    "src/lib/unittest_phase3_ros2.cpp"
+    TIMEOUT 60)
   custom_gtest(unittest_faceDetection
     "src/topic/unittest_faceDetectionCheck.cpp"
     TIMEOUT 100)

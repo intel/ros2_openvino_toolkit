@@ -1,5 +1,14 @@
 # ros2_openvino_toolkit
 
+**[Quick Start](#quick-start)** &nbsp;&middot;&nbsp;
+**[Supported Features](#inference-features-supported)** &nbsp;&middot;&nbsp;
+**[YOLO26](./doc/quick_start/tutorial_for_yolo26.md)** &nbsp;&middot;&nbsp;
+**[OCR](./doc/quick_start/tutorial_for_ocr.md)** &nbsp;&middot;&nbsp;
+**[Developer Guide](./doc/developer_guide.md)** &nbsp;&middot;&nbsp;
+**[Debian Packages](#install-from-debian-packages)** &nbsp;&middot;&nbsp;
+**[Docker](#deploy-in-docker)** &nbsp;&middot;&nbsp;
+**[Releases](https://github.com/intel/ros2_openvino_toolkit/releases)**
+
 ## Table of Contents
 * [➤ Overview](#overview)
   * [ROS2 Version Supported](#ros2-version-supported)
@@ -87,7 +96,7 @@ See the [OpenVINO repository](https://github.com/openvinotoolkit/openvino) for a
 <details>
 <summary>ROS OpenVINO Runtime Framework</summary>
 
-- **ROS OpenVINO Runtime Framework** is the main body of this repo. It provides key logic implementation for pipeline lifecycle management, resource management and ROS system adapter, which extends Intel OpenVINO toolkit and libraries. Furthermore, this runtime framework provides ways to simplify launching, configuration, data analysis and reuse.
+- **ROS OpenVINO Runtime Framework** is the main body of this repo. It provides pipeline lifecycle management, a shared `ov::Core` managed by `EngineManager` (with device probing/reporting and `ov::AnyMap` runtime property configuration such as `cache_dir` and `performance_mode`), and ROS 2 adapters. See the [Developer Guide](./doc/developer_guide.md) for C++ integration, CMake target usage, and adding new models.
 </details>
 </p>
 
@@ -189,7 +198,7 @@ Currently, the corresponding relation of supported inference features, models us
 ### ROS interfaces and outputs
 The inference results can be output in several types. One or more types can be enabled for any inference pipeline.
 #### Topic
-Specific topic(s) can be generated and published according to the given inference functionalities.
+Specific topic(s) can be generated and published according to the given inference functionalities. Publishers are created lazily so only topics produced by active inferences are advertised. In addition to `object_msgs` (`RosTopic`), standard ROS 2 `vision_msgs` output (`VisionMsgsTopic`) is supported for `Detection2DArray` (`vision_detections`, `vision_faces`, `vision_oriented_detections`) and `Classification` (`vision_classification`).
 
 <p>
 <details>
@@ -233,6 +242,9 @@ Several ROS2 Services are created, expecting to be used in client/server mode, e
 
 </details>
 </p>
+
+#### Composable Lifecycle Node
+`openvino_node` also provides `ComposablePipeline`, a `rclcpp_lifecycle::LifecycleNode` registered with `rclcpp_components` that accepts standard ROS 2 parameters (`config_path`, `device`, `cache_dir`, `camera_topic`, `headless`) and maps lifecycle transitions (`configure` → load/compile, `activate` → run, `deactivate` → stop, `cleanup` → release). See the [Developer Guide](./doc/developer_guide.md) for usage examples.
 
 #### RViz
 RViz display is also supported by the composited topic of original image frame with inference result.
