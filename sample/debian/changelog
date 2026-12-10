@@ -1,3 +1,15 @@
+ros-jazzy-openvino-node (2026.5.0-3) noble; urgency=medium
+
+  * Rewrite ComposablePipeline as a working rclcpp_lifecycle::LifecycleNode
+    registered with rclcpp_components and native ROS 2 parameters
+    (config_path, device, cache_dir, camera_topic, headless).
+  * Fix pipeline_with_params SIGINT shutdown by calling joinAll() after
+    stopAll().
+  * Depend on ros-jazzy-vision-msgs, ros-jazzy-rclcpp-lifecycle, and the
+    2026.5.0-3 releases of openvino_param_lib and openvino_wrapper_lib.
+
+ -- Drew Herrold <andrew.herrold@intel.com>  Wed, 09 Dec 2026 21:12:00 +0000
+
 ros-jazzy-openvino-node (2026.5.0-2) noble; urgency=medium
 
   * Add the text recognition (OCR) samples pipeline_ocr and pipeline_ocr_roi,

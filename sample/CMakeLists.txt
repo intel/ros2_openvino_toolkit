@@ -48,6 +48,8 @@ find_package(openvino_msgs REQUIRED)
 find_package(openvino_param_lib REQUIRED)
 find_package(yaml_cpp_vendor REQUIRED)
 find_package(rclcpp_components)
+find_package(rclcpp_lifecycle REQUIRED)
+find_package(vision_msgs REQUIRED)
 
 # Compiler Defense Flags
 if(UNIX OR APPLE)
@@ -144,9 +146,11 @@ target_link_libraries(composable_pipeline
   )
 ament_target_dependencies(composable_pipeline
   "rclcpp"
+  "rclcpp_lifecycle"
   "rmw_implementation"
   "rclcpp_components"
   "std_msgs"
+  "vision_msgs"
   "object_msgs"
   "ament_index_cpp"
   "class_loader"
