@@ -92,9 +92,12 @@ public:
     return true;
   }
   /**
-   * @brief Initialize the model. During the process the class will check
-   * the network input, output size, check layer property and
-   * set layer property.
+   * @brief Initialize the model using a shared ov::Core instance. During the process the class
+   * will check the network input, output size, check layer property and set layer property.
+   */
+  void modelInit(ov::Core& core);
+  /**
+   * @brief Initialize the model using a shared default ov::Core instance.
    */
   void modelInit();
   /**
@@ -140,7 +143,6 @@ protected:
                          const std::shared_ptr<Engines::Engine>& engine);
 
   cv::Mat extendFrameToInputRatio(const cv::Mat);
-  ov::Core engine;
   std::shared_ptr<ov::Model> model_;
   void setFrameSize(const int& w, const int& h)
   {

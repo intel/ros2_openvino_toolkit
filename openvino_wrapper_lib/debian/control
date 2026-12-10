@@ -13,13 +13,14 @@ Build-Depends: debhelper-compat (= 13),
                ros-humble-cv-bridge,
                ros-humble-object-msgs (>= 0.6.0),
                ros-humble-openvino-msgs,
-               ros-humble-openvino-param-lib (>= 2026.5.0-2),
+               ros-humble-openvino-param-lib (>= 2026.5.0-3),
                ros-humble-rclcpp,
                ros-humble-rmw-implementation,
                ros-humble-ros-workspace,
                ros-humble-rosidl-default-generators,
                ros-humble-sensor-msgs,
                ros-humble-std-msgs,
+               ros-humble-vision-msgs,
                ros-humble-yaml-cpp-vendor
 Standards-Version: 4.7.2
 Homepage: https://github.com/intel/ros2_openvino_toolkit
@@ -37,13 +38,14 @@ Depends: ${misc:Depends},
          ros-humble-cv-bridge,
          ros-humble-object-msgs (>= 0.6.0),
          ros-humble-openvino-msgs,
-         ros-humble-openvino-param-lib (>= 2026.5.0-2),
+         ros-humble-openvino-param-lib (>= 2026.5.0-3),
          ros-humble-rclcpp,
          ros-humble-rmw-implementation,
          ros-humble-ros-workspace,
          ros-humble-rosidl-default-runtime,
          ros-humble-sensor-msgs,
          ros-humble-std-msgs,
+         ros-humble-vision-msgs,
          ros-humble-yaml-cpp-vendor
 Description: ROS 2 wrapper library for Intel OpenVINO
  Library that builds OpenVINO inference pipelines from camera, video, image

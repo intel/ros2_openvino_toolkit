@@ -35,7 +35,6 @@
 #include "openvino_wrapper_lib/utils/common.hpp"
 #include "openvino_wrapper_lib/engines/engine.hpp"
 #include "openvino_wrapper_lib/models/attributes/base_attribute.hpp"
-#include "openvino_wrapper_lib/models/attributes/base_attribute.hpp"
 
 // Validated Base Network
 Models::BaseModel::BaseModel(const std::string& label_loc, const std::string& model_loc, int max_batch_size)
@@ -104,19 +103,19 @@ std::string Models::BaseModel::prepareForDevice(const std::string& device)
 
 void Models::BaseModel::modelInit()
 {
+  static ov::Core default_core;
+  modelInit(default_core);
+}
+
+void Models::BaseModel::modelInit(ov::Core& core)
+{
   slog::info << "Loading network files: " << model_loc_ << slog::endl;
   slog::info << label_loc_ << slog::endl;
 
-  // Read network model
-  model_ = engine.read_model(model_loc_);
-
-  // Extract model name and load it's weights
-  // remove extension
-  size_t last_index = model_loc_.find_last_of(".");
-  std::string raw_name = model_loc_.substr(0, last_index);
+  // Read network model using the shared ov::Core instance
+  model_ = core.read_model(model_loc_);
 
   // Read labels (if any)
-  std::string label_file_name = label_loc_.substr(0, last_index);
   loadLabelsFromFile(label_loc_);
 
   // Set batch size to given max_batch_size_
@@ -185,9 +184,9 @@ cv::Mat Models::BaseModel::extendFrameToInputRatio(const cv::Mat orig)
   slog::debug << "extend Ratio: orig_ratio:" << orig_ratio << ", target_ratio:" << target_ratio
               << ", orig_width:" << orig_width << ", orig_height:" << orig_height << slog::endl;
   if (orig_ratio < target_ratio) {
-    orig_width = (int)(orig_height * target_ratio);
+    orig_width = static_cast<int>(std::lround(orig_height * target_ratio));
   } else {
-    orig_height = (int)(orig_width * target_ratio);
+    orig_height = static_cast<int>(std::lround(orig_width / target_ratio));
   }
 
   slog::debug << "extend Image to: " << orig_width << "x" << orig_height << slog::endl;

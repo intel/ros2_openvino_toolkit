@@ -69,7 +69,7 @@ public:
   inline bool isVerified()
   {
     return (attr_.max_proposal_count > 0 && attr_.object_size > 0 && attr_.input_height > 0 && attr_.input_width > 0 &&
-            attr_.input_names.empty() && attr_.output_names.empty());
+            !attr_.input_names.empty() && !attr_.output_names.empty());
   }
   inline void printAttribute()
   {
