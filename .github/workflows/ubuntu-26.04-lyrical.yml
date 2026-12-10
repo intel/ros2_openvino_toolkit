@@ -24,7 +24,10 @@ jobs:
         apt-get update
         apt-get install -y --no-install-recommends git \
           python3-colcon-common-extensions build-essential cmake libopencv-dev \
-          ros-lyrical-cv-bridge ros-lyrical-yaml-cpp-vendor
+          libyaml-cpp-dev ros-lyrical-ament-cmake-gtest \
+          ros-lyrical-cv-bridge ros-lyrical-rclcpp-components \
+          ros-lyrical-rclcpp-lifecycle ros-lyrical-vision-msgs \
+          ros-lyrical-yaml-cpp-vendor
 
     - name: install openvino 2026.5.0
       run: |

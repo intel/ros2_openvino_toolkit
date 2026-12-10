@@ -60,10 +60,15 @@ TEST(UnitTestObjectDetection, testObjectDetection)
   auto qos = rclcpp::QoS(rclcpp::KeepLast(1)).best_effort();
   std::promise<bool> sub_called;
   std::shared_future<bool> sub_called_future(sub_called.get_future());
+  std::atomic<bool> received{ false };
+  object_msgs::msg::ObjectsInBoxes::SharedPtr latest_msg;
 
-  auto openvino_faceDetection_callback = [&sub_called](const object_msgs::msg::ObjectsInBoxes::SharedPtr msg) -> void {
-    test_pass = true;
-    sub_called.set_value(true);
+  auto openvino_faceDetection_callback = [&](const object_msgs::msg::ObjectsInBoxes::SharedPtr msg) -> void {
+    if (!received.exchange(true)) {
+      latest_msg = msg;
+      test_pass = true;
+      sub_called.set_value(true);
+    }
   };
 
   rclcpp::executors::SingleThreadedExecutor executor;
@@ -78,6 +83,13 @@ TEST(UnitTestObjectDetection, testObjectDetection)
     wait_for_future(executor, sub_called_future, std::chrono::seconds(20));
 
     EXPECT_TRUE(test_pass);
+    ASSERT_NE(latest_msg, nullptr);
+    for (const auto& obj : latest_msg->objects_vector) {
+      EXPECT_GT(obj.object.probability, 0.0f);
+      EXPECT_LE(obj.object.probability, 1.0f);
+      EXPECT_GT(obj.roi.width, 0u);
+      EXPECT_GT(obj.roi.height, 0u);
+    }
   }
 }
 

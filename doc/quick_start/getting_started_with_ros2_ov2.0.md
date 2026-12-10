@@ -17,7 +17,7 @@ To try the toolkit without a local ROS 2 installation, use the Debian packages i
 |Component|Install|
 |---|---|
 |ROS 2 Lyrical|[Install guide](https://docs.ros.org/en/lyrical/Installation/Ubuntu-Install-Debs.html)|
-|Build tools and ROS packages|`sudo apt install python3-colcon-common-extensions ros-lyrical-cv-bridge ros-lyrical-yaml-cpp-vendor ros-lyrical-rviz2 ros-lyrical-rqt-image-view libopencv-dev`|
+|Build tools and ROS packages|`sudo apt install python3-colcon-common-extensions ros-lyrical-cv-bridge ros-lyrical-vision-msgs ros-lyrical-rclcpp-lifecycle ros-lyrical-yaml-cpp-vendor ros-lyrical-rviz2 ros-lyrical-rqt-image-view libopencv-dev`|
 |OpenVINO 2026.5|Installed in step 2|
 
 Notes:

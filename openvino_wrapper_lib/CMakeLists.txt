@@ -45,7 +45,6 @@ set(OpenVINO_LIBRARIES openvino::runtime)
 
 # Find OpenCV library if exists
 find_package(OpenCV REQUIRED)
-include_directories(${OpenCV_INCLUDE_DIRS})
 if(OpenCV_FOUND)
     add_definitions(-DUSE_OPENCV)
 endif()
@@ -53,11 +52,12 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(ament_index_cpp REQUIRED)
 find_package(rclcpp REQUIRED)
-find_package(rcutils)
+find_package(rcutils REQUIRED)
 find_package(rmw REQUIRED)
 find_package(rmw_implementation REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
+find_package(vision_msgs REQUIRED)
 find_package(object_msgs REQUIRED)
 find_package(openvino_msgs REQUIRED)
 find_package(class_loader REQUIRED)
@@ -69,44 +69,6 @@ if("${CMAKE_BUILD_TYPE}" STREQUAL "")
     message(STATUS "CMAKE_BUILD_TYPE not defined, 'Release' will be used")
     set(CMAKE_BUILD_TYPE "Release")
 endif()
-
-if(NOT(BIN_FOLDER))
-    if("${CMAKE_SIZEOF_VOID_P}" EQUAL "8")
-        set(ARCH intel64)
-    else()
-        set(ARCH ia32)
-    endif()
-
-    set(BIN_FOLDER ${ARCH})
-endif()
-
-if(NOT (IE_MAIN_SOURCE_DIR))
-    if(WIN32)
-        set(IE_MAIN_SOURCE_DIR ${CMAKE_SOURCE_DIR}/../bin/)
-    else()
-        set(IE_MAIN_SOURCE_DIR ${CMAKE_CURRENT_BINARY_DIR})
-    endif()
-endif()
-
-if(NOT(UNIX))
-    set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${IE_MAIN_SOURCE_DIR}/${BIN_FOLDER})
-    set(CMAKE_LIBRARY_PATH ${IE_MAIN_SOURCE_DIR}/${BIN_FOLDER})
-    set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${IE_MAIN_SOURCE_DIR}/${BIN_FOLDER})
-    set(CMAKE_COMPILE_PDB_OUTPUT_DIRECTORY ${IE_MAIN_SOURCE_DIR}/${BIN_FOLDER})
-    set(CMAKE_PDB_OUTPUT_DIRECTORY ${IE_MAIN_SOURCE_DIR}/${BIN_FOLDER})
-    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${IE_MAIN_SOURCE_DIR}/${BIN_FOLDER})
-    set(LIBRARY_OUTPUT_DIRECTORY ${IE_MAIN_SOURCE_DIR}/${BIN_FOLDER})
-    set(LIBRARY_OUTPUT_PATH ${LIBRARY_OUTPUT_DIRECTORY}) # compatibility issue: linux uses LIBRARY_OUTPUT_PATH, windows uses LIBRARY_OUTPUT_DIRECTORY
-else()
-    set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${IE_MAIN_SOURCE_DIR}/${BIN_FOLDER}/${CMAKE_BUILD_TYPE}/lib)
-    set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${IE_MAIN_SOURCE_DIR}/${BIN_FOLDER}/${CMAKE_BUILD_TYPE}/lib)
-    set(CMAKE_COMPILE_PDB_OUTPUT_DIRECTORY ${IE_MAIN_SOURCE_DIR}/${BIN_FOLDER}/${CMAKE_BUILD_TYPE})
-    set(CMAKE_PDB_OUTPUT_DIRECTORY ${IE_MAIN_SOURCE_DIR}/${BIN_FOLDER}/${CMAKE_BUILD_TYPE})
-    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${IE_MAIN_SOURCE_DIR}/${BIN_FOLDER}/${CMAKE_BUILD_TYPE})
-    set(LIBRARY_OUTPUT_DIRECTORY ${IE_MAIN_SOURCE_DIR}/${BIN_FOLDER}/${CMAKE_BUILD_TYPE}/lib)
-    set(LIBRARY_OUTPUT_PATH ${LIBRARY_OUTPUT_DIRECTORY}/lib)
-endif()
-
 
 if(WIN32)
     if(NOT "${CMAKE_SIZEOF_VOID_P}" EQUAL "8")
@@ -148,12 +110,6 @@ endif()
 
 #remove some build warnings
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wno-unused-parameter -Wno-deprecated-declarations -Wno-unused-result ")
-
-# Properties->C/C++->General->Additional Include Directories
-include_directories(
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-    ${OpenVINO_INCLUDE_DIRS}
-)
 
 set(DEPENDENCIES ${OpenCV_LIBS} openvino::runtime)
 
@@ -216,14 +172,25 @@ add_library(${PROJECT_NAME} SHARED
         src/outputs/rviz_output.cpp
         src/outputs/base_output.cpp
         src/outputs/ros_service_output.cpp
+        src/outputs/vision_msgs_output.cpp
+        src/utils/path_resolver.cpp
+)
+
+target_include_directories(${PROJECT_NAME} PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>
+  ${OpenCV_INCLUDE_DIRS}
+  ${OpenVINO_INCLUDE_DIRS}
 )
 
 target_link_libraries(${PROJECT_NAME}
   ${DEPENDENCIES}
   rclcpp::rclcpp
+  rcutils::rcutils
   rmw_implementation::rmw_implementation
   std_msgs::std_msgs
   sensor_msgs::sensor_msgs
+  vision_msgs::vision_msgs
   object_msgs::object_msgs
   openvino_msgs::openvino_msgs
   ament_index_cpp::ament_index_cpp
@@ -233,18 +200,10 @@ target_link_libraries(${PROJECT_NAME}
   yaml-cpp
 )
 
-target_include_directories(${PROJECT_NAME} PUBLIC
-  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-  $<INSTALL_INTERFACE:include>
-)
-
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
   ament_lint_auto_find_test_dependencies()
 endif()
-
-ament_export_include_directories(include)
-ament_export_libraries(${PROJECT_NAME})
 
 install(DIRECTORY include/
         DESTINATION include/
@@ -259,7 +218,7 @@ install(TARGETS ${PROJECT_NAME}
 
 ament_export_targets(${PROJECT_NAME}Targets HAS_LIBRARY_TARGET)
 ament_export_dependencies(
-  rclcpp rmw_implementation std_msgs sensor_msgs object_msgs openvino_msgs
+  rclcpp rcutils rmw_implementation std_msgs sensor_msgs vision_msgs object_msgs openvino_msgs
   ament_index_cpp class_loader cv_bridge openvino_param_lib yaml_cpp_vendor
   OpenCV OpenVINO
 )

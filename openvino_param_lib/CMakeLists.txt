@@ -17,6 +17,7 @@ project(openvino_param_lib)
 
 find_package(ament_cmake REQUIRED)
 find_package(yaml_cpp_vendor REQUIRED)
+find_package(yaml-cpp REQUIRED)
 
 add_library(${PROJECT_NAME} SHARED
   src/param_manager.cpp
@@ -94,8 +95,7 @@ install(DIRECTORY include/
   DESTINATION include)
 
 ament_export_targets(${PROJECT_NAME}Targets HAS_LIBRARY_TARGET)
-ament_export_dependencies(yaml_cpp_vendor)
 ament_export_include_directories(include)
-ament_export_libraries(${PROJECT_NAME})
+ament_export_dependencies(yaml_cpp_vendor yaml-cpp)
 
 ament_package()

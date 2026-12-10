@@ -23,6 +23,7 @@
 #include <string>
 #include <vector>
 #include "openvino_wrapper_lib/engines/engine.hpp"
+#include "openvino_wrapper_lib/frame_packet.hpp"
 #include "openvino_wrapper_lib/models/base_model.hpp"
 #include "openvino_wrapper_lib/slog.hpp"
 #include "openvino/openvino.hpp"
@@ -138,6 +139,13 @@ public:
    * @return Whether this operation is successful.
    */
   virtual bool enqueue(const cv::Mat& frame, const cv::Rect& input_frame_loc) = 0;
+  /**
+   * @brief Enqueue a multi-modal FramePacket. Defaults to forwarding packet.color to enqueue().
+   */
+  virtual bool enqueuePacket(const FramePacket& packet, const cv::Rect& input_frame_loc)
+  {
+    return enqueue(packet.color, input_frame_loc);
+  }
   /**
    * @brief Start inference for all buffered frames.
    * @return Whether this operation is successful.

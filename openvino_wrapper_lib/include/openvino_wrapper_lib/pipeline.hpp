@@ -27,6 +27,7 @@
 #include <set>
 #include <string>
 
+#include "openvino_wrapper_lib/frame_packet.hpp"
 #include "openvino_wrapper_lib/inferences/base_inference.hpp"
 #include "openvino_wrapper_lib/inputs/standard_camera.hpp"
 #include "openvino_wrapper_lib/outputs/base_output.hpp"
@@ -166,6 +167,7 @@ private:
   int width_ = 0;
   int height_ = 0;
   cv::Mat frame_;
+  openvino_wrapper_lib::FramePacket packet_;
   // for multi threads
   std::atomic<int> counter_;
   std::mutex counter_mutex_;

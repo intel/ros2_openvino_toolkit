@@ -27,6 +27,7 @@ void operator>>(const YAML::Node& node, ParamManager::PipelineRawData& pipeline)
 void operator>>(const YAML::Node& node, std::vector<ParamManager::InferenceRawData>& list);
 void operator>>(const YAML::Node& node, ParamManager::InferenceRawData& infer);
 void operator>>(const YAML::Node& node, std::vector<std::string>& list);
+void operator>>(const YAML::Node& node, std::map<std::string, std::string>& properties);
 void operator>>(const YAML::Node& node, std::multimap<std::string, std::string>& connect);
 void operator>>(const YAML::Node& node, std::vector<ParamManager::FilterRawData>& filters);
 void operator>>(const YAML::Node& node, std::string& str);
@@ -58,8 +59,13 @@ void operator>>(const YAML::Node& node, std::vector<ParamManager::PipelineRawDat
 
 void operator>>(const YAML::Node& node, ParamManager::CommonRawData& common)
 {
+  if (!node.IsMap()) {
+    return;
+  }
   YAML_PARSE(node, "camera_topic", common.camera_topic)
   YAML_PARSE(node, "enable_performance_count", common.enable_performance_count)
+  YAML_PARSE(node, "cache_dir", common.cache_dir)
+  YAML_PARSE(node, "ov_properties", common.ov_properties)
 }
 
 void operator>>(const YAML::Node& node, ParamManager::PipelineRawData& pipeline)
@@ -96,6 +102,8 @@ void operator>>(const YAML::Node& node, ParamManager::InferenceRawData& infer)
   YAML_PARSE(node, "confidence_threshold", infer.confidence_threshold)
   YAML_PARSE(node, "enable_roi_constraint", infer.enable_roi_constraint)
   YAML_PARSE(node, "nms_threshold", infer.nms_threshold)
+  YAML_PARSE(node, "cache_dir", infer.cache_dir)
+  YAML_PARSE(node, "ov_properties", infer.ov_properties)
   if (infer.model_type.size() == 0) {
     infer.model_type = "SSD";
   }
@@ -108,6 +116,16 @@ void operator>>(const YAML::Node& node, std::vector<std::string>& list)
     std::string temp_i;
     node[i] >> temp_i;
     list.push_back(temp_i);
+  }
+}
+
+void operator>>(const YAML::Node& node, std::map<std::string, std::string>& properties)
+{
+  if (!node.IsMap()) {
+    return;
+  }
+  for (const auto& entry : node) {
+    properties[entry.first.as<std::string>()] = entry.second.as<std::string>();
   }
 }
 
@@ -199,6 +217,12 @@ void ParamManager::print() const
       slog::info << "\t\tConfidence_threshold: " << infer.confidence_threshold << slog::endl;
       slog::info << "\t\tEnable_roi_constraint: " << infer.enable_roi_constraint << slog::endl;
       slog::info << "\t\tNMS_threshold: " << infer.nms_threshold << slog::endl;
+      if (!infer.cache_dir.empty()) {
+        slog::info << "\t\tCache_dir: " << infer.cache_dir << slog::endl;
+      }
+      for (const auto& prop : infer.ov_properties) {
+        slog::info << "\t\tOV_property: " << prop.first << "=" << prop.second << slog::endl;
+      }
     }
 
     slog::info << "\tConnections: " << slog::endl;
@@ -211,6 +235,12 @@ void ParamManager::print() const
   slog::info << "Common:" << slog::endl;
   slog::info << "\tcamera_topic: " << common_.camera_topic << slog::endl;
   slog::info << "\tenable_performance_count: " << common_.enable_performance_count << slog::endl;
+  if (!common_.cache_dir.empty()) {
+    slog::info << "\tcache_dir: " << common_.cache_dir << slog::endl;
+  }
+  for (const auto& prop : common_.ov_properties) {
+    slog::info << "\tov_property: " << prop.first << "=" << prop.second << slog::endl;
+  }
 }
 
 void ParamManager::parse(std::string path)
@@ -220,9 +250,12 @@ void ParamManager::parse(std::string path)
     slog::err << "Could not open config file:" << path << slog::endl;
     return;
   }
+  pipelines_.clear();
+  common_ = CommonRawData{};
   YAML::Node doc = YAML::Load(fin);
 
   YAML_PARSE(doc, "Pipelines", pipelines_)
+  YAML_PARSE(doc, "OpenvinoCommon", common_)
   YAML_PARSE(doc, "Common", common_)
 }
 

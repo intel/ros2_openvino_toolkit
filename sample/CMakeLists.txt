@@ -49,6 +49,8 @@ find_package(openvino_msgs REQUIRED)
 find_package(openvino_param_lib REQUIRED)
 find_package(yaml_cpp_vendor REQUIRED)
 find_package(rclcpp_components REQUIRED)
+find_package(rclcpp_lifecycle REQUIRED)
+find_package(vision_msgs REQUIRED)
 find_package(class_loader REQUIRED)
 find_package(std_msgs REQUIRED)
 
@@ -139,6 +141,8 @@ add_library(composable_pipeline SHARED
 target_link_libraries(composable_pipeline
   ${SAMPLE_LIBS}
   rclcpp_components::component
+  rclcpp_lifecycle::rclcpp_lifecycle
+  vision_msgs::vision_msgs
   )
 rclcpp_components_register_nodes(composable_pipeline "ComposablePipeline")
 
