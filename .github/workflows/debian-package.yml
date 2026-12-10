@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: write
 
 jobs:
   package:
@@ -25,6 +26,80 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Verify Debian changelogs and CHANGELOG.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          SKIP_DIFF_CHECK: ${{ contains(github.event.pull_request.labels.*.name, 'skip-changelog-check') }}
+        run: |
+          set -uo pipefail
+          out_file=$(mktemp)
+          err_file=$(mktemp)
+          failed=0
+
+          if [[ "${EVENT_NAME}" == "pull_request" && "${SKIP_DIFF_CHECK}" != "true" ]]; then
+            if ! python3 script/packaging/extract_release_notes.py --check-pr-diff "origin/${BASE_REF}" \
+                >> "${out_file}" 2>> "${err_file}"; then
+              failed=1
+            fi
+          elif [[ "${EVENT_NAME}" == "pull_request" && "${SKIP_DIFF_CHECK}" == "true" ]]; then
+            echo "Skipped per-package debian/changelog diff check (skip-changelog-check label set)." >> "${out_file}"
+          fi
+
+          if ! python3 script/packaging/extract_release_notes.py --check \
+              >> "${out_file}" 2>> "${err_file}"; then
+            failed=1
+          fi
+
+          cat "${out_file}"
+          if [[ -s "${err_file}" ]]; then
+            cat "${err_file}" >&2
+          fi
+
+          marker="<!-- openvino-changelog-check -->"
+          if [[ "${failed}" -ne 0 ]]; then
+            comment_body=$(cat <<EOF
+          ${marker}
+          ### ❌ Missing Changelog Update
+
+          \`\`\`text
+          $(cat "${err_file}")
+          \`\`\`
+
+          Please update the relevant \`*/debian/changelog\` file(s) and add a matching \`## [<version>] - YYYY-MM-DD\` entry to \`CHANGELOG.md\` (or apply the \`skip-changelog-check\` label if no package update is intended).
+          EOF
+            )
+          else
+            comment_body=$(cat <<EOF
+          ${marker}
+          ### ✅ Changelog Check Passed
+
+          \`\`\`text
+          $(cat "${out_file}")
+          \`\`\`
+          EOF
+            )
+          fi
+
+          echo "${comment_body}" >> "${GITHUB_STEP_SUMMARY}"
+
+          if [[ "${EVENT_NAME}" == "pull_request" && -n "${PR_NUMBER}" ]]; then
+            comment_id=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" \
+              --jq ".[] | select(.body | contains(\"${marker}\")) | .id" | head -n 1 || true)
+            if [[ -n "${comment_id}" ]]; then
+              gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${comment_id}" \
+                -f body="${comment_body}" > /dev/null || true
+            else
+              gh pr comment "${PR_NUMBER}" --repo "${GITHUB_REPOSITORY}" --body "${comment_body}" || true
+            fi
+          fi
+
+          exit "${failed}"
 
       - name: Build Debian packages
         run: make package
@@ -48,6 +123,9 @@ jobs:
       contents: write
 
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
       - name: Download Debian packages
         uses: actions/download-artifact@v8
         with:
@@ -55,14 +133,24 @@ jobs:
           path: dist
 
       - name: Publish release archive
-        working-directory: dist
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          archive="ros-humble-openvino-toolkit_${GITHUB_REF_NAME#humble/}_amd64.tar.gz"
+          version="${GITHUB_REF_NAME#humble/}"
+          notes_file="dist/release_notes.md"
+          python3 script/packaging/extract_release_notes.py \
+            --version "${version}" \
+            --output "${notes_file}"
+          cd dist
+          archive="ros-humble-openvino-toolkit_${version}_amd64.tar.gz"
           tar -czf "${archive}" -- *.deb
+          sha256sum "${archive}" > "${archive}.sha256"
           if ! gh release view "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" > /dev/null 2>&1; then
             gh release create "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" \
-              --title "${GITHUB_REF_NAME}" --notes "Debian packages for ROS 2 Humble."
+              --title "${GITHUB_REF_NAME}" --notes-file "release_notes.md"
+          else
+            gh release edit "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" \
+              --notes-file "release_notes.md"
           fi
-          gh release upload "${GITHUB_REF_NAME}" "${archive}" --repo "${GITHUB_REPOSITORY}" --clobber
+          gh release upload "${GITHUB_REF_NAME}" "${archive}" "${archive}.sha256" \
+            --repo "${GITHUB_REPOSITORY}" --clobber

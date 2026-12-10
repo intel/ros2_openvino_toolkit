@@ -18,16 +18,65 @@
  */
 #include "openvino_wrapper_lib/engines/engine.hpp"
 #include "openvino_wrapper_lib/slog.hpp"
+#include <algorithm>
 
-Engines::Engine::Engine(ov::InferRequest& request)
+Engines::Engine::Engine(ov::InferRequest& request) : requests_{ request }
 {
-  request_ = request;
+  initFreePool();
 }
 
 Engines::Engine::Engine(ov::InferRequest& request, const ov::CompiledModel& compiled_model,
                         const std::string& requested_device)
-  : request_(request), compiled_model_(compiled_model), requested_device_(requested_device)
+  : requests_{ request }, compiled_model_(compiled_model), requested_device_(requested_device)
 {
+  initFreePool();
+}
+
+Engines::Engine::Engine(const ov::CompiledModel& compiled_model, const std::string& requested_device,
+                        size_t num_requests)
+  : compiled_model_(compiled_model), requested_device_(requested_device)
+{
+  const size_t count = std::max<size_t>(1, num_requests);
+  requests_.reserve(count);
+  for (size_t i = 0; i < count; ++i) {
+    requests_.push_back(compiled_model_.create_infer_request());
+  }
+  initFreePool();
+}
+
+void Engines::Engine::initFreePool()
+{
+  for (size_t i = 0; i < requests_.size(); ++i) {
+    free_indices_.push(i);
+  }
+}
+
+size_t Engines::Engine::getOptimalNumberOfRequests() const
+{
+  try {
+    const uint32_t optimal = compiled_model_.get_property(ov::optimal_number_of_infer_requests);
+    return optimal > 0 ? static_cast<size_t>(optimal) : 1u;
+  } catch (const std::exception&) {
+    return 1u;
+  }
+}
+
+size_t Engines::Engine::acquireRequestIndex()
+{
+  std::unique_lock<std::mutex> lock(pool_mutex_);
+  pool_cv_.wait(lock, [this]() { return !free_indices_.empty(); });
+  const size_t idx = free_indices_.front();
+  free_indices_.pop();
+  return idx;
+}
+
+void Engines::Engine::releaseRequestIndex(size_t index)
+{
+  {
+    std::lock_guard<std::mutex> lock(pool_mutex_);
+    free_indices_.push(index);
+  }
+  pool_cv_.notify_one();
 }
 
 std::string Engines::Engine::getDeviceName() const

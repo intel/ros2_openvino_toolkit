@@ -33,36 +33,6 @@ Outputs::RosTopicOutput::RosTopicOutput(std::string output_name, const rclcpp::N
   } else {
     node_ = rclcpp::Node::make_shared(output_name + "_topic_publisher");
   }
-  pub_license_plate_ = node_->create_publisher<object_msgs::msg::LicensePlateStamped>(
-      "/openvino_toolkit/" + output_name_ + "/detected_license_plates", 16);
-  pub_vehicle_attribs_ = node_->create_publisher<object_msgs::msg::VehicleAttribsStamped>(
-      "/openvino_toolkit/" + output_name_ + "/detected_vehicles_attribs", 16);
-  pub_person_attribs_ = node_->create_publisher<object_msgs::msg::PersonAttributeStamped>(
-      "/openvino_toolkit/" + output_name_ + "/person_attributes", 16);
-  pub_person_reid_ = node_->create_publisher<object_msgs::msg::ReidentificationStamped>(
-      "/openvino_toolkit/" + output_name_ + "/reidentified_persons", 16);
-  pub_segmented_object_ = node_->create_publisher<object_msgs::msg::ObjectsInMasks>(
-      "/openvino_toolkit/" + output_name_ + "/segmented_objects", 16);
-  pub_detected_object_ = node_->create_publisher<object_msgs::msg::ObjectsInBoxes>(
-      "/openvino_toolkit/" + output_name_ + "/detected_objects", 16);
-  pub_face_ =
-      node_->create_publisher<object_msgs::msg::ObjectsInBoxes>("/openvino_toolkit/" + output_name_ + "/faces", 16);
-  pub_emotion_ =
-      node_->create_publisher<object_msgs::msg::EmotionsStamped>("/openvino_toolkit/" + output_name_ + "/emotions", 16);
-  pub_age_gender_ = node_->create_publisher<object_msgs::msg::AgeGenderStamped>(
-      "/openvino_toolkit/" + output_name_ + "/age_genders", 16);
-  pub_headpose_ = node_->create_publisher<object_msgs::msg::HeadPoseStamped>(
-      "/openvino_toolkit/" + output_name_ + "/headposes", 16);
-  pub_keypoints_ = node_->create_publisher<object_msgs::msg::ObjectsWithKeypoints>(
-      "/openvino_toolkit/" + output_name_ + "/detected_keypoints", 16);
-  pub_oriented_object_ = node_->create_publisher<object_msgs::msg::ObjectsInOrientedBoxes>(
-      "/openvino_toolkit/" + output_name_ + "/detected_oriented_objects", 16);
-  pub_classified_object_ = node_->create_publisher<object_msgs::msg::Objects>(
-      "/openvino_toolkit/" + output_name_ + "/classified_objects", 16);
-  pub_depth_image_ =
-      node_->create_publisher<sensor_msgs::msg::Image>("/openvino_toolkit/" + output_name_ + "/depth_image", 16);
-  pub_texts_ = node_->create_publisher<object_msgs::msg::TextsStamped>(
-      "/openvino_toolkit/" + output_name_ + "/recognized_texts", 16);
   emotions_topic_ = nullptr;
   detected_objects_topic_ = nullptr;
   faces_topic_ = nullptr;
@@ -73,6 +43,11 @@ Outputs::RosTopicOutput::RosTopicOutput(std::string output_name, const rclcpp::N
   person_attribs_topic_ = nullptr;
   vehicle_attribs_topic_ = nullptr;
   license_plate_topic_ = nullptr;
+  keypoints_topic_ = nullptr;
+  oriented_objects_topic_ = nullptr;
+  classified_objects_topic_ = nullptr;
+  depth_image_topic_ = nullptr;
+  texts_topic_ = nullptr;
 }
 
 void Outputs::RosTopicOutput::feedFrame(const cv::Mat& frame)
@@ -364,76 +339,91 @@ void Outputs::RosTopicOutput::handleOutput()
 {
   auto header = getPipeline()->getInputDevice()->getHeader();
   if (vehicle_attribs_topic_ != nullptr) {
+    ensurePublisher<object_msgs::msg::VehicleAttribsStamped>(pub_vehicle_attribs_, "detected_vehicles_attribs");
     vehicle_attribs_topic_->header = header;
     pub_vehicle_attribs_->publish(*vehicle_attribs_topic_);
     vehicle_attribs_topic_ = nullptr;
   }
   if (license_plate_topic_ != nullptr) {
+    ensurePublisher<object_msgs::msg::LicensePlateStamped>(pub_license_plate_, "detected_license_plates");
     license_plate_topic_->header = header;
     pub_license_plate_->publish(*license_plate_topic_);
     license_plate_topic_ = nullptr;
   }
   if (person_attribs_topic_ != nullptr) {
+    ensurePublisher<object_msgs::msg::PersonAttributeStamped>(pub_person_attribs_, "person_attributes");
     person_attribs_topic_->header = header;
     pub_person_attribs_->publish(*person_attribs_topic_);
     person_attribs_topic_ = nullptr;
   }
   if (person_reid_topic_ != nullptr) {
+    ensurePublisher<object_msgs::msg::ReidentificationStamped>(pub_person_reid_, "reidentified_persons");
     person_reid_topic_->header = header;
     pub_person_reid_->publish(*person_reid_topic_);
     person_reid_topic_ = nullptr;
   }
   if (segmented_objects_topic_ != nullptr) {
+    ensurePublisher<object_msgs::msg::ObjectsInMasks>(pub_segmented_object_, "segmented_objects");
     segmented_objects_topic_->header = header;
     pub_segmented_object_->publish(*segmented_objects_topic_);
     segmented_objects_topic_ = nullptr;
   }
   if (detected_objects_topic_ != nullptr) {
+    ensurePublisher<object_msgs::msg::ObjectsInBoxes>(pub_detected_object_, "detected_objects");
     detected_objects_topic_->header = header;
     pub_detected_object_->publish(*detected_objects_topic_);
     detected_objects_topic_ = nullptr;
   }
   if (faces_topic_ != nullptr) {
+    ensurePublisher<object_msgs::msg::ObjectsInBoxes>(pub_face_, "faces");
     faces_topic_->header = header;
     pub_face_->publish(*faces_topic_);
     faces_topic_ = nullptr;
   }
   if (emotions_topic_ != nullptr) {
+    ensurePublisher<object_msgs::msg::EmotionsStamped>(pub_emotion_, "emotions");
     emotions_topic_->header = header;
     pub_emotion_->publish(*emotions_topic_);
     emotions_topic_ = nullptr;
   }
   if (age_gender_topic_ != nullptr) {
+    ensurePublisher<object_msgs::msg::AgeGenderStamped>(pub_age_gender_, "age_genders");
     age_gender_topic_->header = header;
     pub_age_gender_->publish(*age_gender_topic_);
     age_gender_topic_ = nullptr;
   }
   if (headpose_topic_ != nullptr) {
+    ensurePublisher<object_msgs::msg::HeadPoseStamped>(pub_headpose_, "headposes");
     headpose_topic_->header = header;
     pub_headpose_->publish(*headpose_topic_);
     headpose_topic_ = nullptr;
   }
   if (keypoints_topic_ != nullptr) {
+    ensurePublisher<object_msgs::msg::ObjectsWithKeypoints>(pub_keypoints_, "detected_keypoints");
     keypoints_topic_->header = header;
     pub_keypoints_->publish(*keypoints_topic_);
     keypoints_topic_ = nullptr;
   }
   if (oriented_objects_topic_ != nullptr) {
+    ensurePublisher<object_msgs::msg::ObjectsInOrientedBoxes>(pub_oriented_object_, "detected_oriented_objects");
     oriented_objects_topic_->header = header;
     pub_oriented_object_->publish(*oriented_objects_topic_);
     oriented_objects_topic_ = nullptr;
   }
   if (classified_objects_topic_ != nullptr) {
+    ensurePublisher<object_msgs::msg::Objects>(pub_classified_object_, "classified_objects");
     classified_objects_topic_->header = header;
     pub_classified_object_->publish(*classified_objects_topic_);
     classified_objects_topic_ = nullptr;
   }
   if (depth_image_topic_ != nullptr) {
+    ensurePublisher<sensor_msgs::msg::Image>(pub_depth_image_, "depth_image");
     depth_image_topic_->header = header;
     pub_depth_image_->publish(*depth_image_topic_);
     depth_image_topic_ = nullptr;
   }
   if (texts_topic_ != nullptr) {
+    ensurePublisher<object_msgs::msg::TextsStamped>(pub_texts_, "recognized_texts");
     texts_topic_->header = header;
     pub_texts_->publish(*texts_topic_);
     texts_topic_ = nullptr;

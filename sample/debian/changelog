@@ -1,3 +1,15 @@
+ros-humble-openvino-node (2026.5.0-3) jammy; urgency=medium
+
+  * Rewrite ComposablePipeline as a working rclcpp_lifecycle::LifecycleNode
+    registered with rclcpp_components and native ROS 2 parameters
+    (config_path, device, cache_dir, camera_topic, headless).
+  * Fix pipeline_with_params SIGINT shutdown by calling joinAll() after
+    stopAll().
+  * Depend on ros-humble-vision-msgs, ros-humble-rclcpp-lifecycle, and the
+    2026.5.0-3 releases of openvino_param_lib and openvino_wrapper_lib.
+
+ -- Drew Herrold <andrew.herrold@intel.com>  Wed, 09 Dec 2026 21:12:00 +0000
+
 ros-humble-openvino-node (2026.5.0-2) jammy; urgency=medium
 
   * Add the text recognition (OCR) samples pipeline_ocr and pipeline_ocr_roi,
@@ -14,10 +26,9 @@ ros-humble-openvino-node (2026.5.0-1) jammy; urgency=medium
     release.
   * export_yolo26.sh updates its Python environment and exports the models
     again when the OpenVINO release changes.
-  * The model export scripts install OpenVINO 2026.5.0 in a Python 3.11
-    environment, and the package depends on python3.11-venv for it.
-    export_yolo26.sh pins PyTorch 2.11.0, the newest that runs on the
-    Python 3.11 of Ubuntu 22.04.
+  * The model export scripts install OpenVINO 2026.5.0 in their Python
+    environment, and the package depends on python3-venv for it.
+    export_yolo26.sh pins PyTorch 2.11.0.
   * The model export scripts ignore the PYTHONPATH of a sourced ROS
     environment, which made pip report dependency conflicts.
   * Remove the Mask R-CNN sample pipeline and export_maskrcnn.sh: the model

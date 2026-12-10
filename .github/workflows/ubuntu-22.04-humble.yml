@@ -23,17 +23,64 @@ jobs:
         required-ros-distributions: humble
     - run: "source /opt/ros/humble/setup.bash && ros2 run --help"
 
-    - name: install openvino 2026.5.0
+    - name: install openvino 2026.5.0 and test dependencies
       run: |
         # https://docs.openvino.ai/2026/get-started/install-openvino/install-openvino-apt.html
         sudo ./script/packaging/setup_openvino_apt.sh
-        sudo apt-get install -y openvino-libraries-dev-2026.5.0
+        sudo apt-get install -y --no-install-recommends \
+          openvino-libraries-dev-2026.5.0 \
+          libopencv-dev \
+          libyaml-cpp-dev \
+          ros-humble-ament-cmake-gtest \
+          ros-humble-ament-lint-auto \
+          ros-humble-ament-lint-common \
+          ros-humble-cv-bridge \
+          ros-humble-rclcpp-components \
+          ros-humble-rclcpp-lifecycle \
+          ros-humble-vision-msgs \
+          ros-humble-yaml-cpp-vendor
 
     - name: build ros2 openvino toolkit
       run: |
         mkdir -p ~/ros2_ws/src
-        env
         cp -rf "${GITHUB_WORKSPACE}" ~/ros2_ws/src
         cd ~/ros2_ws
         source /opt/ros/humble/setup.bash
         colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release
+
+    - name: run model-free unit tests
+      run: |
+        cd ~/ros2_ws
+        source /opt/ros/humble/setup.bash
+        source install/setup.bash
+        colcon test --packages-select openvino_test \
+          --ctest-args -R '^unittest_phase(1Runtime|2Extensibility|3Ros2)$' \
+          --return-code-on-test-failure
+        colcon test-result --verbose --test-result-base build/openvino_test
+
+    - name: verify downstream CMake target consumption
+      run: |
+        source /opt/ros/humble/setup.bash
+        source ~/ros2_ws/install/setup.bash
+        mkdir -p /tmp/ov_consumer/build
+        cat <<'EOF' > /tmp/ov_consumer/CMakeLists.txt
+        cmake_minimum_required(VERSION 3.10)
+        project(ov_downstream_consumer)
+        set(CMAKE_CXX_STANDARD 17)
+        find_package(openvino_wrapper_lib REQUIRED)
+        find_package(openvino_param_lib REQUIRED)
+        add_executable(consumer main.cpp)
+        target_link_libraries(consumer
+          openvino_wrapper_lib::openvino_wrapper_lib
+          openvino_param_lib::openvino_param_lib)
+        EOF
+        cat <<'EOF' > /tmp/ov_consumer/main.cpp
+        #include <openvino_wrapper_lib/engines/engine_manager.hpp>
+        int main() {
+          Engines::EngineManager mgr;
+          return mgr.getAvailableDevices().empty() ? 1 : 0;
+        }
+        EOF
+        cmake -S /tmp/ov_consumer -B /tmp/ov_consumer/build
+        cmake --build /tmp/ov_consumer/build
+        /tmp/ov_consumer/build/consumer

@@ -17,7 +17,7 @@ To try the toolkit without a local ROS 2 installation, use the Debian packages i
 |Component|Install|
 |---|---|
 |ROS 2 Humble|[Install guide](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html)|
-|Build tools and ROS packages|`sudo apt install python3-colcon-common-extensions ros-humble-cv-bridge ros-humble-yaml-cpp-vendor ros-humble-rviz2 ros-humble-rqt-image-view libopencv-dev`|
+|Build tools and ROS packages|`sudo apt install python3-colcon-common-extensions ros-humble-cv-bridge ros-humble-vision-msgs ros-humble-rclcpp-lifecycle ros-humble-yaml-cpp-vendor ros-humble-rviz2 ros-humble-rqt-image-view libopencv-dev`|
 |OpenVINO 2026.5|Installed in step 2|
 
 Notes:
