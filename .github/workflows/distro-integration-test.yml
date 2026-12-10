@@ -122,11 +122,28 @@ jobs:
                 --executor parallel --cmake-args -DCMAKE_BUILD_TYPE=Release \
                 -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache && \
               . .colcon-ci/install/setup.sh && \
-              colcon test --build-base .colcon-ci/build --install-base .colcon-ci/install \
+              rc=0; \
+              { colcon test --build-base .colcon-ci/build --install-base .colcon-ci/install \
                 --packages-select openvino_test \
                 --ctest-args -R '^unittest_phase(1Runtime|2Extensibility|3Ros2)$' \
-                --return-code-on-test-failure && \
-              colcon test-result --verbose --test-result-base .colcon-ci/build/openvino_test && \
+                --return-code-on-test-failure \
+                --event-handlers console_direct+ || rc=\$?; }; \
+              colcon test-result --verbose --test-result-base .colcon-ci/build/openvino_test || true; \
+              exit \$rc" && \
+          docker run --rm --platform linux/amd64 \
+            -e DEBIAN_FRONTEND=noninteractive \
+            -v "${GITHUB_WORKSPACE}:/src" \
+            "${DOCKER_IMAGE}" bash -c "set -eo pipefail; \
+              /src/script/packaging/setup_openvino_apt.sh && \
+              apt-get -qq install -y --no-install-recommends \
+                build-essential cmake libopencv-dev libyaml-cpp-dev openvino-libraries-dev-2026.5.0 \
+                ros-${ROS_DISTRO_TARGET}-cv-bridge \
+                ros-${ROS_DISTRO_TARGET}-rclcpp-components \
+                ros-${ROS_DISTRO_TARGET}-rclcpp-lifecycle \
+                ros-${ROS_DISTRO_TARGET}-vision-msgs \
+                ros-${ROS_DISTRO_TARGET}-yaml-cpp-vendor && \
+              cd /src && . /opt/ros/${ROS_DISTRO_TARGET}/setup.sh && \
+              . .colcon-ci/install/setup.sh && \
               mkdir -p /tmp/ov_consumer/build && \
               printf 'cmake_minimum_required(VERSION 3.10)\nproject(ov_downstream_consumer)\nset(CMAKE_CXX_STANDARD 17)\nfind_package(openvino_wrapper_lib REQUIRED)\nfind_package(openvino_param_lib REQUIRED)\nadd_executable(consumer main.cpp)\ntarget_link_libraries(consumer openvino_wrapper_lib::openvino_wrapper_lib openvino_param_lib::openvino_param_lib)\n' > /tmp/ov_consumer/CMakeLists.txt && \
               printf '#include <openvino_wrapper_lib/engines/engine_manager.hpp>\nint main() { Engines::EngineManager mgr; return mgr.getAvailableDevices().empty() ? 1 : 0; }\n' > /tmp/ov_consumer/main.cpp && \
