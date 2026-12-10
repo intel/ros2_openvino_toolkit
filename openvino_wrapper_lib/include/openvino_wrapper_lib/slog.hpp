@@ -21,24 +21,23 @@
 
 #pragma once
 
-#include <iostream>
+#include <rcutils/logging_macros.h>
+#include <sstream>
 #include <string>
 
 namespace slog
 {
-enum COLOR
+enum class Level
 {
-  RESET = 0,
-  BLUE = 1,
-  GREEN = 2,
-  YELLOW = 3,
-  RED = 4,
+  DEBUG = RCUTILS_LOG_SEVERITY_DEBUG,
+  INFO = RCUTILS_LOG_SEVERITY_INFO,
+  WARN = RCUTILS_LOG_SEVERITY_WARN,
+  ERROR = RCUTILS_LOG_SEVERITY_ERROR,
 };
 
 /**
  * @class LogStreamEndLine
- * @brief The LogStreamEndLine class implements an end line marker for a log
- * stream
+ * @brief End-of-line sentinel that flushes the buffered log line to rcutils.
  */
 class LogStreamEndLine
 {
@@ -48,108 +47,64 @@ static constexpr LogStreamEndLine endl;
 
 /**
  * @class LogStream
- * @brief The LogStream class implements a stream for sample logging
+ * @brief Stream-style logger backed by ROS 2 rcutils logging ("openvino_toolkit").
  */
 class LogStream
 {
-  std::string _prefix;
-  std::ostream* _log_stream;
-  bool _new_line;
-  int _color_id;
+  Level level_;
 
-public:
-  /**
-   * @brief A constructor. Creates an LogStream object
-   * @param prefix The prefix to print
-   */
-  LogStream(const std::string& prefix, std::ostream& log_stream, const int color_id = -1)
-    : _prefix(prefix), _new_line(true), _color_id(color_id)
+  static std::ostringstream& buffer()
   {
-    _log_stream = &log_stream;
+    thread_local std::ostringstream oss;
+    return oss;
   }
 
-  /**
-   * @brief A stream output operator to be used within the logger
-   * @param arg Object for serialization in the logger message
-   */
+public:
+  explicit LogStream(Level level) : level_(level)
+  {
+  }
+
   template <class T>
   LogStream& operator<<(const T& arg)
   {
-    if (_new_line) {
-      setLineColor();
-      (*_log_stream) << "[ " << _prefix << " ] ";
-      _new_line = false;
+    if (rcutils_logging_logger_is_enabled_for("openvino_toolkit", static_cast<int>(level_))) {
+      buffer() << arg;
     }
-
-    (*_log_stream) << arg;
     return *this;
   }
 
-  // Specializing for LogStreamEndLine to support slog::endl
-  LogStream& operator<<(const LogStreamEndLine& arg)
+  LogStream& operator<<(const LogStreamEndLine&)
   {
-    _new_line = true;
-    resetLineColor();
-    (*_log_stream) << std::endl;
-    return *this;
-  }
-
-  void setLineColor()
-  {
-    switch (_color_id) {
-      case BLUE:
-        (*_log_stream) << "\033[34m";
-        break;
-      case GREEN:
-        (*_log_stream) << "\033[32m";
-        break;
-      case YELLOW:
-        (*_log_stream) << "\033[33m";
-        break;
-      case RED:
-        (*_log_stream) << "\033[31m";
-        break;
-      default:
-        break;
+    if (rcutils_logging_logger_is_enabled_for("openvino_toolkit", static_cast<int>(level_))) {
+      const std::string msg = buffer().str();
+      buffer().str("");
+      buffer().clear();
+      switch (level_) {
+        case Level::DEBUG:
+          RCUTILS_LOG_DEBUG_NAMED("openvino_toolkit", "%s", msg.c_str());
+          break;
+        case Level::INFO:
+          RCUTILS_LOG_INFO_NAMED("openvino_toolkit", "%s", msg.c_str());
+          break;
+        case Level::WARN:
+          RCUTILS_LOG_WARN_NAMED("openvino_toolkit", "%s", msg.c_str());
+          break;
+        case Level::ERROR:
+          RCUTILS_LOG_ERROR_NAMED("openvino_toolkit", "%s", msg.c_str());
+          break;
+      }
+    } else {
+      buffer().str("");
+      buffer().clear();
     }
-  }
-
-  void resetLineColor()
-  {
-    if (_color_id > 0) {
-      (*_log_stream) << "\033[0m";  // RESET
-    }
-  }
-};
-
-class NullStream
-{
-public:
-  NullStream()
-  {
-  }
-
-  NullStream(const std::string& prefix, std::ostream& log_stream)
-  {
-    (void)prefix;
-    (void)log_stream;
-  }
-
-  template <class T>
-  NullStream& operator<<(const T& arg)
-  {
     return *this;
   }
 };
 
-#ifdef LOG_LEVEL_DEBUG
-static LogStream debug("DEBUG", std::cout, GREEN);
-#else
-static NullStream debug;
-#endif
-static LogStream info("INFO", std::cout, BLUE);
-static LogStream warn("WARNING", std::cout, YELLOW);
-static LogStream err("ERROR", std::cerr, RED);
+static LogStream debug(Level::DEBUG);
+static LogStream info(Level::INFO);
+static LogStream warn(Level::WARN);
+static LogStream err(Level::ERROR);
 
 }  // namespace slog
 #endif  // OPENVINO_WRAPPER_LIB__SLOG_HPP_

@@ -1,3 +1,16 @@
+ros-lyrical-openvino-param-lib (2026.5.0-3) resolute; urgency=medium
+
+  * Add optional cache_dir and ov_properties parameters under OpenvinoCommon /
+    Common and per-inference entries.
+  * Fix ParamManager::parse() to clear prior state and accept both
+    OpenvinoCommon and Common sections.
+  * Make ParamManager directly constructible (non-singleton) while preserving
+    getInstance().
+  * Export modern CMake target openvino_param_lib::openvino_param_lib and
+    replace hardcoded libyaml-cpp.so path with yaml-cpp target.
+
+ -- Drew Herrold <andrew.herrold@intel.com>  Wed, 09 Dec 2026 21:12:00 +0000
+
 ros-lyrical-openvino-param-lib (2026.5.0-2) resolute; urgency=medium
 
   * Add the detection_model inference parameter, the text detection model of
@@ -11,6 +24,12 @@ ros-lyrical-openvino-param-lib (2026.5.0-1) resolute; urgency=medium
   * Remove the unused custom_cpu_library and custom_cldnn_library parameters.
 
  -- Jayabalaji Sathiyamoorthi <jayabalaji.sathiyamoorthi@intel.com>  Mon, 30 Nov 2026 00:00:00 +0000
+
+ros-lyrical-openvino-param-lib (1.2.0-1) resolute; urgency=medium
+
+  * Release 1.2.0.
+
+ -- Jayabalaji Sathiyamoorthi <jayabalaji.sathiyamoorthi@intel.com>  Fri, 27 Nov 2026 00:00:00 +0000
 
 ros-lyrical-openvino-param-lib (1.1.0-1) resolute; urgency=medium
 

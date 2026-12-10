@@ -1,3 +1,23 @@
+ros-lyrical-openvino-wrapper-lib (2026.5.0-3) resolute; urgency=medium
+
+  * Own a single shared ov::Core in EngineManager with engine-side device
+    probing/reporting and ov::AnyMap compile property support (cache_dir,
+    performance_mode, inference_precision, num_streams, enable_profiling).
+  * Add a thread-safe ov::InferRequest pool to Engine sized from
+    ov::optimal_number_of_infer_requests or ov::hint::num_requests.
+  * Add FramePacket multi-modal payload, extensible PipelineManager factory
+    registries, non-singleton PipelineManager, BaseOutput::acceptAny,
+    header-usable model_inference_impl.hpp, and lazy RosTopicOutput publishers.
+  * Add VisionMsgsOutput (VisionMsgsTopic) publishing standard vision_msgs
+    Detection2DArray and Classification topics.
+  * Add C++ path/placeholder resolution (package://, <OPENVINO_NODE_SHARE>,
+    <OPENVINO_DATA>, ${ENV_VAR}, ~/) and route slog through ROS 2 rcutils.
+  * Fix non-square extendFrameToInputRatio padding, inverted isVerified check,
+    ImageTopic thread safety, atomic PipelineData::state + joinAll, and
+    BaseFilter token accumulation; export openvino_wrapper_lib CMake target.
+
+ -- Drew Herrold <andrew.herrold@intel.com>  Wed, 09 Dec 2026 21:12:00 +0000
+
 ros-lyrical-openvino-wrapper-lib (2026.5.0-2) resolute; urgency=medium
 
   * Add the TextRecognition (OCR) inference for the PaddleOCR PP-OCRv6 text
@@ -34,6 +54,12 @@ ros-lyrical-openvino-wrapper-lib (2026.5.0-1) resolute; urgency=medium
     the service thread members of PipelineManager.
 
  -- Jayabalaji Sathiyamoorthi <jayabalaji.sathiyamoorthi@intel.com>  Mon, 30 Nov 2026 00:00:00 +0000
+
+ros-lyrical-openvino-wrapper-lib (1.2.0-1) resolute; urgency=medium
+
+  * Build against OpenVINO 2026.4.1.
+
+ -- Jayabalaji Sathiyamoorthi <jayabalaji.sathiyamoorthi@intel.com>  Fri, 27 Nov 2026 00:00:00 +0000
 
 ros-lyrical-openvino-wrapper-lib (1.1.0-1) resolute; urgency=medium
 
