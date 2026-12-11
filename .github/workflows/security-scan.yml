@@ -1,0 +1,180 @@
+# Copyright (C) 2026 Intel Corporation
+#
+# SPDX-License-Identifier: Apache-2.0
+
+---
+name: Security_Scan
+
+on:
+  pull_request:
+    branches: ["main", "ros2_humble", "ros2_jazzy", "ros2_lyrical"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  bandit:
+    name: Bandit (Python SAST)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - name: Install Bandit
+        run: python3 -m pip install --upgrade pip "bandit[sarif]"
+
+      - name: Run Bandit (SARIF report)
+        run: |
+          bandit -r . \
+            -x ./.git,./build,./install,./log \
+            -ll \
+            -f sarif \
+            -o bandit-results.sarif \
+            --exit-zero
+
+      - name: Upload Bandit SARIF to GitHub Code Scanning
+        if: >-
+          hashFiles('bandit-results.sarif') != '' &&
+          (github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork == false)
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: bandit-results.sarif
+          category: bandit
+
+      - name: Fail on Medium/High Bandit findings
+        run: |
+          bandit -r . \
+            -x ./.git,./build,./install,./log \
+            -ll
+
+  trivy-fs:
+    name: Trivy (Filesystem)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Run Trivy filesystem scan (SARIF report)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: "fs"
+          scan-ref: "."
+          scanners: "vuln,secret,misconfig"
+          severity: "HIGH,CRITICAL"
+          ignore-unfixed: true
+          limit-severities-for-sarif: true
+          format: "sarif"
+          output: "trivy-fs-results.sarif"
+          exit-code: "0"
+
+      - name: Upload Trivy filesystem SARIF to GitHub Code Scanning
+        if: >-
+          hashFiles('trivy-fs-results.sarif') != '' &&
+          (github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork == false)
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: trivy-fs-results.sarif
+          category: trivy-fs
+
+      - name: Fail on HIGH/CRITICAL Trivy filesystem findings
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: "fs"
+          scan-ref: "."
+          scanners: "vuln,secret,misconfig"
+          severity: "HIGH,CRITICAL"
+          ignore-unfixed: true
+          format: "table"
+          exit-code: "1"
+
+  trivy-docker:
+    name: Trivy (Docker Image)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Discover Dockerfile
+        id: dockerfile
+        run: |
+          df=$(find docker -maxdepth 2 -name Dockerfile | sort | head -n 1)
+          if [[ -z "${df}" ]]; then
+            echo "found=false" >> "${GITHUB_OUTPUT}"
+            echo "No Dockerfile found under docker/"
+          else
+            echo "found=true" >> "${GITHUB_OUTPUT}"
+            echo "path=${df}" >> "${GITHUB_OUTPUT}"
+            echo "Found Dockerfile: ${df}"
+          fi
+
+      - name: Build Docker image
+        if: steps.dockerfile.outputs.found == 'true'
+        run: |
+          docker build \
+            -f "${{ steps.dockerfile.outputs.path }}" \
+            -t ros2-openvino-toolkit:trivy-scan \
+            .
+
+      - name: Run Trivy image scan (SARIF report)
+        if: steps.dockerfile.outputs.found == 'true'
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: "image"
+          image-ref: "ros2-openvino-toolkit:trivy-scan"
+          scanners: "vuln,secret"
+          severity: "HIGH,CRITICAL"
+          ignore-unfixed: true
+          limit-severities-for-sarif: true
+          format: "sarif"
+          output: "trivy-docker-results.sarif"
+          exit-code: "0"
+
+      - name: Upload Trivy Docker SARIF to GitHub Code Scanning
+        if: >-
+          steps.dockerfile.outputs.found == 'true' &&
+          hashFiles('trivy-docker-results.sarif') != '' &&
+          (github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork == false)
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: trivy-docker-results.sarif
+          category: trivy-docker
+
+      - name: Fail on HIGH/CRITICAL Trivy Docker findings
+        if: steps.dockerfile.outputs.found == 'true'
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: "image"
+          image-ref: "ros2-openvino-toolkit:trivy-scan"
+          scanners: "vuln,secret"
+          severity: "HIGH,CRITICAL"
+          ignore-unfixed: true
+          format: "table"
+          exit-code: "1"
