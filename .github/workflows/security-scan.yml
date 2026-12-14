@@ -152,6 +152,8 @@ jobs:
           scanners: "vuln,secret"
           severity: "HIGH,CRITICAL"
           ignore-unfixed: true
+          # Ubuntu 26.04 base image ships an unused Rockcraft /usr/bin/pebble binary not managed by dpkg
+          skip-files: "/usr/bin/pebble"
           limit-severities-for-sarif: true
           format: "sarif"
           output: "trivy-docker-results.sarif"
@@ -176,5 +178,7 @@ jobs:
           scanners: "vuln,secret"
           severity: "HIGH,CRITICAL"
           ignore-unfixed: true
+          # Ubuntu 26.04 base image ships an unused Rockcraft /usr/bin/pebble binary not managed by dpkg
+          skip-files: "/usr/bin/pebble"
           format: "table"
           exit-code: "1"
