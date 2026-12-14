@@ -137,9 +137,11 @@ jobs:
 
       - name: Build Docker image
         if: steps.dockerfile.outputs.found == 'true'
+        env:
+          DOCKERFILE_PATH: ${{ steps.dockerfile.outputs.path }}
         run: |
           docker build \
-            -f "${{ steps.dockerfile.outputs.path }}" \
+            -f "${DOCKERFILE_PATH}" \
             -t ros2-openvino-toolkit:trivy-scan \
             .
 
