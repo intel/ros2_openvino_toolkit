@@ -15,7 +15,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 LABEL maintainer="Jayabalaji Sathiyamoorthi <jayabalaji.sathiyamoorthi@intel.com>"
 
-SHELL ["/bin/bash", "-c"]
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 # Available security updates, build tools, ROS packages and GPU/NPU user-space runtimes
 RUN apt-get update && \
@@ -24,6 +24,7 @@ RUN apt-get update && \
     curl git nano cmake build-essential \
     python3-colcon-common-extensions python3-venv libopencv-dev \
     ros-lyrical-cv-bridge ros-lyrical-yaml-cpp-vendor \
+    ros-lyrical-vision-msgs ros-lyrical-rclcpp-lifecycle \
     ros-lyrical-realsense2-camera \
     ros-lyrical-rqt-image-view \
     intel-opencl-icd libze-intel-gpu1 libze1 && \
@@ -35,20 +36,25 @@ RUN /tmp/setup_openvino_apt.sh && \
     apt-get install -y --no-install-recommends openvino-libraries-dev-2026.5.0 && \
     rm -rf /var/lib/apt/lists/* /tmp/setup_openvino_apt.sh
 
-# Models are stored here. Mount a host directory to keep them between runs.
+# Ensure non-root user exists and owns the models directory and ROS 2 workspace.
+# Mount a host directory to OPENVINO_TOOLKIT_DIR to keep models between runs.
 ENV OPENVINO_TOOLKIT_DIR=/opt/openvino_toolkit
-RUN mkdir -p ${OPENVINO_TOOLKIT_DIR}
+RUN (id -u ubuntu >/dev/null 2>&1 || useradd -m -s /bin/bash ubuntu) && \
+    mkdir -p ${OPENVINO_TOOLKIT_DIR} /home/ubuntu/ros2_ws/src && \
+    chown -R ubuntu:ubuntu ${OPENVINO_TOOLKIT_DIR} /home/ubuntu/ros2_ws
+
+USER ubuntu
 
 # Build ros2 openvino toolkit from the local sources
-WORKDIR /root/ros2_ws/src
-COPY . /root/ros2_ws/src/ros2_openvino_toolkit
+WORKDIR /home/ubuntu/ros2_ws/src
+COPY --chown=ubuntu:ubuntu . /home/ubuntu/ros2_ws/src/ros2_openvino_toolkit
 
-WORKDIR /root/ros2_ws
+WORKDIR /home/ubuntu/ros2_ws
 RUN source /opt/ros/lyrical/setup.bash && \
     colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release
 
 # Source ROS and the workspace in every interactive shell
-RUN echo "source /opt/ros/lyrical/setup.bash" >> /root/.bashrc && \
-    echo "source /root/ros2_ws/install/setup.bash" >> /root/.bashrc
+RUN echo "source /opt/ros/lyrical/setup.bash" >> /home/ubuntu/.bashrc && \
+    echo "source /home/ubuntu/ros2_ws/install/setup.bash" >> /home/ubuntu/.bashrc
 
 CMD ["/bin/bash"]
