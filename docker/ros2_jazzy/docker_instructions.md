@@ -41,7 +41,7 @@ Run the setup script inside the container (see [Running the Docker Container](#r
 It downloads the pre-converted Intel models and converts `ssdlite_mobilenet_v2`, `deeplabv3` and the YOLO26 models (see the [YOLO26 tutorial](../../doc/quick_start/tutorial_for_yolo26.md)).
 
 ```bash
-source /root/ros2_ws/install/setup.bash
+source /home/ubuntu/ros2_ws/install/setup.bash
 ros2 run openvino_node setup_models.sh                         # core set of models
 ros2 run openvino_node setup_models.sh --sample pipeline_image # models of one sample
 ros2 run openvino_node setup_models.sh --all                   # every model that the scripts provide
