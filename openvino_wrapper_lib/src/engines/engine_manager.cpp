@@ -108,6 +108,12 @@ void applyProperty(ov::AnyMap& target, const std::string& key, const std::string
 }
 }  // namespace
 
+ov::Core& Engines::EngineManager::sharedCore()
+{
+  static ov::Core core;
+  return core;
+}
+
 std::shared_ptr<ov::Model> Engines::EngineManager::readModel(const std::string& model_path) const
 {
   return core_.read_model(model_path);
