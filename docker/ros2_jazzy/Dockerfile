@@ -31,14 +31,19 @@ RUN apt-get update && \
     apt-get install -y --no-install-recommends openvino-2026.5.0 && \
     rm -rf /var/lib/apt/lists/*
 
+# Ensure non-root user exists
+RUN id -u ubuntu >/dev/null 2>&1 || useradd -m -s /bin/bash ubuntu
+
+USER ubuntu
+
 # build ros2 openvino toolkit
 # Repository and branch of the toolkit; override with --build-arg to build a fork or another branch.
 ARG TOOLKIT_REPO=https://github.com/intel/ros2_openvino_toolkit.git
 ARG TOOLKIT_BRANCH=ros2_jazzy
-WORKDIR /root
+WORKDIR /home/ubuntu
 RUN mkdir -p ros2_ws/src
-WORKDIR /root/ros2_ws/src
+WORKDIR /home/ubuntu/ros2_ws/src
 RUN git clone -b "${TOOLKIT_BRANCH}" "${TOOLKIT_REPO}" ros2_openvino_toolkit
-WORKDIR /root/ros2_ws
+WORKDIR /home/ubuntu/ros2_ws
 RUN source /opt/ros/jazzy/setup.bash \
     && colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release
