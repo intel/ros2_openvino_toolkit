@@ -240,10 +240,12 @@ TEST(Phase2ExtensibilityTest, RosTopicOutputCreatesPublishersLazily)
   auto output = std::make_shared<Outputs::RosTopicOutput>("lazy_pipe", node);
 
   // Before any accept()+handleOutput(), no /openvino_toolkit/lazy_pipe/* topics should exist.
+  // Exclude ROS 2 Lyrical rosidl_buffer companion topics (e.g. .../_buf_cpu).
   auto count_pipe_topics = [&node]() {
     int count = 0;
     for (const auto& entry : node->get_topic_names_and_types()) {
-      if (entry.first.rfind("/openvino_toolkit/lazy_pipe/", 0) == 0) {
+      if (entry.first.rfind("/openvino_toolkit/lazy_pipe/", 0) == 0 &&
+          entry.first.find("/_buf_") == std::string::npos) {
         ++count;
       }
     }

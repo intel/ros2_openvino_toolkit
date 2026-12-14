@@ -3,6 +3,12 @@
 All notable changes to `ros2_openvino_toolkit` are documented in this file.
 Each release section (`## [<version>]`) is published as the GitHub Release notes when tagging `<distro>/<version>` (for example `jazzy/2026.5.0-3`). Whenever a PR bumps a package version in `*/debian/changelog`, add a matching section here.
 
+## [2026.5.0-4] - 2026-12-14
+
+### Fixes
+- Share a process-wide `ov::Core` instance via `Engines::EngineManager::sharedCore()` to prevent `libze_loader` `zeInitDrivers()` crashes when multiple `EngineManager` instances are created and destroyed in the same process on Ubuntu 26.04.
+- Ignore ROS 2 Lyrical `rosidl_buffer` companion topics (`/_buf_*`) when checking lazy publisher creation in `Phase2ExtensibilityTest.RosTopicOutputCreatesPublishersLazily`.
+
 ## [2026.5.0-3] - 2026-12-09
 
 ### Highlights

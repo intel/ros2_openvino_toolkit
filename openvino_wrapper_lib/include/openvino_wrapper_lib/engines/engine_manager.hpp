@@ -39,10 +39,17 @@ namespace Engines
 class EngineManager
 {
 public:
-  EngineManager() = default;
+  EngineManager() : core_(sharedCore())
+  {
+  }
 
   /**
-   * @brief Access the shared OpenVINO Core instance owned by this manager.
+   * @brief Access the process-wide shared OpenVINO Core instance.
+   */
+  static ov::Core& sharedCore();
+
+  /**
+   * @brief Access the shared OpenVINO Core instance used by this manager.
    */
   ov::Core& getCore()
   {
@@ -94,7 +101,7 @@ public:
                                        const ov::AnyMap& properties = {});
 
 private:
-  ov::Core core_;
+  ov::Core& core_;
   mutable std::once_flag devices_logged_flag_;
 };
 }  // namespace Engines

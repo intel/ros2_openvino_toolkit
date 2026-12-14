@@ -1,3 +1,11 @@
+ros-lyrical-openvino-wrapper-lib (2026.5.0-4) resolute; urgency=medium
+
+  * Share a process-wide ov::Core instance across EngineManager instances via
+    EngineManager::sharedCore() to avoid libze_loader zeInitDrivers() segfaults
+    on plugin re-initialization under Ubuntu 26.04.
+
+ -- Drew Herrold <andrew.herrold@intel.com>  Mon, 14 Dec 2026 20:30:00 +0000
+
 ros-lyrical-openvino-wrapper-lib (2026.5.0-3) resolute; urgency=medium
 
   * Own a single shared ov::Core in EngineManager with engine-side device
