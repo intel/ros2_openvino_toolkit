@@ -26,10 +26,12 @@ RUN apt-get update && \
     apt-get install -y --no-install-recommends openvino-2026.5.0 && \
     rm -rf /var/lib/apt/lists/*
 
-# RealSense ROS camera node, used with camera:=realsense
+# RealSense ROS camera node and ROS 2 build dependencies
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
     ros-humble-realsense2-camera \
+    ros-humble-vision-msgs \
+    ros-humble-rclcpp-lifecycle \
     libgflags-dev \
     && rm -rf /var/lib/apt/lists/*
 
